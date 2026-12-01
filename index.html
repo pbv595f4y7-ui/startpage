@@ -104,7 +104,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 #toolbar{display:none;flex-wrap:wrap;gap:8px;align-items:center;margin:-12px 0 24px}
 #toolbar.show{display:flex}
-#toolbar .hint{color:var(--muted);font-size:.88rem;margin-left:auto}
+.edit-hint{white-space:nowrap;font-size:.85rem;font-weight:500;color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,transparent);border:1px solid color-mix(in srgb,var(--accent) 45%,transparent);border-radius:999px;padding:5px 14px}
+@media (min-width:921px){body.is-editing .head-right{grid-column:2 / -1}}
+.edit-hint[hidden]{display:none}
 #toolbar .danger{color:var(--danger)}
 #toolbar .danger:hover{border-color:var(--danger);color:var(--danger)}
 #cols{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;align-items:start}
@@ -121,6 +123,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .col .title-in{width:100%;margin:0 0 12px;padding:8px 10px;font:inherit;font-weight:600;color:var(--ink);background:transparent;border:1px dashed var(--line);border-radius:8px}
 .col .title-in:focus{border-color:var(--accent);outline:none}
 .list{min-height:8px}
+body.no-titles header{margin-bottom:18px}
+body.no-titles .col h2{display:none}
 #cols.editing{align-items:stretch}
 .col.over-col{outline:2px dashed var(--accent);outline-offset:8px;border-radius:12px}
 .tile,.add{margin-bottom:8px}
@@ -220,7 +224,7 @@ label input, label select{display:block;width:100%;margin-top:4px;padding:10px;f
     text-align: center;
     justify-content: center;
   }
-  #toolbar .hint {
+  .edit-hint {
     display: none;
   }
   #cols {
@@ -307,7 +311,7 @@ label input, label select{display:block;width:100%;margin-top:4px;padding:10px;f
       <input type="search" id="searchInput" placeholder="Favoriten durchsuchen…" aria-label="Favoriten durchsuchen" autocomplete="off" spellcheck="false">
       <button type="button" id="searchClear" hidden title="Suche löschen" aria-label="Suche löschen">✕</button>
     </div>
-    <div class="head-right"><span id="syncDot" class="sync-dot" hidden role="img" aria-label="Synchronisierung aktiv"></span><button class="link-btn" id="editBtn" aria-pressed="false">Bearbeiten</button></div>
+    <div class="head-right"><span class="edit-hint" id="editHint" hidden>Einträge ziehen, um sie zu sortieren – auch in andere Spalten</span><span id="syncDot" class="sync-dot" hidden role="img" aria-label="Synchronisierung aktiv"></span><button class="link-btn" id="editBtn" aria-pressed="false">Bearbeiten</button></div>
   </header>
   <div id="toolbar">
     <button class="link-btn" id="exportBtn">Exportieren</button>
@@ -316,7 +320,6 @@ label input, label select{display:block;width:100%;margin-top:4px;padding:10px;f
     <button class="link-btn" id="githubBtn">GitHub-Sync</button>
     <button class="link-btn" id="finnhubBtn">Finnhub-Key</button>
     <button class="link-btn danger" id="clearBtn">Alle Einträge löschen</button>
-    <span class="hint">Einträge ziehen, um sie zu sortieren – auch in andere Spalten</span>
     <input type="file" id="importFile" accept=".json,application/json" hidden>
   </div>
   <div id="cols"></div>
@@ -992,6 +995,7 @@ async function refreshAllStocks(force = false){
 function render(){
   const root = $('cols');
   root.className = editing ? 'editing' : '';
+  document.body.classList.toggle('no-titles', !editing && !cols.some(col => (col.title || '').trim()));
   root.innerHTML = '';
   const q = editing ? '' : searchQuery.trim().toLowerCase();
   const isSearching = q.length > 0;
@@ -1620,6 +1624,8 @@ $('editBtn').onclick = () => {
   $('editBtn').setAttribute('aria-pressed', editing);
   $('editBtn').textContent = editing ? 'Fertig' : 'Bearbeiten';
   $('toolbar').classList.toggle('show', editing);
+  $('editHint').hidden = !editing;
+  document.body.classList.toggle('is-editing', editing);
   $('searchWrap').hidden = editing;
   updateSyncDot();
   render();
