@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Startseite</title>
+<title>StartPage</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Startseite">
+<meta name="apple-mobile-web-app-title" content="StartPage">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#e9edf1" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#161c23" media="(prefers-color-scheme: dark)">
@@ -27,19 +27,28 @@
 })();
 </script>
 <style>
-:root{--app-version:"v1.3.24";--bg:#e9edf1;--panel:#fff;--ink:#1d2733;--muted:#66727f;--line:#d3dae1;--accent:#1f6f8b;--danger:#b3372f;--pos:#16803a;color-scheme:light}
+:root{--app-version:"v1.3.26";--bg:#e9edf1;--panel:#fff;--ink:#1d2733;--muted:#66727f;--line:#d3dae1;--accent:#1f6f8b;--danger:#b3372f;--pos:#16803a;color-scheme:light}
 @media (prefers-color-scheme:dark){:root{--bg:#161c23;--panel:#212a33;--ink:#e6ebf0;--muted:#93a0ad;--line:#33404c;--accent:#5bb4d1;--danger:#e0766e;--pos:#4ade80;color-scheme:dark}}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:16px/1.4 "Avenir Next","Segoe UI",system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
 main{max-width:1240px;margin:0 auto;padding:7vh 24px 48px}
-header{display:flex;align-items:baseline;justify-content:space-between;gap:16px;margin-bottom:36px}
+header{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;align-items:center;margin-bottom:36px}
+.head-left{grid-column:1;min-width:0}
 h1{margin:0;font-size:2rem;font-weight:600;letter-spacing:-.01em}
 #date{color:var(--muted);font-size:.95rem;margin-top:4px}
 button{font:inherit;color:inherit;cursor:pointer}
 .link-btn:disabled{opacity:.45;cursor:not-allowed}
 .link-btn:disabled:hover{color:var(--muted);border-color:var(--line)}
 .greet-row{display:flex;align-items:center;gap:10px}
+.search-wrap{grid-column:2;position:relative;display:flex;align-items:center;width:100%}
+.search-wrap svg{position:absolute;left:12px;width:18px;height:18px;color:var(--muted);pointer-events:none}
+#searchInput{width:100%;height:44px;padding:0 34px 0 38px;font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:12px;transition:border-color .15s}
+#searchInput::placeholder{color:var(--muted)}
+#searchInput:focus{border-color:var(--accent);outline:none}
+#searchClear{position:absolute;right:8px;background:none;border:0;width:24px;height:24px;border-radius:50%;color:var(--muted);font-size:.82rem;display:grid;place-items:center;padding:0}
+#searchClear:hover{color:var(--ink);background:var(--bg)}
+.search-empty{grid-column:1/-1;text-align:center;color:var(--muted);padding:32px 16px;border:1px dashed var(--line);border-radius:12px}
 .icon-btn{background:none;border:0;padding:6px;border-radius:8px;color:var(--muted);display:grid;place-items:center}
 .icon-btn:hover{color:var(--accent)}
 .icon-btn svg{width:22px;height:22px}
@@ -74,7 +83,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 #clearNote{min-height:1.3em;margin:4px 0 0;font-size:.88rem;color:var(--muted)}
 .primary.dangerfill{background:var(--danger)}
 .primary:disabled{opacity:.45;cursor:not-allowed}
-.head-right{display:flex;align-items:center;gap:10px;flex-shrink:0}
+.head-right{grid-column:4;display:flex;align-items:center;justify-content:flex-end;gap:10px;flex-shrink:0}
 .stock-quote.stale{opacity:.6}
 .ver-tag{position:fixed;left:10px;bottom:6px;font-size:.7rem;color:var(--muted);opacity:.4;font-variant-numeric:tabular-nums;user-select:none;pointer-events:none;z-index:1}
 .ver-tag::before{content:var(--app-version)}
@@ -99,7 +108,13 @@ button{font:inherit;color:inherit;cursor:pointer}
 #toolbar .danger{color:var(--danger)}
 #toolbar .danger:hover{border-color:var(--danger);color:var(--danger)}
 #cols{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;align-items:start}
-@media (max-width:920px){#cols{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:920px){
+  header{grid-template-columns:minmax(0,1fr) auto;gap:14px 12px}
+  .head-left{grid-column:1;grid-row:1}
+  .head-right{grid-column:2;grid-row:1}
+  .search-wrap{grid-column:1/-1;grid-row:2}
+  #cols{grid-template-columns:minmax(0,1fr)}
+}
 .col h2{margin:0 0 12px;padding:0 2px;font-size:1.05rem;line-height:1.4;min-height:1.47rem;font-weight:600}
 .col .title-wrap{position:relative;margin:0 0 12px}
 .col .title-wrap .title-in{margin:0}
@@ -173,12 +188,14 @@ label input, label select{display:block;width:100%;margin-top:4px;padding:10px;f
     padding: max(20px, env(safe-area-inset-top)) 16px max(40px, env(safe-area-inset-bottom));
   }
   header {
-    align-items: center;
     margin-bottom: 24px;
     gap: 12px;
   }
   h1 {
     font-size: 1.55rem;
+  }
+  #searchInput {
+    height: 48px;
   }
   #date {
     font-size: .88rem;
@@ -278,9 +295,17 @@ label input, label select{display:block;width:100%;margin-top:4px;padding:10px;f
 <body>
 <main>
   <header>
-    <div>
-      <div class="greet-row"><h1 id="greet">Hallo</h1><button class="icon-btn" id="notesBtn" type="button" title="Notizen" aria-label="Notizen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 2.5v3M15 2.5v3M8.5 10h7M8.5 14h7M8.5 17.5h4"/></svg></button></div>
+    <div class="head-left">
+      <div class="greet-row">
+        <h1 id="greet">StartPage</h1>
+        <button class="icon-btn" id="notesBtn" type="button" title="Notizen" aria-label="Notizen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 2.5v3M15 2.5v3M8.5 10h7M8.5 14h7M8.5 17.5h4"/></svg></button>
+      </div>
       <div id="date"></div>
+    </div>
+    <div class="search-wrap" id="searchWrap">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input type="search" id="searchInput" placeholder="Favoriten durchsuchen…" aria-label="Favoriten durchsuchen" autocomplete="off" spellcheck="false">
+      <button type="button" id="searchClear" hidden title="Suche löschen" aria-label="Suche löschen">✕</button>
     </div>
     <div class="head-right"><span id="syncDot" class="sync-dot" hidden role="img" aria-label="Synchronisierung aktiv"></span><button class="link-btn" id="editBtn" aria-pressed="false">Bearbeiten</button></div>
   </header>
@@ -458,7 +483,7 @@ label input, label select{display:block;width:100%;margin-top:4px;padding:10px;f
   </form>
 </dialog>
 <script>
-const APP_VERSION = getComputedStyle(document.documentElement).getPropertyValue('--app-version').trim().replace(/^["']|["']$/g, '') || 'v1.3.1';
+const APP_VERSION = getComputedStyle(document.documentElement).getPropertyValue('--app-version').trim().replace(/^["']|["']$/g, '') || 'v1.3.26';
 const KEY = 'startseite-v2', OLD_KEY = 'startseite-favoriten', NCOLS = 4;
 const SETTINGS_DB = 'startseite-startdatei-v1', SETTINGS_STORE = 'settings';
 const $ = id => document.getElementById(id);
@@ -630,12 +655,18 @@ async function settingsSet(key, value){
   });
 }
 
-let cols = load(), editing = false, editCol = 0, editIdx = -1, editSubIdx = -1, drag = null;
+let cols = load(), editing = false, editCol = 0, editIdx = -1, editSubIdx = -1, drag = null, searchQuery = '';
 const openFolders = new Set();
 
+function itemMatchesQuery(it, q){
+  if (!it || !q) return false;
+  const fields = [it.name, it.url, it.symbol];
+  return fields.some(f => typeof f === 'string' && f.toLowerCase().includes(q));
+}
+
 /* ---- Kursabfrage (Finnhub alle 2 Minuten, Yahoo Finance + Stooq-Fallback nur alle 15 Minuten) ---- */
-const STOCK_REFRESH_MS = 2 * 60 * 1000; // 2 Minuten (Finnhub, Prüftakt)
-const YAHOO_REFRESH_MS = 15 * 60 * 1000; // 15 Minuten (Yahoo/Stooq)
+const STOCK_REFRESH_MS = 2 * 60 * 1000;
+const YAHOO_REFRESH_MS = 15 * 60 * 1000;
 const CURRENCY_SYMBOLS = {
   EUR: '€', USD: '$', GBP: '£', JPY: '¥', CNY: '¥', CHF: 'CHF',
   USDT: '$', USDC: '$', CAD: 'C$', AUD: 'A$', NZD: 'NZ$', SEK: 'kr', NOK: 'kr', DKK: 'kr',
@@ -647,7 +678,6 @@ const stockInFlight = new Map();
 const QUOTES_CACHE_KEY = 'startseite-quotes-v1';
 const FINNHUB_LS = 'startseite-finnhub-key-v1', FINNHUB_TS_LS = 'startseite-finnhub-key-ts-v1';
 function finnhubKey(){ try { return (localStorage.getItem(FINNHUB_LS) || '').trim(); } catch(e){ return ''; } }
-// Krypto-Erkennung: "BTC-USD" (Yahoo-Schreibweise) oder "BINANCE:BTCUSDT" (Finnhub-Schreibweise)
 const CRYPTO_QUOTES = ['USDT', 'USDC', 'USD', 'EUR', 'GBP', 'BTC', 'ETH'];
 function parseCrypto(sym){
   const raw = String(sym || '').toUpperCase();
@@ -665,7 +695,6 @@ function parseCrypto(sym){
   }
   return /^[A-Z0-9]{2,10}$/.test(base) ? {base, quote} : null;
 }
-// Symbol in der Schreibweise des jeweiligen Anbieters (null = Finnhub kennt es nicht)
 function finnhubSymbolFor(sym){
   const raw = String(sym || '').toUpperCase();
   const c = parseCrypto(raw);
@@ -685,7 +714,6 @@ function finnhubCurrency(sym){
 }
 function stockMode(it){ return it && (it.quoteSource === 'finnhub' || it.quoteSource === 'yahoo') ? it.quoteSource : 'auto'; }
 function stockKey(sym, mode){ return sym + '@' + (mode || 'auto'); }
-// Reihenfolge der Anbieter: automatisch = Finnhub (nur mit Key und passendem Symbol), sonst Yahoo
 function quotePlan(sym, mode){
   if (mode === 'finnhub') return ['finnhub'];
   if (mode === 'yahoo') return ['yahoo'];
@@ -804,7 +832,6 @@ async function tryFetch(url, timeoutMs, validate){
   }
 }
 
-// Direktabruf und alle Proxys parallel; die erste gültige Antwort gewinnt
 async function fetchDirectOrProxy(targetUrl, timeoutMs = 6000, validate){
   const urls = [targetUrl, ...proxyUrls(targetUrl)];
   try { return await Promise.any(urls.map(u => tryFetch(u, timeoutMs, validate))); }
@@ -824,7 +851,6 @@ async function fetchYahooOnly(sym){
       return { price, changePct, currency: meta.currency || '', ts: Date.now(), source: 'Yahoo' };
     }
   }
-  // Letzter Notnagel für Aktien: Stooq (kennt keine Krypto)
   if (!parseCrypto(sym)) {
     const stooqUrl = 'https://stooq.com/q/l/?s=' + encodeURIComponent(toStooqSymbol(sym)) + '&f=sd2t2ohlcvpn&h&e=csv';
     const stooqRes = await fetchDirectOrProxy(stooqUrl, 6000, r => !!parseStooqCsv(r.text, sym));
@@ -843,11 +869,9 @@ async function fetchStockQuote(symbol, mode = 'auto', force = false){
 
   const cached = stockCache.get(key);
   const plan = quotePlan(sym, mode);
-  // Anbieter des gespeicherten Kurses (Einträge ohne Quelle stammen von Yahoo/Stooq)
   const cachedProv = (cached && !cached.error) ? (cached.source === 'Finnhub' ? 'finnhub' : 'yahoo') : null;
   const cachedAge = cached ? Date.now() - cached.ts : Infinity;
   if (cachedProv && cachedProv === plan[0]) {
-    // Yahoo wird höchstens alle 15 Minuten abgefragt (auch bei erzwungener Aktualisierung)
     if (cachedProv === 'yahoo' ? cachedAge < YAHOO_REFRESH_MS : (!force && cachedAge < STOCK_REFRESH_MS - 5000)) return cached;
   }
   if (stockInFlight.has(key)) return stockInFlight.get(key);
@@ -865,7 +889,6 @@ async function fetchStockQuote(symbol, mode = 'auto', force = false){
           catch(e){ errs.push('Finnhub: ' + (/401|403/.test(e.message) ? 'Key abgelehnt' : /429/.test(e.message) ? 'Limit erreicht' : e.message)); }
         }
       } else {
-        // Fallback-Fall (Finnhub schlug fehl): frischen Yahoo-Kurs nicht erneut abrufen
         q = (cachedProv === 'yahoo' && cachedAge < YAHOO_REFRESH_MS) ? cached : await fetchYahooOnly(sym);
         if (!q) errs.push('Yahoo: nicht erreichbar oder Symbol ungültig');
       }
@@ -881,7 +904,6 @@ async function fetchStockQuote(symbol, mode = 'auto', force = false){
   return promise;
 }
 
-// Der Klick öffnet immer Yahoo Finance (Finnhub bietet keine Charts), unabhängig von der Kursquelle
 function stockPortal(sym, mode, quote){
   return {name: 'Yahoo Finance', url: yahooQuoteUrl(yahooSymbolFor(sym))};
 }
@@ -958,10 +980,8 @@ async function refreshAllStocks(force = false){
   const list = collectStockSymbols();
   if (!list.length) return [];
 
-  // 1. Gespeicherte Kurse sofort anzeigen (bleiben bei Fehlern erhalten)
   list.forEach(({key}) => { const c = stockCache.get(key); if (c) paintStock(key, c); });
 
-  // 2. Live-Abruf, wo nötig
   return Promise.all(list.map(async ({sym, mode, key}) => {
     const q = await fetchStockQuote(sym, mode, force);
     paintStock(key, q);
@@ -973,7 +993,35 @@ function render(){
   const root = $('cols');
   root.className = editing ? 'editing' : '';
   root.innerHTML = '';
+  const q = editing ? '' : searchQuery.trim().toLowerCase();
+  const isSearching = q.length > 0;
+  let totalVisibleItems = 0;
+
   cols.forEach((col, c) => {
+    const colTitleMatches = isSearching && (col.title || '').toLowerCase().includes(q);
+    const visibleEntries = [];
+    col.items.forEach((it, i) => {
+      if (!isSearching || colTitleMatches) {
+        visibleEntries.push({it, i, subFilter: null});
+        return;
+      }
+      if (it.type === 'folder') {
+        const folderMatches = itemMatchesQuery(it, q);
+        const matchingSubs = [];
+        (it.items || []).forEach((subIt, sIdx) => {
+          if (folderMatches || itemMatchesQuery(subIt, q)) matchingSubs.push(sIdx);
+        });
+        if (folderMatches || matchingSubs.length) {
+          visibleEntries.push({it, i, subFilter: folderMatches ? null : new Set(matchingSubs)});
+        }
+      } else if (itemMatchesQuery(it, q)) {
+        visibleEntries.push({it, i, subFilter: null});
+      }
+    });
+
+    if (isSearching && !visibleEntries.length) return;
+    totalVisibleItems += visibleEntries.length;
+
     const isEmpty = !col.title && !col.items.length;
     const el = document.createElement('section');
     el.className = 'col' + (isEmpty ? ' empty-col' : '');
@@ -1019,7 +1067,7 @@ function render(){
       el.addEventListener('dragleave', e => { if (!el.contains(e.relatedTarget)) el.classList.remove('over-col'); });
       el.addEventListener('drop', e => { e.preventDefault(); moveTo(c, cols[c].items.length); });
     }
-    col.items.forEach((it, i) => list.appendChild(makeTile(c, i, it, -1)));
+    visibleEntries.forEach(({it, i, subFilter}) => list.appendChild(makeTile(c, i, it, -1, subFilter, isSearching)));
     let add = null;
     if (editing) {
       add = document.createElement('button'); add.className = 'add';
@@ -1029,6 +1077,13 @@ function render(){
     if (add && !col.items.length) el.append(add, list); else el.append(list, ...(add ? [add] : []));
     root.appendChild(el);
   });
+
+  if (isSearching && !totalVisibleItems) {
+    const emptyMsg = document.createElement('div');
+    emptyMsg.className = 'search-empty';
+    emptyMsg.textContent = 'Keine Favoriten für „' + searchQuery.trim() + '“ gefunden.';
+    root.appendChild(emptyMsg);
+  }
   refreshAllStocks();
 }
 
@@ -1109,7 +1164,7 @@ function moveStep(c, i, dir, subIdx = -1){
   persist(); render();
 }
 
-function makeTile(c, i, it, subIdx = -1){
+function makeTile(c, i, it, subIdx = -1, subFilter = null, forceOpen = false){
   const isSub = subIdx >= 0;
   const isFolder = !isSub && it.type === 'folder';
   const tile = document.createElement('div');
@@ -1190,7 +1245,7 @@ function makeTile(c, i, it, subIdx = -1){
 
   if (isFolder) {
     const folderKey = c + ':' + i;
-    const isOpen = editing || openFolders.has(folderKey);
+    const isOpen = editing || forceOpen || openFolders.has(folderKey);
     if (isOpen) tile.classList.add('folder-open');
 
     const btn = document.createElement('button');
@@ -1212,6 +1267,7 @@ function makeTile(c, i, it, subIdx = -1){
       const subWrap = document.createElement('div');
       subWrap.className = 'folder-children';
       (it.items || []).forEach((subIt, sIdx) => {
+        if (subFilter && !subFilter.has(sIdx)) return;
         subWrap.appendChild(makeTile(c, i, subIt, sIdx));
       });
       if (editing) {
@@ -1427,7 +1483,6 @@ function openDlg(c, i, subIdx = -1){
 
   const itemType = item ? (item.type || 'link') : 'link';
   $('fType').value = itemType;
-  // Bei Aktien ohne eigenen Namen (frühere Versionen speicherten das Symbol als Namen) bleibt das Feld leer
   $('fName').value = !item ? '' : (itemType === 'stock' && String(item.name || '').trim().toUpperCase() === String(item.symbol || '').trim().toUpperCase() ? '' : item.name);
   $('fUrl').value = (item && itemType === 'link') ? item.url : '';
   $('fSymbol').value = (item && itemType === 'stock') ? (item.symbol || '') : '';
@@ -1565,9 +1620,40 @@ $('editBtn').onclick = () => {
   $('editBtn').setAttribute('aria-pressed', editing);
   $('editBtn').textContent = editing ? 'Fertig' : 'Bearbeiten';
   $('toolbar').classList.toggle('show', editing);
+  $('searchWrap').hidden = editing;
   updateSyncDot();
   render();
 };
+
+const searchInput = $('searchInput');
+const searchClear = $('searchClear');
+function setSearch(val){
+  searchQuery = val;
+  if (searchInput.value !== val) searchInput.value = val;
+  searchClear.hidden = !val.length;
+  render();
+}
+searchInput.addEventListener('input', () => setSearch(searchInput.value));
+searchInput.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && searchQuery) {
+    e.preventDefault();
+    setSearch('');
+  }
+});
+searchClear.addEventListener('click', () => {
+  setSearch('');
+  searchInput.focus();
+});
+document.addEventListener('keydown', e => {
+  if (e.key === '/' && !editing && !document.querySelector('dialog[open]')) {
+    const tag = (document.activeElement && document.activeElement.tagName) || '';
+    if (tag !== 'INPUT' && tag !== 'TEXTAREA' && tag !== 'SELECT') {
+      e.preventDefault();
+      searchInput.focus();
+      searchInput.select();
+    }
+  }
+});
 
 $('exportBtn').onclick = () => {
   const blob = new Blob([JSON.stringify({version: 2, columns: cols}, null, 2)], {type: 'application/json'});
@@ -1664,8 +1750,7 @@ $('clearOk').onclick = async () => {
 };
 
 (function header(){
-  const h = new Date().getHours();
-  $('greet').textContent = h < 5 ? 'Gute Nacht' : h < 11 ? 'Guten Morgen' : h < 18 ? 'Guten Tag' : 'Guten Abend';
+  $('greet').textContent = 'StartPage';
   $('date').textContent = new Date().toLocaleDateString('de-DE', {weekday:'long', day:'numeric', month:'long', year:'numeric'});
 })();
 /* ---- Optionale Sync-Datei (File System Access API, Chrome/Edge) ---- */
@@ -1926,7 +2011,6 @@ async function finnhubRemoveRemote(){
     if (old && old.sha) await githubRequest('DELETE', {message: 'Update', sha: old.sha, branch: githubConfig.branch}, finnhubPath());
   } finally { finnhubBusy = false; }
 }
-// force = beim Einrichten des GitHub-Sync: Key immer übernehmen, auch wenn "Beim Start laden" aus ist
 async function finnhubSync(force = false){
   if (!finnhubSyncOn() || finnhubBusy || (!force && !githubConfig.autoPull)) return '';
   finnhubBusy = true;
@@ -2836,7 +2920,6 @@ setInterval(() => {
 
 setInterval(() => { if (document.visibilityState === 'visible' && githubConfig.enabled && githubConfig.autoPull && !editing && !$('dlg').open && !$('githubDlg').open) githubPull(); }, 15000);
 
-// Aktienkurse alle 2 Minuten (120.000 ms) aktualisieren
 setInterval(() => {
   if (document.visibilityState === 'visible' && !editing) refreshAllStocks(true);
 }, STOCK_REFRESH_MS);
