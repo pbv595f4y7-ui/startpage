@@ -12,6 +12,10 @@
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2212%22 fill=%22%231f6f8b%22/%3E%3Ctext x=%2232%22 y=%2246%22 text-anchor=%22middle%22 font-family=%22Arial%2Csans-serif%22 font-size=%2246%22 fill=%22white%22%3E%F0%9D%8D%8A%3C/text%3E%3C/svg%3E">
 <link id="appleIcon" rel="apple-touch-icon" sizes="180x180">
 <script>
+const PAGE_VERSION = "v1.3.27";
+document.documentElement.style.setProperty("--app-version", JSON.stringify(PAGE_VERSION));
+</script>
+<script>
 (function(){
   const c = document.createElement('canvas');
   c.width = c.height = 180;
@@ -27,7 +31,7 @@
 })();
 </script>
 <style>
-:root{--app-version:"v1.3.26";--bg:#e9edf1;--panel:#fff;--ink:#1d2733;--muted:#66727f;--line:#d3dae1;--accent:#1f6f8b;--danger:#b3372f;--pos:#16803a;color-scheme:light}
+:root{--bg:#e9edf1;--panel:#fff;--ink:#1d2733;--muted:#66727f;--line:#d3dae1;--accent:#1f6f8b;--danger:#b3372f;--pos:#16803a;color-scheme:light}
 @media (prefers-color-scheme:dark){:root{--bg:#161c23;--panel:#212a33;--ink:#e6ebf0;--muted:#93a0ad;--line:#33404c;--accent:#5bb4d1;--danger:#e0766e;--pos:#4ade80;color-scheme:dark}}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -43,11 +47,15 @@ button{font:inherit;color:inherit;cursor:pointer}
 .greet-row{display:flex;align-items:center;gap:10px}
 .search-wrap{grid-column:2;position:relative;display:flex;align-items:center;width:100%}
 .search-wrap svg{position:absolute;left:12px;width:18px;height:18px;color:var(--muted);pointer-events:none}
-#searchInput{width:100%;height:44px;padding:0 34px 0 38px;font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:12px;transition:border-color .15s}
+#searchInput{-webkit-appearance:none;appearance:none;width:100%;height:44px;padding:0 36px 0 38px;font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:12px;transition:border-color .15s}
+#searchInput::-webkit-search-cancel-button,
+#searchInput::-webkit-search-decoration,
+#searchInput::-webkit-search-results-button,
+#searchInput::-webkit-search-results-decoration{-webkit-appearance:none;appearance:none;display:none}
 #searchInput::placeholder{color:var(--muted)}
 #searchInput:focus{border-color:var(--accent);outline:none}
-#searchClear{position:absolute;right:8px;background:none;border:0;width:24px;height:24px;border-radius:50%;color:var(--muted);font-size:.82rem;display:grid;place-items:center;padding:0}
-#searchClear:hover{color:var(--ink);background:var(--bg)}
+#searchClear{position:absolute;right:8px;background:var(--panel);border:1px solid var(--line);width:26px;height:26px;border-radius:50%;color:var(--danger);font-size:.8rem;line-height:1;display:grid;place-items:center;padding:0;transition:background-color .12s,border-color .12s}
+#searchClear:hover{background:color-mix(in srgb,var(--danger) 12%,transparent);border-color:var(--danger)}
 .search-empty{grid-column:1/-1;text-align:center;color:var(--muted);padding:32px 16px;border:1px dashed var(--line);border-radius:12px}
 .icon-btn{background:none;border:0;padding:6px;border-radius:8px;color:var(--muted);display:grid;place-items:center}
 .icon-btn:hover{color:var(--accent)}
@@ -104,7 +112,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 #toolbar{display:none;flex-wrap:wrap;gap:8px;align-items:center;margin:-12px 0 24px}
 #toolbar.show{display:flex}
-.edit-hint{white-space:nowrap;font-size:.85rem;font-weight:500;color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,transparent);border:1px solid color-mix(in srgb,var(--accent) 45%,transparent);border-radius:999px;padding:5px 14px}
+.edit-hint{white-space:nowrap;font-size:.85rem;font-weight:500;color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,transparent);border:1px solid color-mix(in srgb,var(--accent) 45%,transparent);border-radius:999px;padding:5px 14px;margin:0 auto;text-align:center}
 @media (min-width:921px){body.is-editing .head-right{grid-column:2 / -1}}
 .edit-hint[hidden]{display:none}
 #toolbar .danger{color:var(--danger)}
@@ -486,7 +494,7 @@ label input, label select{display:block;width:100%;margin-top:4px;padding:10px;f
   </form>
 </dialog>
 <script>
-const APP_VERSION = getComputedStyle(document.documentElement).getPropertyValue('--app-version').trim().replace(/^["']|["']$/g, '') || 'v1.3.26';
+const APP_VERSION = (typeof PAGE_VERSION === 'string' && PAGE_VERSION.trim()) || getComputedStyle(document.documentElement).getPropertyValue('--app-version').trim().replace(/^["']|["']$/g, '') || 'v1.3.27';
 const KEY = 'startseite-v2', OLD_KEY = 'startseite-favoriten', NCOLS = 4;
 const SETTINGS_DB = 'startseite-startdatei-v1', SETTINGS_STORE = 'settings';
 const $ = id => document.getElementById(id);
@@ -880,2063 +888,1874 @@ async function fetchStockQuote(symbol, mode = 'auto', force = false){
   if (stockInFlight.has(key)) return stockInFlight.get(key);
 
   const promise = (async () => {
-    const errs = [];
-    for (const provider of plan) {
-      let q = null;
-      if (provider === 'finnhub') {
-        const fh = finnhubSymbolFor(sym);
-        if (!fh) errs.push('Finnhub kennt dieses Symbol nicht (nur US-Aktien und Krypto)');
-        else if (!finnhubKey()) errs.push('Finnhub-Key fehlt (Bearbeitungsmodus → Finnhub-Key)');
-        else {
-          try { q = await fetchFinnhubQuote(fh, null, finnhubCurrency(sym)); }
-          catch(e){ errs.push('Finnhub: ' + (/401|403/.test(e.message) ? 'Key abgelehnt' : /429/.test(e.message) ? 'Limit erreicht' : e.message)); }
+    const fhSym = finnhubSymbolFor(sym);
+    for (const prov of plan) {
+      if (prov === 'finnhub' && fhSym) {
+        try {
+          const fq = await fetchFinnhubQuote(fhSym, '', finnhubCurrency(sym));
+          if (fq) {
+            stockCache.set(key, fq);
+            saveQuoteCache();
+            return fq;
+          }
+        } catch(_) {}
+      } else if (prov === 'yahoo') {
+        const yq = await fetchYahooOnly(sym);
+        if (yq) {
+          stockCache.set(key, yq);
+          saveQuoteCache();
+          return yq;
         }
-      } else {
-        q = (cachedProv === 'yahoo' && cachedAge < YAHOO_REFRESH_MS) ? cached : await fetchYahooOnly(sym);
-        if (!q) errs.push('Yahoo: nicht erreichbar oder Symbol ungültig');
       }
-      if (q) { stockCache.set(key, q); saveQuoteCache(); return q; }
     }
-    const errObj = {error: errs.join(' · ') || 'Kurs nicht verfügbar', ts: Date.now()};
-    return cached && !cached.error ? cached : errObj;
-  })().finally(() => {
-    stockInFlight.delete(key);
-  });
+    const prev = stockCache.get(key);
+    if (prev && !prev.error) return prev;
+    const err = { error: true, ts: Date.now() };
+    stockCache.set(key, err);
+    return err;
+  })();
 
   stockInFlight.set(key, promise);
-  return promise;
+  try { return await promise; } finally { stockInFlight.delete(key); }
 }
 
-function stockPortal(sym, mode, quote){
-  return {name: 'Yahoo Finance', url: yahooQuoteUrl(yahooSymbolFor(sym))};
-}
-
-function updateStockBadgeDom(badgeEl, symbol, quote){
-  if (!badgeEl) return;
-  badgeEl.innerHTML = '';
-  badgeEl.classList.remove('stale');
-  badgeEl.removeAttribute('title');
-  const link = badgeEl.closest('a');
-  if (link) {
-    const portal = stockPortal(symbol, badgeEl.dataset.mode || 'auto', quote);
-    link.href = portal.url;
-    link.removeAttribute('title');
-  }
-  if (!quote) {
-    const ld = document.createElement('span');
-    ld.className = 'stock-loading';
-    ld.textContent = '…';
-    badgeEl.appendChild(ld);
+function renderStockQuoteInto(el, data){
+  if (!el) return;
+  el.textContent = '';
+  el.classList.remove('stale');
+  if (!data) {
+    const span = document.createElement('span');
+    span.className = 'stock-loading';
+    span.textContent = '…';
+    el.appendChild(span);
     return;
   }
-  if (quote.error || typeof quote.price !== 'number') {
-    const err = document.createElement('span');
-    err.className = 'stock-loading';
-    err.textContent = 'n/v';
-    const errTip = 'Kurs für ' + symbol + ' nicht verfügbar (' + (quote.error || 'Fehler') + ')';
-    if (link) link.title = errTip; else err.title = errTip;
-    badgeEl.appendChild(err);
+  if (data.error || typeof data.price !== 'number') {
+    const span = document.createElement('span');
+    span.className = 'stock-chg';
+    span.textContent = 'n/a';
+    span.title = 'Kurs aktuell nicht abrufbar';
+    el.appendChild(span);
     return;
   }
-  if (Number.isFinite(quote.ts)) {
-    const tip = 'Stand: ' + new Date(quote.ts).toLocaleString('de-DE', {day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'}) + (quote.source ? ' · Quelle: ' + quote.source : '');
-    (link || badgeEl).title = tip;
-    if (Date.now() - quote.ts > STALE_AFTER_MS) badgeEl.classList.add('stale');
-  }
-  const pr = document.createElement('span');
-  pr.className = 'stock-price';
-  pr.textContent = formatStockPrice(quote.price, quote.currency);
-  badgeEl.appendChild(pr);
-
-  if (typeof quote.changePct === 'number') {
-    const ch = document.createElement('span');
-    ch.className = 'stock-chg ' + (quote.changePct > 0.0001 ? 'pos' : (quote.changePct < -0.0001 ? 'neg' : ''));
-    ch.textContent = formatStockChange(quote.changePct);
-    badgeEl.appendChild(ch);
-  }
+  const stale = Date.now() - data.ts > STALE_AFTER_MS;
+  el.classList.toggle('stale', stale);
+  const priceEl = document.createElement('span');
+  priceEl.className = 'stock-price';
+  priceEl.textContent = formatStockPrice(data.price, data.currency);
+  const chgEl = document.createElement('span');
+  chgEl.className = 'stock-chg ' + (data.changePct > 0.005 ? 'pos' : data.changePct < -0.005 ? 'neg' : '');
+  chgEl.textContent = formatStockChange(data.changePct);
+  const timeStr = new Date(data.ts).toLocaleTimeString('de-DE', {hour: '2-digit', minute: '2-digit'});
+  el.title = (data.source || 'Kurs') + ' · Stand ' + timeStr + ' Uhr' + (stale ? ' (zwischengespeichert)' : '');
+  el.append(priceEl, chgEl);
 }
 
-function collectStockSymbols(){
-  const out = new Map();
-  const add = it => {
-    if (it && it.type === 'stock' && it.symbol) {
-      const sym = it.symbol.toUpperCase(), mode = stockMode(it), key = stockKey(sym, mode);
-      if (!out.has(key)) out.set(key, {sym, mode, key});
+function updateStockElements(symbol, mode, data){
+  const key = stockKey(symbol, mode);
+  document.querySelectorAll('.stock-quote').forEach(el => {
+    if (el.dataset.stockKey === key) renderStockQuoteInto(el, data);
+  });
+}
+
+function collectStockEntries(){
+  const entries = new Map();
+  const scan = list => (list || []).forEach(it => {
+    if (!it) return;
+    if (it.type === 'folder') scan(it.items);
+    else if (it.type === 'stock' && it.symbol) {
+      const sym = it.symbol.toUpperCase();
+      const mode = stockMode(it);
+      entries.set(stockKey(sym, mode), {sym, mode});
     }
-  };
-  cols.forEach(col => {
-    col.items.forEach(it => {
-      add(it);
-      if (it.type === 'folder' && Array.isArray(it.items)) it.items.forEach(add);
-    });
   });
-  return Array.from(out.values());
-}
-
-function paintStock(key, q){
-  document.querySelectorAll('.stock-quote[data-key="' + CSS.escape(key) + '"]').forEach(el => {
-    updateStockBadgeDom(el, el.dataset.symbol, q);
-  });
+  cols.forEach(c => scan(c.items));
+  return Array.from(entries.values());
 }
 
 async function refreshAllStocks(force = false){
-  const list = collectStockSymbols();
-  if (!list.length) return [];
-
-  list.forEach(({key}) => { const c = stockCache.get(key); if (c) paintStock(key, c); });
-
-  return Promise.all(list.map(async ({sym, mode, key}) => {
-    const q = await fetchStockQuote(sym, mode, force);
-    paintStock(key, q);
-    return { sym, quote: q };
+  const entries = collectStockEntries();
+  await Promise.all(entries.map(async ({sym, mode}) => {
+    const data = await fetchStockQuote(sym, mode, force);
+    updateStockElements(sym, mode, data);
   }));
 }
 
-function render(){
-  const root = $('cols');
-  root.className = editing ? 'editing' : '';
-  document.body.classList.toggle('no-titles', !editing && !cols.some(col => (col.title || '').trim()));
-  root.innerHTML = '';
-  const q = editing ? '' : searchQuery.trim().toLowerCase();
-  const isSearching = q.length > 0;
-  let totalVisibleItems = 0;
+function greet(){
+  const h = new Date().getHours();
+  $('greet').textContent = h < 11 ? 'Guten Morgen' : h < 18 ? 'Guten Tag' : 'Guten Abend';
+  const d = new Date().toLocaleDateString('de-DE', {weekday:'long', day:'numeric', month:'long', year:'numeric'});
+  $('date').textContent = d[0].toUpperCase() + d.slice(1);
+}
 
-  cols.forEach((col, c) => {
-    const colTitleMatches = isSearching && (col.title || '').toLowerCase().includes(q);
-    const visibleEntries = [];
-    col.items.forEach((it, i) => {
-      if (!isSearching || colTitleMatches) {
-        visibleEntries.push({it, i, subFilter: null});
-        return;
-      }
-      if (it.type === 'folder') {
-        const folderMatches = itemMatchesQuery(it, q);
-        const matchingSubs = [];
-        (it.items || []).forEach((subIt, sIdx) => {
-          if (folderMatches || itemMatchesQuery(subIt, q)) matchingSubs.push(sIdx);
-        });
-        if (folderMatches || matchingSubs.length) {
-          visibleEntries.push({it, i, subFilter: folderMatches ? null : new Set(matchingSubs)});
-        }
-      } else if (itemMatchesQuery(it, q)) {
-        visibleEntries.push({it, i, subFilter: null});
-      }
-    });
+function icon(it){
+  const wrap = document.createElement('span');
+  wrap.className = 'ico';
+  const name = (it && (it.name || it.symbol)) || '?';
 
-    if (isSearching && !visibleEntries.length) return;
-    totalVisibleItems += visibleEntries.length;
-
-    const isEmpty = !col.title && !col.items.length;
-    const el = document.createElement('section');
-    el.className = 'col' + (isEmpty ? ' empty-col' : '');
-    if (editing) {
-      const titleWrap = document.createElement('div');
-      titleWrap.className = 'title-wrap';
-      const inp = document.createElement('input');
-      inp.className = 'title-in'; inp.value = col.title; inp.maxLength = 40;
-      inp.placeholder = 'Überschrift Spalte ' + (c + 1) + ' (optional)';
-      inp.setAttribute('aria-label', 'Überschrift Spalte ' + (c + 1));
-
-      const titleTools = document.createElement('div');
-      titleTools.className = 'tools';
-      const delTitle = document.createElement('button');
-      delTitle.type = 'button';
-      delTitle.className = 'del';
-      delTitle.textContent = '✕';
-      delTitle.title = 'Überschrift löschen';
-      delTitle.setAttribute('aria-label', 'Überschrift Spalte ' + (c + 1) + ' löschen');
-      delTitle.hidden = !col.title;
-      delTitle.onclick = () => {
-        col.title = '';
-        inp.value = '';
-        delTitle.hidden = true;
-        persist();
-      };
-
-      inp.oninput = () => {
-        col.title = inp.value.trim();
-        delTitle.hidden = !col.title;
-        persist();
-      };
-
-      titleTools.appendChild(delTitle);
-      titleWrap.append(inp, titleTools);
-      el.appendChild(titleWrap);
-    } else {
-      const h = document.createElement('h2'); h.textContent = col.title; el.appendChild(h);
+  if (it && it.iconMode === 'icon' && it.iconValue) {
+    const val = it.iconValue.trim();
+    if (PRESET_ICONS[val]) {
+      wrap.classList.add('symbol');
+      wrap.innerHTML = PRESET_ICONS[val].svg;
+      return wrap;
     }
-    const list = document.createElement('div'); list.className = 'list';
-    if (editing) {
-      el.addEventListener('dragover', e => { if (!drag) return; e.preventDefault(); e.dataTransfer.dropEffect = 'move'; el.classList.add('over-col'); });
-      el.addEventListener('dragleave', e => { if (!el.contains(e.relatedTarget)) el.classList.remove('over-col'); });
-      el.addEventListener('drop', e => { e.preventDefault(); moveTo(c, cols[c].items.length); });
-    }
-    visibleEntries.forEach(({it, i, subFilter}) => list.appendChild(makeTile(c, i, it, -1, subFilter, isSearching)));
-    let add = null;
-    if (editing) {
-      add = document.createElement('button'); add.className = 'add';
-      add.innerHTML = '<b>+</b><span>Favorit hinzufügen</span>';
-      add.onclick = () => openDlg(c, -1, -1);
-    }
-    if (add && !col.items.length) el.append(add, list); else el.append(list, ...(add ? [add] : []));
-    root.appendChild(el);
-  });
-
-  if (isSearching && !totalVisibleItems) {
-    const emptyMsg = document.createElement('div');
-    emptyMsg.className = 'search-empty';
-    emptyMsg.textContent = 'Keine Favoriten für „' + searchQuery.trim() + '“ gefunden.';
-    root.appendChild(emptyMsg);
+    wrap.classList.add('symbol');
+    wrap.textContent = Array.from(val)[0] || name[0].toUpperCase();
+    return wrap;
   }
-  refreshAllStocks();
-}
 
-function isDirectImageUrl(u){
-  return /\.(png|jpe?g|gif|svg|ico|webp|avif)(\?.*)?$/i.test(u.pathname) || /^data:image\//i.test(u.href);
-}
-function siteIconSources(rawSite){
-  const list = [];
-  const norm = normalize(rawSite);
-  if (!norm) return list;
+  if (it && it.iconMode === 'site' && it.iconValue) {
+    const raw = it.iconValue.trim();
+    const isDirectImg = /\.(png|jpe?g|svg|ico|webp|gif)(\?.*)?$/i.test(raw) || /^data:image\//i.test(raw);
+    if (isDirectImg) {
+      const directUrl = /^data:image\//i.test(raw) ? raw : normalize(raw);
+      if (directUrl) {
+        const img = document.createElement('img');
+        img.alt = '';
+        img.src = directUrl;
+        img.onerror = () => { wrap.textContent = name[0].toUpperCase(); wrap.classList.add('letter'); };
+        wrap.appendChild(img);
+        return wrap;
+      }
+    }
+    const siteUrl = normalize(raw);
+    if (siteUrl) {
+      const host = new URL(siteUrl).hostname;
+      return loadFaviconForHost(wrap, host, name);
+    }
+  }
+
+  if (it && it.type === 'folder') {
+    wrap.classList.add('symbol');
+    wrap.innerHTML = PRESET_ICONS['svg:folder'].svg;
+    return wrap;
+  }
+
+  if (it && it.type === 'stock') {
+    wrap.classList.add('symbol');
+    wrap.innerHTML = PRESET_ICONS['svg:chart'].svg;
+    return wrap;
+  }
+
   try {
-    const u = new URL(norm);
-    if (isDirectImageUrl(u)) {
-      list.push(u.href);
-    }
-    list.push('https://www.google.com/s2/favicons?sz=64&domain=' + encodeURIComponent(u.hostname));
-    list.push(u.origin + '/favicon.ico');
-  } catch(e){}
-  return list;
-}
-function iconSources(it, host){
-  if (it.iconMode === 'site' && it.iconValue) {
-    const customList = siteIconSources(it.iconValue);
-    if (customList.length) return customList;
+    const host = new URL(it.url).hostname;
+    return loadFaviconForHost(wrap, host, name);
+  } catch(e){
+    wrap.textContent = name[0].toUpperCase();
+    wrap.classList.add('letter');
   }
-  return ['https://www.google.com/s2/favicons?sz=64&domain=' + encodeURIComponent(host)];
+  return wrap;
 }
 
-function renderIconElement(ico, it){
-  ico.className = 'ico';
-  ico.innerHTML = '';
-  if (it.type === 'folder' && !(it.iconMode === 'icon' && it.iconValue)) {
-    ico.classList.add('symbol');
-    ico.innerHTML = PRESET_ICONS['svg:folder'].svg;
-    return;
-  }
-  if (it.type === 'stock' && !(it.iconMode === 'site' || it.iconMode === 'icon')) {
-    ico.classList.add('symbol');
-    ico.innerHTML = PRESET_ICONS['svg:chart'].svg;
-    return;
-  }
-  if (it.iconMode === 'icon' && it.iconValue) {
-    ico.classList.add('symbol');
-    if (PRESET_ICONS[it.iconValue]) {
-      ico.innerHTML = PRESET_ICONS[it.iconValue].svg;
-    } else {
-      ico.textContent = it.iconValue;
-    }
-    return;
-  }
-  let host = '';
-  try { host = new URL(it.url).hostname; } catch(e){}
-  const srcs = host ? iconSources(it, host) : (it.iconMode === 'site' && it.iconValue ? siteIconSources(it.iconValue) : []);
-  const fallbackChar = (it.name || it.symbol || host || '?').trim().charAt(0).toUpperCase() || '?';
-  if (!srcs.length) {
-    ico.textContent = fallbackChar;
-    ico.classList.add('letter');
-    return;
-  }
-  const img = new Image();
+function loadFaviconForHost(wrap, host, fallbackName){
+  const srcs = [
+    'https://icons.duckduckgo.com/ip3/' + host + '.ico',
+    'https://www.google.com/s2/favicons?domain=' + host + '&sz=64',
+    'https://' + host + '/favicon.ico'
+  ];
+  const img = document.createElement('img');
   img.alt = '';
-  let k = 0;
-  img.onerror = () => {
-    if (++k < srcs.length) img.src = srcs[k];
-    else { ico.innerHTML = ''; ico.textContent = fallbackChar; ico.classList.add('letter'); }
+  let i = 0;
+  const next = () => {
+    if (i < srcs.length) img.src = srcs[i++];
+    else { img.remove(); wrap.textContent = (fallbackName || '?')[0].toUpperCase(); wrap.classList.add('letter'); }
   };
-  img.src = srcs[0];
-  ico.appendChild(img);
+  img.onerror = next;
+  next();
+  wrap.appendChild(img);
+  return wrap;
 }
 
-function moveStep(c, i, dir, subIdx = -1){
-  const list = subIdx >= 0 ? cols[c].items[i].items : cols[c].items;
-  const idx = subIdx >= 0 ? subIdx : i;
-  const target = idx + dir;
-  if (target < 0 || target >= list.length) return;
-  const [moved] = list.splice(idx, 1);
-  list.splice(target, 0, moved);
+function moveItem(fc, fi, tc, ti){
+  if (fc === tc && (fi === ti || fi === ti - 1)) return;
+  const [it] = cols[fc].items.splice(fi, 1);
+  if (fc === tc && fi < ti) ti--;
+  cols[tc].items.splice(ti, 0, it);
   persist(); render();
 }
 
-function makeTile(c, i, it, subIdx = -1, subFilter = null, forceOpen = false){
-  const isSub = subIdx >= 0;
-  const isFolder = !isSub && it.type === 'folder';
+function moveItemIntoFolder(fc, fi, tc, folderIdx){
+  if (fc === tc && fi === folderIdx) return;
+  const item = cols[fc].items[fi];
+  if (!item || item.type === 'folder') return;
+  const folder = cols[tc].items[folderIdx];
+  if (!folder || folder.type !== 'folder') return;
+  cols[fc].items.splice(fi, 1);
+  folder.items.push(item);
+  openFolders.add(folder);
+  persist(); render();
+}
+
+function moveSubItemOut(fc, folderIdx, subIdx, tc, ti){
+  const folder = cols[fc].items[folderIdx];
+  if (!folder || folder.type !== 'folder') return;
+  const [it] = folder.items.splice(subIdx, 1);
+  if (!it) return;
+  cols[tc].items.splice(ti, 0, it);
+  persist(); render();
+}
+
+function moveSubItem(fc, folderIdx, fromSub, toSub){
+  const folder = cols[fc].items[folderIdx];
+  if (!folder || folder.type !== 'folder') return;
+  if (fromSub === toSub || fromSub === toSub - 1) return;
+  const [it] = folder.items.splice(fromSub, 1);
+  if (fromSub < toSub) toSub--;
+  folder.items.splice(toSub, 0, it);
+  persist(); render();
+}
+
+function buildLinkTile(it, c, i, subIdx = -1){
   const tile = document.createElement('div');
   tile.className = 'tile';
+  tile.draggable = editing;
 
-  if (editing) {
-    tile.draggable = true;
-    tile.addEventListener('dragstart', e => {
-      e.stopPropagation();
-      drag = {c, i, subIdx};
-      tile.classList.add('dragging');
-      e.dataTransfer.effectAllowed = 'move';
-      e.dataTransfer.setData('text/plain', it.name || it.symbol || '');
-    });
-    tile.addEventListener('dragend', () => { drag = null; render(); });
+  const isStock = it.type === 'stock';
+  const a = document.createElement('a');
+  a.href = isStock ? yahooQuoteUrl(it.symbol) : it.url;
+  a.target = '_blank';
+  a.rel = 'noopener noreferrer';
 
-    tile.addEventListener('dragover', e => {
-      if (!drag) return;
-      if (drag.c === c && drag.i === i && drag.subIdx === subIdx) return;
+  const labelText = isStock ? (it.name ? `${it.name} (${it.symbol})` : it.symbol) : it.name;
+  const label = document.createElement('span');
+  label.className = 'name';
+  label.textContent = labelText;
+  a.append(icon(it), label);
 
-      const draggedItem = drag.subIdx >= 0
-        ? cols[drag.c].items[drag.i].items[drag.subIdx]
-        : cols[drag.c].items[drag.i];
-
-      if (draggedItem && draggedItem.type === 'folder' && (isFolder || isSub)) return;
-
-      e.preventDefault();
-      e.stopPropagation();
-      e.dataTransfer.dropEffect = 'move';
-
-      tile.classList.remove('over', 'over-folder');
-      if (isFolder) {
-        const rect = tile.querySelector('.folder-btn').getBoundingClientRect();
-        if (e.clientY - rect.top < rect.height * 0.25) {
-          tile.classList.add('over');
-        } else {
-          tile.classList.add('over-folder');
-        }
-      } else {
-        tile.classList.add('over');
-      }
-    });
-
-    tile.addEventListener('dragleave', e => {
-      if (!tile.contains(e.relatedTarget)) {
-        tile.classList.remove('over', 'over-folder');
-      }
-    });
-
-    tile.addEventListener('drop', e => {
-      if (!drag) return;
-      e.preventDefault();
-      e.stopPropagation();
-      const intoFolder = isFolder && tile.classList.contains('over-folder');
-      tile.classList.remove('over', 'over-folder');
-
-      if (intoFolder) {
-        moveTo(c, i, cols[c].items[i].items.length, true);
-      } else if (isSub) {
-        moveTo(c, i, subIdx, false);
-      } else {
-        moveTo(c, i, -1, false);
-      }
-    });
+  if (isStock && it.symbol) {
+    const sym = it.symbol.toUpperCase();
+    const mode = stockMode(it);
+    const key = stockKey(sym, mode);
+    const qWrap = document.createElement('span');
+    qWrap.className = 'stock-quote';
+    qWrap.dataset.symbol = sym;
+    qWrap.dataset.stockMode = mode;
+    qWrap.dataset.stockKey = key;
+    renderStockQuoteInto(qWrap, stockCache.get(key));
+    a.appendChild(qWrap);
   }
+  tile.appendChild(a);
 
-  const ico = document.createElement('span');
-  renderIconElement(ico, it);
+  const tools = document.createElement('span');
+  tools.className = 'tools';
+  const edit = document.createElement('button');
+  edit.type = 'button'; edit.textContent = '✎'; edit.title = 'Bearbeiten';
+  edit.setAttribute('aria-label', labelText + ' bearbeiten');
+  edit.onclick = e => { e.stopPropagation(); openDlg(c, i, subIdx); };
 
-  const nm = document.createElement('span');
-  nm.className = 'name';
-  if (it.type === 'stock') {
-    const sym = (it.symbol || '').toUpperCase();
-    nm.textContent = (it.name && it.name.trim()) ? it.name.trim() : sym;
-  } else {
-    nm.textContent = it.name;
-  }
-
-  if (isFolder) {
-    const folderKey = c + ':' + i;
-    const isOpen = editing || forceOpen || openFolders.has(folderKey);
-    if (isOpen) tile.classList.add('folder-open');
-
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'folder-btn';
-    btn.setAttribute('aria-expanded', String(isOpen));
-    const caret = document.createElement('span');
-    caret.className = 'folder-caret';
-    caret.textContent = '▶';
-    btn.append(ico, nm, caret);
-    btn.onclick = () => {
-      if (openFolders.has(folderKey)) openFolders.delete(folderKey);
-      else openFolders.add(folderKey);
-      render();
-    };
-    tile.appendChild(btn);
-
-    if (isOpen) {
-      const subWrap = document.createElement('div');
-      subWrap.className = 'folder-children';
-      (it.items || []).forEach((subIt, sIdx) => {
-        if (subFilter && !subFilter.has(sIdx)) return;
-        subWrap.appendChild(makeTile(c, i, subIt, sIdx));
-      });
-      if (editing) {
-        const addSub = document.createElement('button');
-        addSub.type = 'button';
-        addSub.className = 'folder-add-sub';
-        addSub.textContent = '+ Eintrag in Ordner';
-        addSub.onclick = () => openDlg(c, i, -2);
-        subWrap.appendChild(addSub);
-      }
-      tile.appendChild(subWrap);
-    }
-  } else {
-    const a = document.createElement('a');
-    a.href = it.type === 'stock'
-      ? stockPortal(it.symbol.toUpperCase(), stockMode(it), stockCache.get(stockKey(it.symbol.toUpperCase(), stockMode(it)))).url
-      : it.url;
-    a.target = '_blank';
-    a.rel = 'noopener noreferrer';
-    a.append(ico, nm);
-
-    if (it.type === 'stock' && it.symbol) {
-      const sym = it.symbol.toUpperCase();
-      const badge = document.createElement('span');
-      badge.className = 'stock-quote';
-      badge.dataset.symbol = sym;
-      badge.dataset.mode = stockMode(it);
-      badge.dataset.key = stockKey(sym, stockMode(it));
-      a.appendChild(badge);
-      updateStockBadgeDom(badge, sym, stockCache.get(badge.dataset.key) || null);
-    }
-    tile.appendChild(a);
-  }
-
-  const listLen = isSub ? cols[c].items[i].items.length : cols[c].items.length;
-  const curIdx = isSub ? subIdx : i;
-
-  const tools = document.createElement('div'); tools.className = 'tools';
-  const up = document.createElement('button'); up.className = 'mob-move'; up.type = 'button'; up.textContent = '↑'; up.title = 'Nach oben'; up.setAttribute('aria-label', (it.name || it.symbol) + ' nach oben');
-  up.disabled = curIdx === 0;
-  up.onclick = () => moveStep(c, i, -1, subIdx);
-  const dn = document.createElement('button'); dn.className = 'mob-move'; dn.type = 'button'; dn.textContent = '↓'; dn.title = 'Nach unten'; dn.setAttribute('aria-label', (it.name || it.symbol) + ' nach unten');
-  dn.disabled = curIdx === listLen - 1;
-  dn.onclick = () => moveStep(c, i, 1, subIdx);
-  const ed = document.createElement('button'); ed.type = 'button'; ed.textContent = '✎'; ed.title = 'Ändern'; ed.setAttribute('aria-label', (it.name || it.symbol) + ' ändern');
-  ed.onclick = () => openDlg(c, i, subIdx);
-  const del = document.createElement('button'); del.type = 'button'; del.className = 'del'; del.textContent = '✕'; del.title = 'Löschen'; del.setAttribute('aria-label', (it.name || it.symbol) + ' löschen');
-  del.onclick = () => {
-    if (isSub) cols[c].items[i].items.splice(subIdx, 1);
+  const del = document.createElement('button');
+  del.type = 'button'; del.className = 'del'; del.textContent = '✕'; del.title = 'Löschen';
+  del.setAttribute('aria-label', labelText + ' löschen');
+  del.onclick = e => {
+    e.stopPropagation();
+    if (subIdx >= 0) cols[c].items[i].items.splice(subIdx, 1);
     else cols[c].items.splice(i, 1);
     persist(); render();
   };
-  tools.append(up, dn, ed, del);
+
+  if (subIdx >= 0) {
+    const outBtn = document.createElement('button');
+    outBtn.type = 'button'; outBtn.textContent = '↖'; outBtn.title = 'Aus Ordner herausnehmen';
+    outBtn.setAttribute('aria-label', labelText + ' aus Ordner herausnehmen');
+    outBtn.onclick = e => { e.stopPropagation(); moveSubItemOut(c, i, subIdx, c, i + 1); };
+    tools.append(outBtn, edit, del);
+  } else {
+    const up = document.createElement('button');
+    up.type = 'button'; up.className = 'mob-move'; up.textContent = '↑'; up.title = 'Nach oben';
+    up.setAttribute('aria-label', labelText + ' nach oben');
+    up.disabled = i === 0;
+    up.onclick = e => { e.stopPropagation(); moveItem(c, i, c, i - 1); };
+    const dn = document.createElement('button');
+    dn.type = 'button'; dn.className = 'mob-move'; dn.textContent = '↓'; dn.title = 'Nach unten';
+    dn.setAttribute('aria-label', labelText + ' nach unten');
+    dn.disabled = i === cols[c].items.length - 1;
+    dn.onclick = e => { e.stopPropagation(); moveItem(c, i, c, i + 2); };
+    tools.append(up, dn, edit, del);
+  }
   tile.appendChild(tools);
+
+  tile.ondragstart = e => {
+    e.stopPropagation();
+    drag = subIdx >= 0 ? {c, i, subIdx, isFolder: false} : {c, i, subIdx: -1, isFolder: false};
+    tile.classList.add('dragging');
+    e.dataTransfer.effectAllowed = 'move';
+    try { e.dataTransfer.setData('text/plain', ''); } catch(_){}
+  };
+  tile.ondragend = () => {
+    drag = null;
+    document.querySelectorAll('.dragging,.over,.over-col,.over-folder').forEach(el => el.classList.remove('dragging','over','over-col','over-folder'));
+  };
+  tile.ondragover = e => {
+    if (!drag) return;
+    e.preventDefault(); e.stopPropagation();
+    tile.classList.add('over');
+  };
+  tile.ondragleave = () => tile.classList.remove('over');
+  tile.ondrop = e => {
+    e.preventDefault(); e.stopPropagation();
+    tile.classList.remove('over');
+    if (!drag) return;
+    const d = drag; drag = null;
+    if (subIdx >= 0) {
+      if (d.subIdx >= 0 && d.c === c && d.i === i) {
+        moveSubItem(c, i, d.subIdx, subIdx);
+      } else if (d.subIdx < 0 && !d.isFolder) {
+        if (d.c === c && d.i === i) return;
+        const item = cols[d.c].items.splice(d.i, 1)[0];
+        const targetFolderIdx = (d.c === c && d.i < i) ? i - 1 : i;
+        cols[c].items[targetFolderIdx].items.splice(subIdx, 0, item);
+        openFolders.add(cols[c].items[targetFolderIdx]);
+        persist(); render();
+      }
+    } else {
+      if (d.subIdx >= 0) {
+        moveSubItemOut(d.c, d.i, d.subIdx, c, i);
+      } else {
+        moveItem(d.c, d.i, c, i);
+      }
+    }
+  };
+
   return tile;
 }
 
-function moveTo(c, i, targetSubIdx = -1, intoFolder = false){
-  if (!drag) return;
-  const fromSub = drag.subIdx >= 0;
-  const srcList = fromSub ? cols[drag.c].items[drag.i].items : cols[drag.c].items;
-  const srcIdx = fromSub ? drag.subIdx : drag.i;
-  const draggedItem = srcList[srcIdx];
+function buildFolderTile(folder, c, i){
+  const q = searchQuery;
+  const folderMatches = q ? itemMatchesQuery(folder, q) : false;
+  const matchedSubs = q
+    ? folder.items.map((sub, si) => ({sub, si})).filter(({sub}) => folderMatches || itemMatchesQuery(sub, q))
+    : folder.items.map((sub, si) => ({sub, si}));
 
-  if (!draggedItem) { drag = null; return; }
-  if (draggedItem.type === 'folder' && (intoFolder || targetSubIdx >= 0)) {
-    drag = null; render(); return;
-  }
+  const isOpen = q ? true : openFolders.has(folder);
+  const tile = document.createElement('div');
+  tile.className = 'tile folder-tile' + (isOpen ? ' folder-open' : '');
+  tile.draggable = editing;
 
-  const [moved] = srcList.splice(srcIdx, 1);
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'folder-btn';
+  btn.setAttribute('aria-expanded', String(isOpen));
+  const label = document.createElement('span');
+  label.className = 'name';
+  label.textContent = folder.name;
+  const caret = document.createElement('span');
+  caret.className = 'folder-caret';
+  caret.textContent = '▶';
+  btn.append(icon(folder), label, caret);
+  btn.onclick = () => {
+    if (editing || q) return;
+    if (openFolders.has(folder)) openFolders.delete(folder);
+    else openFolders.add(folder);
+    render();
+  };
+  tile.appendChild(btn);
 
-  if (intoFolder || targetSubIdx >= 0) {
-    let folderIdx = i;
-    if (!fromSub && drag.c === c && drag.i < i) folderIdx--;
-    const folder = cols[c].items[folderIdx];
-    if (folder && folder.type === 'folder') {
-      if (!Array.isArray(folder.items)) folder.items = [];
-      const insertAt = intoFolder ? folder.items.length : Math.min(targetSubIdx, folder.items.length);
-      folder.items.splice(insertAt, 0, moved);
-      openFolders.add(c + ':' + folderIdx);
+  const tools = document.createElement('span');
+  tools.className = 'tools';
+  const up = document.createElement('button');
+  up.type = 'button'; up.className = 'mob-move'; up.textContent = '↑'; up.title = 'Nach oben';
+  up.setAttribute('aria-label', folder.name + ' nach oben');
+  up.disabled = i === 0;
+  up.onclick = e => { e.stopPropagation(); moveItem(c, i, c, i - 1); };
+  const dn = document.createElement('button');
+  dn.type = 'button'; dn.className = 'mob-move'; dn.textContent = '↓'; dn.title = 'Nach unten';
+  dn.setAttribute('aria-label', folder.name + ' nach unten');
+  dn.disabled = i === cols[c].items.length - 1;
+  dn.onclick = e => { e.stopPropagation(); moveItem(c, i, c, i + 2); };
+  const edit = document.createElement('button');
+  edit.type = 'button'; edit.textContent = '✎'; edit.title = 'Ordner bearbeiten';
+  edit.setAttribute('aria-label', folder.name + ' bearbeiten');
+  edit.onclick = e => { e.stopPropagation(); openDlg(c, i, -1); };
+  const del = document.createElement('button');
+  del.type = 'button'; del.className = 'del'; del.textContent = '✕'; del.title = 'Ordner löschen';
+  del.setAttribute('aria-label', folder.name + ' löschen');
+  del.onclick = e => { e.stopPropagation(); cols[c].items.splice(i, 1); persist(); render(); };
+  tools.append(up, dn, edit, del);
+  tile.appendChild(tools);
+
+  if (isOpen) {
+    const subWrap = document.createElement('div');
+    subWrap.className = 'folder-children';
+    matchedSubs.forEach(({sub, si}) => {
+      subWrap.appendChild(buildLinkTile(sub, c, i, si));
+    });
+    if (editing && !q) {
+      const addSub = document.createElement('button');
+      addSub.type = 'button';
+      addSub.className = 'folder-add-sub';
+      addSub.innerHTML = '<b>+</b><span>Eintrag in Ordner</span>';
+      addSub.onclick = e => { e.stopPropagation(); openDlg(c, i, -2); };
+      subWrap.appendChild(addSub);
     }
-  } else {
-    cols[c].items.splice(Math.min(i, cols[c].items.length), 0, moved);
+    tile.appendChild(subWrap);
   }
 
-  drag = null;
-  persist();
-  render();
+  tile.ondragstart = e => {
+    e.stopPropagation();
+    drag = {c, i, subIdx: -1, isFolder: true};
+    tile.classList.add('dragging');
+    e.dataTransfer.effectAllowed = 'move';
+    try { e.dataTransfer.setData('text/plain', ''); } catch(_){}
+  };
+  tile.ondragend = () => {
+    drag = null;
+    document.querySelectorAll('.dragging,.over,.over-col,.over-folder').forEach(el => el.classList.remove('dragging','over','over-col','over-folder'));
+  };
+  tile.ondragover = e => {
+    if (!drag) return;
+    e.preventDefault(); e.stopPropagation();
+    if (!drag.isFolder && drag.subIdx < 0) tile.classList.add('over-folder');
+    else tile.classList.add('over');
+  };
+  tile.ondragleave = () => tile.classList.remove('over', 'over-folder');
+  tile.ondrop = e => {
+    e.preventDefault(); e.stopPropagation();
+    tile.classList.remove('over', 'over-folder');
+    if (!drag) return;
+    const d = drag; drag = null;
+    if (!d.isFolder && d.subIdx < 0) {
+      moveItemIntoFolder(d.c, d.i, c, i);
+    } else if (d.subIdx >= 0) {
+      moveSubItemOut(d.c, d.i, d.subIdx, c, i);
+    } else {
+      moveItem(d.c, d.i, c, i);
+    }
+  };
+
+  return tile;
 }
 
-const dlg = $('dlg');
-let selectedSymbol = 'svg:home';
+function render(){
+  const box = $('cols');
+  box.className = editing ? 'editing' : '';
+  document.body.classList.toggle('is-editing', editing);
+  box.innerHTML = '';
+  const hasTitles = !editing && cols.some(col => (col.title || '').trim() !== '');
+  document.body.classList.toggle('no-titles', !hasTitles);
+  const q = searchQuery;
+  let totalMatches = 0;
 
-(function initIconGrid(){
+  cols.forEach((col, c) => {
+    const visibleItems = q
+      ? col.items.map((it, i) => ({it, i})).filter(({it}) => {
+          if (it.type === 'folder') {
+            return itemMatchesQuery(it, q) || it.items.some(sub => itemMatchesQuery(sub, q));
+          }
+          return itemMatchesQuery(it, q);
+        })
+      : col.items.map((it, i) => ({it, i}));
+
+    if (q && visibleItems.length === 0) return;
+    totalMatches += visibleItems.length;
+
+    const sec = document.createElement('section');
+    sec.className = 'col' + (col.items.length === 0 ? ' empty-col' : '');
+    if (editing && !q) {
+      const wrap = document.createElement('div');
+      wrap.className = 'title-wrap';
+      const inp = document.createElement('input');
+      inp.className = 'title-in'; inp.value = col.title; inp.maxLength = 40;
+      inp.placeholder = 'Überschrift (optional)';
+      inp.setAttribute('aria-label', 'Überschrift Spalte ' + (c + 1));
+      inp.oninput = () => { col.title = inp.value.trim(); persist(); };
+      wrap.appendChild(inp);
+      sec.appendChild(wrap);
+    } else {
+      const h = document.createElement('h2'); h.textContent = col.title; sec.appendChild(h);
+    }
+    const list = document.createElement('div');
+    list.className = 'list';
+    visibleItems.forEach(({it, i}) => {
+      if (it.type === 'folder') list.appendChild(buildFolderTile(it, c, i));
+      else list.appendChild(buildLinkTile(it, c, i, -1));
+    });
+    if (editing && !q) {
+      const add = document.createElement('button');
+      add.type = 'button'; add.className = 'add';
+      add.innerHTML = '<b>+</b><span>Hinzufügen</span>';
+      add.onclick = () => openDlg(c, -1, -1);
+      list.appendChild(add);
+      sec.ondragover = e => {
+        if (!drag) return;
+        e.preventDefault();
+        sec.classList.add('over-col');
+      };
+      sec.ondragleave = e => { if (!sec.contains(e.relatedTarget)) sec.classList.remove('over-col'); };
+      sec.ondrop = e => {
+        e.preventDefault();
+        sec.classList.remove('over-col');
+        if (!drag) return;
+        const d = drag; drag = null;
+        if (d.subIdx >= 0) moveSubItemOut(d.c, d.i, d.subIdx, c, col.items.length);
+        else moveItem(d.c, d.i, c, col.items.length);
+      };
+    }
+    sec.appendChild(list);
+    box.appendChild(sec);
+  });
+
+  if (q && totalMatches === 0) {
+    const empty = document.createElement('div');
+    empty.className = 'search-empty';
+    empty.textContent = 'Keine Favoriten für „' + $('searchInput').value.trim() + '“ gefunden.';
+    box.appendChild(empty);
+  }
+}
+
+/* ---- Icon-Auswahl & Vorschau im Dialog ---- */
+let selectedPresetIcon = 'svg:home';
+
+function buildIconGrid(){
   const grid = $('fIconGrid');
+  if (!grid || grid.children.length > 0) return;
   Object.entries(PRESET_ICONS).forEach(([key, def]) => {
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'ico-choice';
-    btn.dataset.icon = key;
+    btn.dataset.iconKey = key;
     btn.title = def.label;
     btn.setAttribute('aria-label', def.label);
     btn.innerHTML = def.svg;
     btn.onclick = () => {
-      selectedSymbol = key;
+      selectedPresetIcon = key;
       $('fIconCustom').value = '';
-      syncIconGridSelection();
-      updateIconPreview();
+      updateIconGridSelection();
+      updateDialogPreview();
     };
     grid.appendChild(btn);
   });
-})();
+}
 
-function syncIconGridSelection(){
-  const customVal = $('fIconCustom').value.trim();
-  const activeKey = customVal ? '' : selectedSymbol;
-  $('fIconGrid').querySelectorAll('.ico-choice').forEach(btn => {
-    btn.classList.toggle('active', btn.dataset.icon === activeKey);
+function updateIconGridSelection(){
+  const custom = $('fIconCustom').value.trim();
+  document.querySelectorAll('.ico-choice').forEach(btn => {
+    btn.classList.toggle('active', !custom && btn.dataset.iconKey === selectedPresetIcon);
   });
 }
 
-function getDraftIconConfig(){
+function getDialogDraftItem(){
   const type = $('fType').value;
-  const mode = $('fIconMode').value;
+  const name = $('fName').value.trim() || (type === 'folder' ? 'Ordner' : type === 'stock' ? ($('fSymbol').value.trim().toUpperCase() || 'Aktie') : 'Favorit');
+  const iconMode = $('fIconMode').value;
+  let iconValue = '';
+  if (iconMode === 'site') iconValue = $('fIconSite').value.trim();
+  else if (iconMode === 'icon') iconValue = $('fIconCustom').value.trim() || selectedPresetIcon;
+
   if (type === 'folder') {
-    if (mode === 'icon') {
-      const custom = $('fIconCustom').value.trim();
-      const val = custom || selectedSymbol;
-      return val ? {iconMode: 'icon', iconValue: val} : {};
-    }
-    return {};
+    const draft = { type: 'folder', name, items: [] };
+    if (iconMode === 'icon' && iconValue) { draft.iconMode = 'icon'; draft.iconValue = iconValue; }
+    return draft;
   }
-  if (mode === 'site') {
-    const val = $('fIconSite').value.trim();
-    return val ? {iconMode: 'site', iconValue: val} : {};
+  if (type === 'stock') {
+    const sym = $('fSymbol').value.trim().toUpperCase() || 'AAPL';
+    const draft = { type: 'stock', symbol: sym, name, url: yahooQuoteUrl(sym) };
+    if (iconMode !== 'auto' && iconValue) { draft.iconMode = iconMode; draft.iconValue = iconValue; }
+    return draft;
   }
-  if (mode === 'icon') {
-    const custom = $('fIconCustom').value.trim();
-    const val = custom || selectedSymbol;
-    return val ? {iconMode: 'icon', iconValue: val} : {};
-  }
-  return {};
+  const u = normalize($('fUrl').value) || 'https://example.com';
+  const draft = { name, url: u };
+  if (iconMode !== 'auto' && iconValue) { draft.iconMode = iconMode; draft.iconValue = iconValue; }
+  return draft;
 }
 
-function updateTypeUI(){
+function updateDialogPreview(){
+  const prev = $('fIconPreview');
+  if (!prev) return;
+  const rendered = icon(getDialogDraftItem());
+  prev.className = rendered.className;
+  prev.innerHTML = rendered.innerHTML;
+}
+
+function syncDialogFields(){
   const type = $('fType').value;
-  const isLink = type === 'link';
   const isFolder = type === 'folder';
   const isStock = type === 'stock';
+  const isSub = editSubIdx >= 0 || editSubIdx === -2;
 
-  $('fUrlRow').hidden = !isLink;
+  $('fUrlRow').hidden = isFolder || isStock;
   $('fStockRow').hidden = !isStock;
-  $('fNameLabel').textContent = isStock ? 'Anzeigename (optional)' : (isFolder ? 'Ordnername' : 'Name');
-  $('fName').placeholder = isStock ? 'z. B. Apple (leer = Aktiensymbol)' : '';
+  $('fNameLabel').textContent = isStock ? 'Anzeigename (optional)' : 'Name';
+  $('fName').placeholder = isStock ? 'z. B. Apple (leer = nur Symbol)' : '';
+  $('fUrl').required = !isFolder && !isStock;
+  $('fSymbol').required = isStock;
+  $('colSelectRow').style.display = isSub ? 'none' : '';
 
-  const siteOpt = $('fIconMode').querySelector('option[value="site"]');
-  if (siteOpt) siteOpt.hidden = isFolder;
-  if (isFolder && $('fIconMode').value === 'site') {
-    $('fIconMode').value = 'auto';
+  const modeSel = $('fIconMode');
+  const autoOpt = modeSel.querySelector('option[value="auto"]');
+  const siteOpt = modeSel.querySelector('option[value="site"]');
+  if (isFolder) {
+    autoOpt.textContent = 'Standard-Ordnersymbol';
+    siteOpt.hidden = true;
+    if (modeSel.value === 'site') modeSel.value = 'auto';
+  } else if (isStock) {
+    autoOpt.textContent = 'Standard-Aktiensymbol';
+    siteOpt.hidden = false;
+  } else {
+    autoOpt.textContent = 'Automatisch (von Zieladresse)';
+    siteOpt.hidden = false;
   }
-  const autoOpt = $('fIconMode').querySelector('option[value="auto"]');
-  if (autoOpt) {
-    autoOpt.textContent = isStock ? 'Standard (Aktien-Symbol)' : (isFolder ? 'Standard (Ordner-Symbol)' : 'Automatisch (von Zieladresse)');
-  }
 
-  updateIconModeUI();
-}
-
-function updateIconModeUI(){
-  const mode = $('fIconMode').value;
+  const mode = modeSel.value;
   $('fIconSiteRow').hidden = mode !== 'site';
   $('fIconSymbolRow').hidden = mode !== 'icon';
-  syncIconGridSelection();
-  updateIconPreview();
+  updateIconGridSelection();
+  updateDialogPreview();
 }
-
-let previewTimer = null;
-function updateIconPreview(){
-  clearTimeout(previewTimer);
-  previewTimer = setTimeout(() => {
-    const type = $('fType').value;
-    const sym = $('fSymbol').value.trim().toUpperCase();
-    const draft = {
-      type,
-      symbol: sym,
-      name: $('fName').value.trim() || sym || 'Vorschau',
-      url: type === 'stock' ? yahooQuoteUrl(sym || 'AAPL') : (normalize($('fUrl').value) || 'https://example.com'),
-      ...getDraftIconConfig()
-    };
-    renderIconElement($('fIconPreview'), draft);
-  }, 120);
-}
-
-$('fType').addEventListener('change', updateTypeUI);
-$('fIconMode').addEventListener('change', updateIconModeUI);
-$('fName').addEventListener('input', e => { e.target.setCustomValidity(''); updateIconPreview(); });
-$('fUrl').addEventListener('input', e => { e.target.setCustomValidity(''); updateIconPreview(); });
-$('fSymbol').addEventListener('input', e => { e.target.setCustomValidity(''); updateIconPreview(); });
-$('fIconSite').addEventListener('input', e => { e.target.setCustomValidity(''); updateIconPreview(); });
-$('fIconCustom').addEventListener('input', () => { syncIconGridSelection(); updateIconPreview(); });
 
 function openDlg(c, i, subIdx = -1){
+  buildIconGrid();
   editCol = c; editIdx = i; editSubIdx = subIdx;
-  const isInFolder = subIdx === -2 || subIdx >= 0;
-  const item = i < 0 ? null : (subIdx >= 0 ? cols[c].items[i].items[subIdx] : (subIdx === -2 ? null : cols[c].items[i]));
 
-  $('dlgTitle').textContent = item
-    ? (item.type === 'folder' ? 'FavoritOrdner ändern' : (item.type === 'stock' ? 'Aktiensymbol ändern' : 'Favorit ändern'))
-    : (isInFolder ? 'Eintrag in Ordner hinzufügen' : 'Eintrag hinzufügen');
+  const isSubAdd = subIdx === -2;
+  const isSubEdit = subIdx >= 0;
+  const isSub = isSubAdd || isSubEdit;
+  const item = isSubEdit ? cols[c].items[i].items[subIdx] : (!isSub && i >= 0 ? cols[c].items[i] : null);
 
-  const folderOpt = $('fType').querySelector('option[value="folder"]');
-  if (folderOpt) folderOpt.hidden = isInFolder;
+  $('fTypeRow').hidden = isSub || !!item;
+  if (item && item.type === 'folder') {
+    $('dlgTitle').textContent = 'Ordner bearbeiten';
+    $('fType').value = 'folder';
+  } else if (item && item.type === 'stock') {
+    $('dlgTitle').textContent = 'Aktiensymbol bearbeiten';
+    $('fType').value = 'stock';
+  } else if (item) {
+    $('dlgTitle').textContent = 'Favorit bearbeiten';
+    $('fType').value = 'link';
+  } else if (isSubAdd) {
+    $('dlgTitle').textContent = 'Eintrag in Ordner hinzufügen';
+    $('fType').value = 'link';
+  } else {
+    $('dlgTitle').textContent = 'Eintrag hinzufügen';
+    $('fType').value = 'link';
+  }
 
-  const itemType = item ? (item.type || 'link') : 'link';
-  $('fType').value = itemType;
-  $('fName').value = !item ? '' : (itemType === 'stock' && String(item.name || '').trim().toUpperCase() === String(item.symbol || '').trim().toUpperCase() ? '' : item.name);
-  $('fUrl').value = (item && itemType === 'link') ? item.url : '';
-  $('fSymbol').value = (item && itemType === 'stock') ? (item.symbol || '') : '';
-  $('fStockSource').value = (item && itemType === 'stock') ? stockMode(item) : 'auto';
-
-  const mode = item && (item.iconMode === 'site' || item.iconMode === 'icon') ? item.iconMode : 'auto';
-  $('fIconMode').value = mode;
-  $('fIconSite').value = mode === 'site' ? (item.iconValue || '') : '';
-  if (mode === 'icon' && item.iconValue) {
+  $('fName').value = item ? (item.name || '') : '';
+  $('fUrl').value = (item && !item.type) ? item.url : '';
+  $('fSymbol').value = (item && item.type === 'stock') ? item.symbol : '';
+  $('fStockSource').value = (item && item.type === 'stock') ? stockMode(item) : 'auto';
+  $('fIconMode').value = (item && item.iconMode) ? item.iconMode : 'auto';
+  $('fIconSite').value = (item && item.iconMode === 'site') ? item.iconValue : '';
+  if (item && item.iconMode === 'icon' && item.iconValue) {
     if (PRESET_ICONS[item.iconValue]) {
-      selectedSymbol = item.iconValue;
+      selectedPresetIcon = item.iconValue;
       $('fIconCustom').value = '';
     } else {
-      selectedSymbol = 'svg:home';
+      selectedPresetIcon = item.type === 'folder' ? 'svg:folder' : item.type === 'stock' ? 'svg:chart' : 'svg:home';
       $('fIconCustom').value = item.iconValue;
     }
   } else {
-    selectedSymbol = itemType === 'stock' ? 'svg:chart' : (itemType === 'folder' ? 'svg:folder' : 'svg:home');
+    selectedPresetIcon = 'svg:home';
     $('fIconCustom').value = '';
   }
-  updateTypeUI();
 
-  const sel = $('fCol');
-  sel.innerHTML = '';
-  cols.forEach((col, idx) => {
-    const opt = document.createElement('option');
-    opt.value = idx;
-    opt.textContent = 'Spalte ' + (idx + 1) + (col.title ? ' (' + col.title + ')' : '');
-    if (idx === c) opt.selected = true;
-    sel.appendChild(opt);
-  });
-  $('colSelectRow').style.display = isInFolder ? 'none' : '';
+  $('fCol').innerHTML = cols.map((col, idx) =>
+    `<option value="${idx}"${idx === c ? ' selected' : ''}>${col.title || 'Spalte ' + (idx + 1)}</option>`
+  ).join('');
 
-  dlg.showModal();
-  if (itemType === 'stock') $('fSymbol').focus();
+  syncDialogFields();
+  $('dlg').showModal();
+  if ($('fType').value === 'stock' && !$('fSymbol').value) $('fSymbol').focus();
   else $('fName').focus();
 }
-$('cancel').onclick = () => dlg.close();
-$('form').addEventListener('submit', e => {
-  const type = $('fType').value;
-  const rawName = $('fName').value.trim();
 
-  if (type === 'link') {
-    if (!rawName) {
-      e.preventDefault();
-      $('fName').setCustomValidity('Bitte einen Namen eingeben.');
-      $('fName').reportValidity();
-      return;
-    }
-    const url = normalize($('fUrl').value);
-    if (!url) {
-      e.preventDefault();
-      $('fUrl').setCustomValidity('Bitte eine gültige Adresse eingeben.');
-      $('fUrl').reportValidity();
-      return;
-    }
-    const mode = $('fIconMode').value;
-    if (mode === 'site') {
-      const siteUrl = normalize($('fIconSite').value);
-      if (!siteUrl) {
-        e.preventDefault();
-        $('fIconSite').setCustomValidity('Bitte eine gültige Webseiten- oder Bildadresse eingeben.');
-        $('fIconSite').reportValidity();
-        return;
+$('fType').onchange = () => {
+  if ($('fType').value === 'folder') selectedPresetIcon = 'svg:folder';
+  else if ($('fType').value === 'stock') selectedPresetIcon = 'svg:chart';
+  syncDialogFields();
+};
+$('fIconMode').onchange = syncDialogFields;
+$('fName').oninput = updateDialogPreview;
+$('fUrl').oninput = updateDialogPreview;
+$('fSymbol').oninput = updateDialogPreview;
+$('fIconSite').oninput = updateDialogPreview;
+$('fIconCustom').oninput = () => { updateIconGridSelection(); updateDialogPreview(); };
+
+$('form').onsubmit = e => {
+  e.preventDefault();
+  const type = $('fType').value;
+  const iconMode = $('fIconMode').value;
+  let iconValue = '';
+  if (iconMode === 'site') {
+    iconValue = $('fIconSite').value.trim();
+    if (!iconValue) { $('fIconSite').focus(); return; }
+  } else if (iconMode === 'icon') {
+    iconValue = $('fIconCustom').value.trim() || selectedPresetIcon;
+  }
+
+  if (type === 'folder') {
+    const name = $('fName').value.trim() || 'Ordner';
+    const tc = +$('fCol').value;
+    if (editIdx >= 0) {
+      const existing = cols[editCol].items[editIdx];
+      existing.name = name;
+      if (iconMode === 'icon' && iconValue) { existing.iconMode = 'icon'; existing.iconValue = iconValue; }
+      else { delete existing.iconMode; delete existing.iconValue; }
+      if (tc !== editCol) {
+        cols[editCol].items.splice(editIdx, 1);
+        cols[tc].items.push(existing);
       }
+    } else {
+      const folder = { type: 'folder', name, items: [] };
+      if (iconMode === 'icon' && iconValue) { folder.iconMode = 'icon'; folder.iconValue = iconValue; }
+      cols[tc].items.push(folder);
+      openFolders.add(folder);
     }
-  } else if (type === 'folder') {
-    if (!rawName) {
-      e.preventDefault();
-      $('fName').setCustomValidity('Bitte einen Ordnernamen eingeben.');
-      $('fName').reportValidity();
-      return;
-    }
-  } else if (type === 'stock') {
-    const sym = $('fSymbol').value.trim().toUpperCase();
-    if (!sym || !/^[A-Z0-9.\-^=:]+$/.test(sym)) {
-      e.preventDefault();
-      $('fSymbol').setCustomValidity('Bitte ein gültiges Aktiensymbol eingeben (z. B. AAPL, SAP.DE oder BTC-USD).');
-      $('fSymbol').reportValidity();
-      return;
-    }
-    const mode = $('fIconMode').value;
-    if (mode === 'site') {
-      const siteUrl = normalize($('fIconSite').value);
-      if (!siteUrl) {
-        e.preventDefault();
-        $('fIconSite').setCustomValidity('Bitte eine gültige Webseiten- oder Bildadresse eingeben.');
-        $('fIconSite').reportValidity();
-        return;
-      }
-    }
+    $('dlg').close();
+    persist(); render();
+    return;
   }
 
   let entry;
-  if (type === 'folder') {
-    const existingItems = (editIdx >= 0 && editSubIdx === -1 && cols[editCol].items[editIdx] && Array.isArray(cols[editCol].items[editIdx].items))
-      ? cols[editCol].items[editIdx].items
-      : [];
-    entry = {type: 'folder', name: rawName, items: existingItems, ...getDraftIconConfig()};
-  } else if (type === 'stock') {
-    const sym = $('fSymbol').value.trim().toUpperCase();
-    entry = {
-      type: 'stock',
-      symbol: sym,
-      name: rawName,
-      url: yahooQuoteUrl(sym),
-      ...getDraftIconConfig()
-    };
-    if ($('fStockSource').value !== 'auto') entry.quoteSource = $('fStockSource').value;
+  if (type === 'stock') {
+    const sym = $('fSymbol').value.trim().toUpperCase().replace(/\s+/g, '');
+    if (!sym || !/^[A-Z0-9.\-^=:]+$/.test(sym)) { $('fSymbol').focus(); return; }
+    const name = $('fName').value.trim();
+    entry = { type: 'stock', symbol: sym, name, url: yahooQuoteUrl(sym) };
+    const qs = $('fStockSource').value;
+    if (qs === 'finnhub' || qs === 'yahoo') entry.quoteSource = qs;
+    if (iconMode !== 'auto' && iconValue) { entry.iconMode = iconMode; entry.iconValue = iconValue; }
   } else {
-    entry = {name: rawName, url: normalize($('fUrl').value), ...getDraftIconConfig()};
+    const u = normalize($('fUrl').value);
+    if (!u) { $('fUrl').focus(); return; }
+    const name = $('fName').value.trim() || new URL(u).hostname.replace(/^www\./, '');
+    entry = { name, url: u };
+    if (iconMode !== 'auto' && iconValue) { entry.iconMode = iconMode; entry.iconValue = iconValue; }
   }
 
   if (editSubIdx === -2) {
     cols[editCol].items[editIdx].items.push(entry);
-    openFolders.add(editCol + ':' + editIdx);
+    openFolders.add(cols[editCol].items[editIdx]);
   } else if (editSubIdx >= 0) {
     cols[editCol].items[editIdx].items[editSubIdx] = entry;
   } else {
-    const targetCol = parseInt($('fCol').value, 10);
-    if (editIdx < 0) {
-      cols[targetCol].items.push(entry);
-    } else if (targetCol === editCol) {
-      cols[editCol].items[editIdx] = entry;
-    } else {
+    const tc = +$('fCol').value;
+    if (editIdx >= 0) {
       cols[editCol].items.splice(editIdx, 1);
-      cols[targetCol].items.push(entry);
+      cols[tc].items.splice(editCol === tc ? editIdx : cols[tc].items.length, 0, entry);
+    } else {
+      cols[tc].items.push(entry);
     }
   }
+  $('dlg').close();
   persist(); render();
-});
+};
+$('cancel').onclick = () => $('dlg').close();
 
-$('editBtn').onclick = () => {
-  editing = !editing;
-  $('editBtn').setAttribute('aria-pressed', editing);
+function setEditing(v){
+  editing = v;
   $('editBtn').textContent = editing ? 'Fertig' : 'Bearbeiten';
+  $('editBtn').setAttribute('aria-pressed', editing);
   $('toolbar').classList.toggle('show', editing);
   $('editHint').hidden = !editing;
-  document.body.classList.toggle('is-editing', editing);
-  $('searchWrap').hidden = editing;
-  updateSyncDot();
   render();
-};
+}
+$('editBtn').onclick = () => setEditing(!editing);
 
-const searchInput = $('searchInput');
-const searchClear = $('searchClear');
+const searchInput = $('searchInput'), searchClear = $('searchClear');
 function setSearch(val){
-  searchQuery = val;
-  if (searchInput.value !== val) searchInput.value = val;
-  searchClear.hidden = !val.length;
+  searchQuery = String(val || '').trim().toLowerCase();
+  searchClear.hidden = searchQuery.length === 0;
   render();
 }
 searchInput.addEventListener('input', () => setSearch(searchInput.value));
 searchInput.addEventListener('keydown', e => {
-  if (e.key === 'Escape' && searchQuery) {
+  if (e.key === 'Escape' && searchInput.value) {
     e.preventDefault();
+    searchInput.value = '';
     setSearch('');
   }
 });
 searchClear.addEventListener('click', () => {
+  searchInput.value = '';
   setSearch('');
   searchInput.focus();
 });
-document.addEventListener('keydown', e => {
-  if (e.key === '/' && !editing && !document.querySelector('dialog[open]')) {
-    const tag = (document.activeElement && document.activeElement.tagName) || '';
-    if (tag !== 'INPUT' && tag !== 'TEXTAREA' && tag !== 'SELECT') {
-      e.preventDefault();
-      searchInput.focus();
-      searchInput.select();
-    }
-  }
-});
 
 $('exportBtn').onclick = () => {
-  const blob = new Blob([JSON.stringify({version: 2, columns: cols}, null, 2)], {type: 'application/json'});
+  const payload = Object.assign({version: APP_VERSION, columns: cols}, noteFields());
   const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = 'favoriten-' + new Date().toISOString().slice(0, 10) + '.json';
-  document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], {type:'application/json'}));
+  a.download = 'startseite-favoriten.json'; a.click(); URL.revokeObjectURL(a.href);
 };
 $('importBtn').onclick = () => $('importFile').click();
-$('importFile').onchange = () => {
-  const f = $('importFile').files[0]; $('importFile').value = '';
-  if (!f) return;
+$('importFile').onchange = e => {
+  const f = e.target.files[0]; if (!f) return;
   const r = new FileReader();
   r.onload = () => {
-    let data = null;
-    try { data = fromData(JSON.parse(r.result)); } catch(e){}
-    const count = data ? data.reduce((n, c) => n + c.items.length, 0) : 0;
-    if (!count) { alert('Die Datei enthält keine gültigen Favoriten.'); return; }
-    const have = cols.some(c => c.items.length);
-    const replace = have ? confirm(count + ' Einträge gefunden.\n\nOK: bestehende Favoriten ersetzen\nAbbrechen: zu den bestehenden hinzufügen') : true;
-    if (replace) cols = data;
-    else data.forEach((c, i) => { cols[i].items.push(...c.items); if (!cols[i].title) cols[i].title = c.title; });
-    persist(); render();
+    try {
+      const parsed = JSON.parse(r.result);
+      const imported = fromData(parsed);
+      if (!imported) throw 0;
+      cols = imported;
+      if (parsed && typeof parsed.notes === 'string') { saveNotesLocal(parsed.notes, typeof parsed.notesUpdatedAt === 'number' ? parsed.notesUpdatedAt : Date.now()); renderNotes(); }
+      persist(); render();
+    } catch(err){ alert('Datei konnte nicht gelesen werden.'); }
   };
-  r.readAsText(f);
+  r.readAsText(f); e.target.value = '';
 };
-function downloadBackup(){
-  const blob = new Blob([canon(cols)], {type: 'application/json'});
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = 'favoriten-backup-' + new Date().toISOString().slice(0, 10) + '.json';
-  document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+
+const clearDlg = $('clearDlg'), clrLocal = $('clrLocal'), clrFile = $('clrFile'), clrGithub = $('clrGithub'), clrBackup = $('clrBackup');
+function updateClearDialog(){
+  const any = clrLocal.checked || (clrFile.checked && !clrFile.disabled) || (clrGithub.checked && !clrGithub.disabled);
+  $('clearOk').disabled = !any;
+  if (!any) { $('clearNote').textContent = 'Bitte mindestens ein Ziel auswählen.'; return; }
+  const auto = (clrLocal.checked && !clrFile.checked && fileSync.handle) || (clrLocal.checked && !clrGithub.checked && githubReady() && ghCfg.autoPush);
+  $('clearNote').textContent = auto ? 'Hinweis: Durch aktive Synchronisierung können nicht gewählte Ziele beim nächsten Abgleich erneut synchronisiert werden.' : '';
 }
-async function githubDeleteFile(){
-  githubBusy = true;
-  try {
-    const old = await githubRequest();
-    if (old && old.sha) await githubRequest('DELETE', {message: 'Update', sha: old.sha, branch: githubConfig.branch});
-    githubLast = '';
-  } finally { githubBusy = false; }
-}
-async function syncClearFile(){
-  if (!syncHandle) return;
-  clearTimeout(syncTimer);
-  if (!(await syncGranted()) && (await syncHandle.requestPermission({mode: 'readwrite'})) !== 'granted') throw Error('Kein Schreibzugriff auf die Datei.');
-  const json = canon(cols.map(c => ({title: c.title, items: []})));
-  const w = await syncHandle.createWritable();
-  await w.write(json); await w.close();
-  syncLast = json;
-}
-function updateClearDlg(){
-  const fileOn = !!syncHandle, ghOn = !!githubConfig.enabled;
-  [['clrFile', 'clrFileRow', 'clrFileSub', fileOn], ['clrGithub', 'clrGithubRow', 'clrGithubSub', ghOn]].forEach(([id, row, sub, on]) => {
-    $(id).disabled = !on;
-    if (!on) $(id).checked = false;
-    $(row).classList.toggle('off', !on);
-    $(sub).textContent = on ? '' : '(nicht aktiv)';
-  });
-  const local = $('clrLocal').checked, file = $('clrFile').checked, gh = $('clrGithub').checked;
-  $('clearOk').disabled = !(local || file || gh);
-  let note = '';
-  if (local && ((fileOn && !file) || (ghOn && !gh))) note = 'Hinweis: Nicht gelöschte Sync-Ziele stellen die Einträge beim nächsten Abgleich wieder her.';
-  else if (file && !local) note = 'Hinweis: Ohne Löschen der lokalen Browser-Einträge wird die Sync-Datei beim nächsten Abgleich wieder befüllt.';
-  $('clearNote').textContent = note;
-}
-['clrLocal', 'clrFile', 'clrGithub', 'clrBackup'].forEach(id => $(id).addEventListener('change', updateClearDlg));
+[clrLocal, clrFile, clrGithub].forEach(el => el.onchange = updateClearDialog);
 $('clearBtn').onclick = () => {
-  $('clearInfo').textContent = 'Aktuell ' + countItems(cols) + ' Einträge. Die Überschriften bleiben erhalten. Wähle, was gelöscht werden soll:';
-  $('clrLocal').checked = true;
-  $('clrFile').checked = !!syncHandle;
-  $('clrGithub').checked = !!githubConfig.enabled;
-  $('clrBackup').checked = true;
-  updateClearDlg();
-  $('clearDlg').showModal();
+  const hasFile = !!fileSync.handle, hasGh = githubReady();
+  clrLocal.checked = true;
+  clrFile.disabled = !hasFile; clrFile.checked = hasFile;
+  $('clrFileRow').classList.toggle('off', !hasFile);
+  $('clrFileSub').textContent = hasFile ? '(' + fileSync.handle.name + ')' : '(nicht verbunden)';
+  clrGithub.disabled = !hasGh; clrGithub.checked = hasGh;
+  $('clrGithubRow').classList.toggle('off', !hasGh);
+  $('clrGithubSub').textContent = hasGh ? '(' + ghCfg.repo + ')' : '(nicht verbunden)';
+  clrBackup.checked = false;
+  $('clearInfo').textContent = (hasFile || hasGh)
+    ? 'Wählen Sie aus, wo die Einträge entfernt werden sollen:'
+    : 'Alle lokal gespeicherten Einträge unwiderruflich entfernen?';
+  updateClearDialog();
+  clearDlg.showModal();
 };
-$('clearCancel').onclick = () => $('clearDlg').close();
+$('clearCancel').onclick = () => clearDlg.close();
 $('clearOk').onclick = async () => {
-  const doLocal = $('clrLocal').checked, doFile = $('clrFile').checked, doGh = $('clrGithub').checked, doBackup = $('clrBackup').checked;
-  $('clearDlg').close();
-  if (doBackup) downloadBackup();
-  clearTimeout(githubTimer); clearTimeout(syncTimer);
-  if (doGh) {
-    githubState('busy');
-    try { await githubDeleteFile(); githubState('active'); }
-    catch(e){ githubState('error'); alert('Die GitHub-Datei konnte nicht gelöscht werden: ' + e.message + '\n\nEs wurde nichts weiter gelöscht.'); return; }
+  clearDlg.close();
+  if (clrBackup.checked) $('exportBtn').click();
+  const empty = emptyCols();
+  const delLocal = clrLocal.checked;
+  const delFile = clrFile.checked && !clrFile.disabled && fileSync.handle;
+  const delGh = clrGithub.checked && !clrGithub.disabled && githubReady();
+  if (delLocal) { cols = empty; saveLocal(); render(); }
+  if (delFile) {
+    try { await fileSyncWrite(delLocal ? cols : empty); }
+    catch(e) { alert('Sync-Datei konnte nicht geleert werden: ' + (e && e.message || e)); }
   }
-  if (doFile) {
-    try { await syncClearFile(); }
-    catch(e){ alert('Die lokale Sync-Datei konnte nicht geleert werden: ' + e.message); }
+  if (delGh) {
+    try {
+      const target = delLocal ? cols : empty;
+      const body = JSON.stringify(githubPayload(target), null, 2);
+      const {sha, text} = await githubGet();
+      if (text !== null) {
+        const res = await githubApi('PUT', {message: 'Clear bookmarks', content: b64Encode(body), branch: ghCfg.branch, sha});
+        ghState.sha = res && res.content && res.content.sha || sha;
+        ghState.lastText = body; ghState.error = null; ghState.lastSync = Date.now();
+        updateGithubStatus();
+      }
+    } catch(e) { alert('GitHub-Datei konnte nicht geleert werden: ' + (e && e.message || e)); }
   }
-  if (doLocal) { cols.forEach(c => c.items = []); saveLocal(); render(); }
 };
 
-(function header(){
-  $('greet').textContent = 'StartPage';
-  $('date').textContent = new Date().toLocaleDateString('de-DE', {weekday:'long', day:'numeric', month:'long', year:'numeric'});
-})();
-/* ---- Optionale Sync-Datei (File System Access API, Chrome/Edge) ---- */
-const SYNC_SUPPORTED = 'showOpenFilePicker' in window && 'showSaveFilePicker' in window;
-const SYNC_TYPES = [{description: 'Favoriten (JSON)', accept: {'application/json': ['.json']}}];
-let syncHandle = null, syncReady = false, syncState = 'off', syncTimer = null, syncLast = '';
-const canon = data => JSON.stringify({version: 2, columns: data}, null, 2);
-const countItems = data => data.reduce((n, c) => n + c.items.length, 0);
+/* ---- Synchronisation mit einer lokalen JSON-Datei (Chrome/Edge) ---- */
+const fileSync = { handle: null, timer: null, writing: false, lastText: '', supported: 'showOpenFilePicker' in window };
 
-let githubStatus = 'off';
-function updateSyncDot(){
-  const ok = [], bad = [];
-  if (syncHandle && syncState === 'active') ok.push('lokale Sync-Datei');
-  if (syncHandle && syncState === 'error') bad.push('lokale Sync-Datei');
-  if (githubConfig.enabled && githubStatus === 'error') bad.push('GitHub');
-  else if (githubConfig.enabled && githubStatus !== 'off') ok.push('GitHub');
-  const dot = $('syncDot');
-  dot.hidden = (!ok.length && !bad.length) || editing;
-  dot.classList.toggle('err', bad.length > 0);
-  const text = bad.length ? 'Fehler bei der Synchronisierung: ' + bad.join(' und ') : ok.length ? 'Synchronisierung aktiv: ' + ok.join(' und ') : '';
-  dot.title = text; dot.setAttribute('aria-label', text || 'Synchronisierung');
-}
-function setSyncState(state){
-  syncState = state;
+function updateSyncStatus(){
   const btn = $('syncBtn');
-  const map = {off: ['inaktiv', 'inactive'], active: ['aktiv', 'active'], perm: ['Zugriff erlauben', 'inactive'], error: ['Fehler', 'inactive']};
-  btn.replaceChildren(document.createTextNode('Sync-Datei: '));
-  const sp = document.createElement('span');
-  sp.className = 'status ' + map[state][1]; sp.textContent = map[state][0];
-  btn.appendChild(sp);
-  btn.title = syncHandle ? 'Datei: ' + syncHandle.name : 'Favoriten werden nur lokal in diesem Browser gespeichert';
+  const active = !!fileSync.handle;
+  btn.innerHTML = 'Sync-Datei <span class="status ' + (active ? 'active' : 'inactive') + '">(' + (active ? 'Aktiv' : 'Inaktiv') + ')</span>';
   updateSyncDot();
 }
-async function syncGranted(){
-  try { return (await syncHandle.queryPermission({mode: 'readwrite'})) === 'granted'; } catch(e){ return false; }
+
+function updateSyncDot(){
+  const dot = $('syncDot');
+  const fileActive = !!fileSync.handle;
+  const ghActive = githubReady();
+  const active = fileActive || ghActive;
+  const err = ghActive && !!ghState.error;
+  dot.hidden = !active;
+  dot.classList.toggle('err', err);
+  const parts = [];
+  if (fileActive) parts.push('Sync-Datei (' + fileSync.handle.name + ')');
+  if (ghActive) parts.push(err ? 'GitHub-Sync Fehler' : 'GitHub-Sync');
+  const text = parts.length ? parts.join(' & ') + (err ? '' : ' aktiv') : '';
+  dot.title = text;
+  dot.setAttribute('aria-label', text);
 }
-async function syncRead(){
-  const text = await (await syncHandle.getFile()).text();
-  if (!text.trim()) return null;
-  let d = null; try { d = fromData(JSON.parse(text)); } catch(e){}
-  if (!d) return 'invalid';
-  return countItems(d) ? d : null;
-}
-async function syncWrite(){
-  if (!syncHandle || !syncReady) return;
-  if (!(await syncGranted())) { setSyncState('perm'); return; }
-  const json = canon(cols);
-  if (json === syncLast) { setSyncState('active'); return; }
+
+async function fileSyncWrite(data = cols){
+  if (!fileSync.handle) return;
+  fileSync.writing = true;
   try {
-    const w = await syncHandle.createWritable();
-    await w.write(json); await w.close();
-    syncLast = json; setSyncState('active');
-  } catch(e){ setSyncState('error'); }
+    const text = JSON.stringify(Object.assign({version: APP_VERSION, columns: data}, noteFields()), null, 2);
+    const w = await fileSync.handle.createWritable();
+    await w.write(text);
+    await w.close();
+    fileSync.lastText = text;
+  } finally {
+    fileSync.writing = false;
+  }
 }
+
+async function fileSyncRead(applyIfEmpty = false){
+  if (!fileSync.handle || fileSync.writing) return false;
+  const file = await fileSync.handle.getFile();
+  const text = await file.text();
+  if (!text.trim()) {
+    if (applyIfEmpty) await fileSyncWrite();
+    return false;
+  }
+  if (text === fileSync.lastText) return false;
+  const parsed = JSON.parse(text);
+  const imported = fromData(parsed);
+  if (!imported) return false;
+  fileSync.lastText = text;
+  cols = imported;
+  saveLocal();
+  if (parsed && typeof parsed.notes === 'string') {
+    const rts = typeof parsed.notesUpdatedAt === 'number' ? parsed.notesUpdatedAt : 0;
+    if (rts > getNotesUpdatedAt()) { saveNotesLocal(parsed.notes, rts); renderNotes(); }
+  }
+  render();
+  return true;
+}
+
 function syncSchedule(){
-  if (!syncHandle || !syncReady) return;
-  clearTimeout(syncTimer); syncTimer = setTimeout(syncWrite, 400);
+  clearTimeout(fileSync.timer);
+  if (!fileSync.handle) return;
+  fileSync.timer = setTimeout(() => { fileSyncWrite().catch(() => {}); }, 400);
 }
-async function syncPull(){
-  if (!syncHandle) return;
-  if (!(await syncGranted())) { setSyncState('perm'); return; }
-  let r; try { r = await syncRead(); } catch(e){ setSyncState('error'); return; }
-  if (r === 'invalid') { setSyncState('error'); return; }
-  if (r === null) { syncReady = true; syncLast = ''; await syncWrite(); return; }
-  syncLast = canon(r);
-  syncReady = true;
-  if (syncLast !== canon(cols)) {
-    if (githubConfig.enabled) { await syncWrite(); return; }
-    cols = r; saveLocal(); render();
+
+async function fileSyncAttach(handle, mode){
+  let perm = await handle.queryPermission({mode: 'readwrite'});
+  if (perm !== 'granted') perm = await handle.requestPermission({mode: 'readwrite'});
+  if (perm !== 'granted') throw new Error('Keine Schreibberechtigung');
+  fileSync.handle = handle;
+  fileSync.lastText = '';
+  await settingsSet('syncFileHandle', handle);
+  if (mode === 'create') {
+    await fileSyncWrite();
+  } else {
+    const loaded = await fileSyncRead(true);
+    if (!loaded && fileSync.lastText === '') await fileSyncWrite();
   }
-  setSyncState('active');
+  updateSyncStatus();
 }
-async function syncGrant(){
-  try { if ((await syncHandle.requestPermission({mode: 'readwrite'})) === 'granted') { await syncPull(); return; } } catch(e){}
-  setSyncState('perm');
-}
-function armPermissionClick(){
-  const h = e => {
-    if (e.target.closest && e.target.closest('a')) return;
-    document.removeEventListener('pointerdown', h, true);
-    syncGrant();
-  };
-  document.addEventListener('pointerdown', h, true);
-}
-async function syncInit(){
-  setSyncState('off');
-  if (!SYNC_SUPPORTED) {
-    const b = $('syncBtn');
-    b.disabled = true;
-    b.title = 'Nicht verfügbar: Der Sync funktioniert aktuell nur in Chrome und Edge.';
-    const st = b.querySelector('.status'); if (st) { st.textContent = 'nicht verfügbar'; st.className = 'status'; }
-    return;
+
+function openSyncDlg(){
+  const info = $('syncInfo'), nameIn = $('syncFileName'), stopBtn = $('syncStopBtn');
+  if (!fileSync.supported) {
+    info.textContent = 'Dieser Browser unterstützt keinen direkten Dateizugriff. Nutzen Sie stattdessen „Exportieren“ und „Importieren“ oder Chrome / Edge.';
+    $('syncChooseBtn').disabled = true;
+    $('syncCreateBtn').disabled = true;
+    nameIn.value = 'Nicht verfügbar';
+    stopBtn.style.display = 'none';
+  } else if (fileSync.handle) {
+    info.textContent = 'Änderungen werden automatisch in diese Datei geschrieben und beim Öffnen oder Zurückkehren zum Tab eingelesen.';
+    nameIn.value = fileSync.handle.name;
+    stopBtn.style.display = '';
+  } else {
+    info.textContent = 'Wählen Sie eine JSON-Datei (z. B. in iCloud Drive, Dropbox oder OneDrive), um Favoriten geräteübergreifend synchron zu halten.';
+    nameIn.value = 'Keine Datei verbunden';
+    stopBtn.style.display = 'none';
   }
-  try { syncHandle = (await settingsGet('syncHandle')) || null; } catch(e){ syncHandle = null; }
-  if (!syncHandle) return;
-  if (await syncGranted()) await syncPull();
-  else { setSyncState('perm'); armPermissionClick(); }
+  $('syncDlg').showModal();
 }
-function updateSyncDlg(){
-  $('syncFileName').value = syncHandle ? syncHandle.name : 'Keine Datei ausgewählt';
-  $('syncStopBtn').disabled = !syncHandle;
-  $('syncInfo').textContent = syncHandle
-      ? (githubConfig.enabled ? 'GitHub-Sync ist aktiv und hat Vorrang: Diese Datei wird nur noch mit dem Stand aus GitHub überschrieben, nicht mehr von ihr gelesen. ' : '') + 'Änderungen werden automatisch in diese Datei geschrieben und beim Start daraus gelesen. Liegt die Datei in einem Cloud-Ordner, gleicht sie sich zwischen deinen Geräten ab.'
-      : 'Ohne Sync-Datei bleiben die Favoriten nur lokal in diesem Browser gespeichert. Wähle eine JSON-Datei, am besten in einem Cloud-Ordner, um sie zwischen Browsern zu teilen.';
-}
-async function activateSync(h){
-  syncHandle = h;
-  try { await settingsSet('syncHandle', h); } catch(e){ alert('Die Sync-Datei konnte nicht gespeichert werden.'); }
-  syncReady = true; render(); await syncWrite(); updateSyncDlg();
-}
-async function syncChoose(){
-  let h; try { [h] = await showOpenFilePicker({types: SYNC_TYPES, multiple: false}); } catch(e){ return; }
-  let granted = false; try { granted = (await h.requestPermission({mode: 'readwrite'})) === 'granted'; } catch(e){}
-  if (!granted) { alert('Ohne Schreibzugriff kann die Datei nicht synchronisiert werden.'); return; }
-  const old = syncHandle; syncHandle = h;
-  let r; try { r = await syncRead(); } catch(e){ r = 'invalid'; }
-  if (r === 'invalid') { syncHandle = old; alert('Die Datei enthält keine gültigen Favoriten und wird nicht überschrieben.'); return; }
-  if (r && githubConfig.enabled) {
-    if (!confirm('GitHub-Sync ist aktiv und hat Vorrang.\n\nDer Inhalt dieser Datei (' + countItems(r) + ' Einträge) wird mit den Favoriten aus GitHub überschrieben. Fortfahren?')) { syncHandle = old; return; }
-    syncLast = '';
-  } else if (r) {
-    if (!confirm(countItems(r) + ' Einträge in der Datei gefunden.\n\nAktuelle Favoriten durch den Inhalt der Datei ersetzen und die Datei künftig synchron halten?')) { syncHandle = old; return; }
-    cols = r; saveLocal(); syncLast = canon(r);
-  } else syncLast = '';
-  await activateSync(h);
-}
-async function syncCreate(){
-  let h; try { h = await showSaveFilePicker({suggestedName: 'startseite-favoriten.json', types: SYNC_TYPES}); } catch(e){ return; }
-  let granted = false; try { granted = (await h.requestPermission({mode: 'readwrite'})) === 'granted'; } catch(e){}
-  if (!granted) return;
-  syncLast = ''; await activateSync(h);
-}
-$('syncBtn').onclick = () => {
-  if (syncState === 'perm' && syncHandle) { syncGrant(); return; }
-  updateSyncDlg(); $('syncDlg').showModal();
-};
-$('syncChooseBtn').onclick = syncChoose;
-$('syncCreateBtn').onclick = syncCreate;
-$('syncStopBtn').onclick = async () => {
-  syncHandle = null; syncReady = false; syncLast = ''; clearTimeout(syncTimer);
-  try { await settingsSet('syncHandle', null); } catch(e){}
-  setSyncState('off'); updateSyncDlg();
-};
+
+$('syncBtn').onclick = openSyncDlg;
 $('syncCloseBtn').onclick = () => $('syncDlg').close();
+$('syncChooseBtn').onclick = async () => {
+  try {
+    const [handle] = await window.showOpenFilePicker({
+      types: [{description: 'JSON-Datei', accept: {'application/json': ['.json']}}],
+      multiple: false
+    });
+    await fileSyncAttach(handle, 'open');
+    openSyncDlg();
+  } catch(e){ if (e && e.name !== 'AbortError') alert('Datei konnte nicht geöffnet werden: ' + e.message); }
+};
+$('syncCreateBtn').onclick = async () => {
+  try {
+    const handle = await window.showSaveFilePicker({
+      suggestedName: 'startseite-favoriten.json',
+      types: [{description: 'JSON-Datei', accept: {'application/json': ['.json']}}]
+    });
+    await fileSyncAttach(handle, 'create');
+    openSyncDlg();
+  } catch(e){ if (e && e.name !== 'AbortError') alert('Datei konnte nicht angelegt werden: ' + e.message); }
+};
+$('syncStopBtn').onclick = async () => {
+  fileSync.handle = null; fileSync.lastText = '';
+  await settingsDel('syncFileHandle').catch(() => {});
+  updateSyncStatus();
+  openSyncDlg();
+};
+
+async function initFileSync(){
+  updateSyncStatus();
+  if (!fileSync.supported) return;
+  try {
+    const handle = await settingsGet('syncFileHandle');
+    if (!handle) return;
+    fileSync.handle = handle;
+    updateSyncStatus();
+    if (await handle.queryPermission({mode: 'readwrite'}) === 'granted') {
+      await fileSyncRead(true);
+    }
+  } catch(e){}
+}
+
 document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'visible') {
-    if (syncHandle && syncReady && !editing && !$('dlg').open) syncPull();
-    if (githubConfig.enabled && !editing && !$('dlg').open) githubPull();
-    refreshAllStocks();
+  if (!document.hidden && fileSync.handle) fileSyncRead(false).catch(() => {});
+  if (!document.hidden && githubReady() && ghCfg.autoPull) githubPull(false).catch(() => {});
+});
+window.addEventListener('focus', () => {
+  if (fileSync.handle) fileSyncRead(false).catch(() => {});
+});
+window.addEventListener('storage', e => {
+  if (e.key === KEY && e.newValue) {
+    const c = fromData(JSON.parse(e.newValue));
+    if (c) { cols = c; render(); }
   }
 });
 
-/* ---- Optionale GitHub-Synchronisierung ---- */
-const GITHUB_KEY='startseite-github-sync-v1';
-const GITHUB_DEFAULTS={repo:'pbv595f4y7-ui/startpage',branch:'main',path:'startseite-favoriten.json',token:'',autoPull:true,autoPush:true,enabled:false,encrypt:false,password:''};
-let githubConfig={...GITHUB_DEFAULTS},githubTimer=null,githubBusy=false,githubLast='';
-function githubLoad(){try{githubConfig={...GITHUB_DEFAULTS,...JSON.parse(localStorage.getItem(GITHUB_KEY)||'{}')}}catch(e){githubConfig={...GITHUB_DEFAULTS}}}
-function githubSave(){localStorage.setItem(GITHUB_KEY,JSON.stringify(githubConfig))}
-function githubUrl(path=githubConfig.path){const p=githubConfig.repo.trim().split('/');if(p.length!==2||!p[0]||!p[1])throw Error('Repository muss Benutzer/Repository entsprechen.');return 'https://api.github.com/repos/'+encodeURIComponent(p[0])+'/'+encodeURIComponent(p[1])+'/contents/'+path.trim().split('/').map(encodeURIComponent).join('/')}
-function githubHeaders(){const h={Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'};if(githubConfig.token)h.Authorization='Bearer '+githubConfig.token.trim();return h}
-function githubState(state){githubStatus=state;updateSyncDot();const map={off:['inaktiv','inactive'],active:['aktiv','active'],busy:['synchronisiert…','active'],error:['Fehler','inactive']},b=$('githubBtn');b.replaceChildren(document.createTextNode('GitHub-Sync: '));const x=document.createElement('span');x.className='status '+map[state][1];x.textContent=map[state][0];b.append(x);b.title=githubConfig.enabled?githubConfig.repo+'/'+githubConfig.path+(githubConfig.encrypt?' (verschlüsselt)':''):'GitHub-Sync deaktiviert'}
-function githubMsg(t,c=''){$('githubMessage').textContent=t;$('githubMessage').className=c}
-function to64(t){let b='',a=new TextEncoder().encode(t);a.forEach(x=>b+=String.fromCharCode(x));return btoa(b)}
-function from64(t){let b=atob(t.replace(/\s/g,''));return new TextDecoder().decode(Uint8Array.from(b,c=>c.charCodeAt(0)))}
-const ENC_FORMAT='startseite-encrypted',ENC_ITER=600000;let encCache=null;
-function bytesToB64(u){let b='';u.forEach(x=>b+=String.fromCharCode(x));return btoa(b)}
-function b64ToBytes(t){return Uint8Array.from(atob(t),c=>c.charCodeAt(0))}
-function needCrypto(){if(!(window.crypto&&crypto.subtle))throw Error('Verschlüsselung ist hier nicht verfügbar (sie benötigt https oder eine lokal geöffnete Datei).')}
-async function encKey(pw,salt,iter){needCrypto();if(encCache&&encCache.pw===pw&&encCache.salt===salt&&encCache.iter===iter)return encCache.key;const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64ToBytes(salt),iterations:iter,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);encCache={pw,salt,iter,key};return key}
-async function encryptText(text,pw){if(!pw)throw Error('Für die Verschlüsselung fehlt das Passwort.');const salt=encCache&&encCache.pw===pw&&encCache.iter===ENC_ITER?encCache.salt:bytesToB64(crypto.getRandomValues(new Uint8Array(16)));const key=await encKey(pw,salt,ENC_ITER);const iv=crypto.getRandomValues(new Uint8Array(12));const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(text)));return JSON.stringify({format:ENC_FORMAT,version:1,kdf:'PBKDF2-SHA256',iterations:ENC_ITER,salt,iv:bytesToB64(iv),ciphertext:bytesToB64(ct)},null,2)}
-async function decryptText(o,pw){if(!pw)throw Error('Die GitHub-Datei ist verschlüsselt. Bitte das Verschlüsselungs-Passwort eintragen.');if(!(o.iterations>=100000&&o.iterations<=2000000)||!o.salt||!o.iv||!o.ciphertext)throw Error('Die verschlüsselte GitHub-Datei ist beschädigt.');const key=await encKey(pw,o.salt,o.iterations);try{return new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b64ToBytes(o.iv)},key,b64ToBytes(o.ciphertext)))}catch(e){throw Error('Entschlüsselung fehlgeschlagen: Das Passwort ist falsch oder die Datei ist beschädigt.')}}
-async function githubGuard(old){if(!old||!old.content)return;let raw;try{raw=JSON.parse(from64(old.content))}catch(e){return}if(raw&&raw.format===ENC_FORMAT)try{await decryptText(raw,githubConfig.password)}catch(e){throw Error('Das Passwort passt nicht zur verschlüsselten GitHub-Datei. Es wurde nichts überschrieben.')}}
-async function githubRequest(method='GET',body=null,path){const o={method,headers:githubHeaders()};if(body){o.headers['Content-Type']='application/json';o.body=JSON.stringify(body)}const u=githubUrl(path)+(method==='GET'?'?ref='+encodeURIComponent(githubConfig.branch)+'&_='+Date.now():'');const r=await fetch(u,o);if(r.status===404&&method==='GET')return null;const d=await r.json().catch(()=>({}));if(!r.ok)throw Error(d.message||'GitHub-Fehler '+r.status);return d}
-async function githubPull(show=false,dry=false){if(!githubConfig.enabled||(!githubConfig.autoPull&&!dry)||githubBusy)return;githubBusy=true;githubState('busy');try{const r=await githubRequest();if(!r){githubState('active');if(show)githubMsg('Verbindung erfolgreich. Die Datei wird beim ersten Speichern angelegt.','ok');return}const raw=JSON.parse(from64(r.content)),wasEnc=!!(raw&&raw.format===ENC_FORMAT),d=fromData(wasEnc?JSON.parse(await decryptText(raw,githubConfig.password)):raw);if(!d)throw Error('GitHub-Datei enthält keine gültigen Favoriten.');if(!dry){githubLast=canon(d);if(githubLast!==canon(cols)){cols=d;saveLocal();syncSchedule();render()}if(wasEnc!==!!githubConfig.encrypt){githubLast='';githubSchedule()}}githubState('active');if(show)githubMsg(dry?'Verbindung erfolgreich. Die Datei enthält '+countItems(d)+' Einträge'+(wasEnc?' (verschlüsselt, Passwort stimmt)':'')+'. Es wurde nichts verändert.':'Verbindung und Datei erfolgreich geprüft.','ok')}catch(e){githubState('error');if(show)githubMsg(e.message,'error')}finally{githubBusy=false}}
-async function githubPush(force=false){if(!githubConfig.enabled||!githubConfig.autoPush||githubBusy)return;const j=canon(cols);if(!force&&j===githubLast)return;githubBusy=true;githubState('busy');try{const old=await githubRequest();await githubGuard(old);const text=githubConfig.encrypt?await encryptText(j,githubConfig.password):j,body={message:'Update',content:to64(text),branch:githubConfig.branch};if(old&&old.sha)body.sha=old.sha;await githubRequest('PUT',body);githubLast=j;githubState('active')}catch(e){githubState('error');console.error('GitHub-Sync',e)}finally{githubBusy=false}}
-function githubSchedule(){if(githubConfig.enabled&&githubConfig.autoPush){clearTimeout(githubTimer);githubTimer=setTimeout(()=>githubPush(),800)}}
-function githubFill(){$('githubRepo').value=githubConfig.repo;$('githubBranch').value=githubConfig.branch;$('githubPath').value=githubConfig.path;$('githubToken').value=githubConfig.token;$('githubAutoPull').checked=githubConfig.autoPull;$('githubAutoPush').checked=githubConfig.autoPush;$('githubEncrypt').checked=githubConfig.enabled?!!githubConfig.encrypt:true;$('githubPassword').value=githubConfig.password||'';githubEncToggle();githubMsg(githubConfig.enabled?'GitHub-Sync ist aktiv.':'GitHub-Sync ist noch nicht aktiviert.')}
-function githubEncToggle(){$('githubPassword').disabled=!$('githubEncrypt').checked}
-$('githubEncrypt').addEventListener('change',githubEncToggle);
-function githubRead(){return{encrypt:$('githubEncrypt').checked,password:$('githubPassword').value,repo:$('githubRepo').value.trim(),branch:$('githubBranch').value.trim()||'main',path:$('githubPath').value.trim(),token:$('githubToken').value.trim(),autoPull:$('githubAutoPull').checked,autoPush:$('githubAutoPush').checked,enabled:true}}
-$('githubBtn').onclick=()=>{githubFill();$('githubDlg').showModal()};$('githubCancelBtn').onclick=()=>$('githubDlg').close();
-$('githubTestBtn').onclick=async()=>{const old=githubConfig;githubConfig=githubRead();githubMsg('Verbindung wird geprüft…');await githubPull(true,true);const m=$('githubMessage').textContent,c=$('githubMessage').className;githubConfig=old;githubState(old.enabled?'active':'off');githubMsg(m,c)};
-$('githubSaveBtn').onclick=async()=>{const c=githubRead();if(!c.repo.includes('/')||!c.path||!c.token){githubMsg('Repository, Dateipfad und Token sind erforderlich.','error');return}
-  if(c.encrypt&&!c.password){githubMsg('Für die Verschlüsselung ist ein Passwort erforderlich.','error');return}
-  if(c.encrypt&&!(window.crypto&&crypto.subtle)){githubMsg('Verschlüsselung ist hier nicht verfügbar (benötigt https oder eine lokal geöffnete Datei).','error');return}if(!githubConfig.enabled){
-    const ok=c.autoPull
-      ?confirm('Warnung: Beim Aktivieren der GitHub-Synchronisierung werden deine lokal gespeicherten Favoriten mit den Daten aus GitHub überschrieben. Lokale Änderungen, die nicht in GitHub liegen, gehen dabei verloren.\n\nFortfahren?')
-      :c.autoPush?confirm('Hinweis: Die Datei in GitHub wird mit deinen lokalen Favoriten überschrieben.\n\nFortfahren?'):true;
-    if(!ok)return;
-  }
-  const wasEnabled = githubConfig.enabled;
-  githubConfig=c;githubSave();githubState('active');$('githubDlg').close();
-  if(c.autoPull){
-    await githubPull();
-    await notesPull();
-  }else if(c.autoPush){
-    await githubPush(true);
-    await notesPush();
-  }
-  if(!wasEnabled && notesSyncOn()){
-    await syncNotesAndAttachmentsFromGitHub(true);
-  }
-  await finnhubSync(true);
+/* ---- Notizen (lokal + über Sync-Datei & GitHub synchronisiert) ---- */
+const NOTES_LS = 'startseite-notes-v1', NOTES_TS_LS = 'startseite-notes-ts-v1';
+let notesTimer = null;
+function getNotes(){ try { return localStorage.getItem(NOTES_LS) || ''; } catch(e){ return ''; } }
+function getNotesUpdatedAt(){ try { return Number(localStorage.getItem(NOTES_TS_LS)) || 0; } catch(e){ return 0; } }
+function saveNotesLocal(text, ts = Date.now()){
+  try { localStorage.setItem(NOTES_LS, text); localStorage.setItem(NOTES_TS_LS, String(ts)); } catch(e){}
+}
+function noteFields(){ return {notes: getNotes(), notesUpdatedAt: getNotesUpdatedAt()}; }
+function renderNotes(){ const el = $('notesText'); if (el && el.value !== getNotes()) el.value = getNotes(); }
+function onNotesInput(){
+  saveNotesLocal($('notesText').value, Date.now());
+  clearTimeout(notesTimer);
+  notesTimer = setTimeout(() => { syncSchedule(); githubSchedule(); }, 400);
+}
+$('notesBtn').onclick = () => {
+  renderNotes();
+  setNotesStatus('');
+  renderAttachments();
+  $('notesDlg').showModal();
+  $('notesText').focus();
 };
-$('githubStopBtn').onclick=()=>{
-  if(!confirm('GitHub-Sync deaktivieren? Der lokal gespeicherte GitHub-Token wird dabei gelöscht.'))return;
-  const keepLocal=confirm('Sollen die aktuell angezeigten Einträge lokal erhalten bleiben?\n\nOK = lokal erhalten\nAbbrechen = lokale Einträge löschen');
-  githubConfig={...GITHUB_DEFAULTS};localStorage.removeItem(GITHUB_KEY);githubLast='';clearTimeout(githubTimer);
-  if(keepLocal){
-    saveLocal();
-  }else{
-    localStorage.removeItem(KEY);
-    cols=emptyCols();
-    render();
-  }
-  githubState('off');githubFill();
-};
-githubLoad();githubState(githubConfig.enabled?'active':'off');
+$('notesClose').onclick = () => $('notesDlg').close();
+$('notesText').addEventListener('input', onNotesInput);
 
-/* ---- Finnhub-Key: lokal + verschlüsselt in eigener GitHub-Datei ---- */
-const finnhubSyncOn = () => githubConfig.enabled && githubConfig.encrypt && !!githubConfig.password;
-const finnhubPath = () => githubConfig.path.trim().replace(/[^/]*$/, '') + 'finnhub-key.json';
-let finnhubBusy = false;
-function finnhubTs(){ try { return Number(localStorage.getItem(FINNHUB_TS_LS)) || 0; } catch(e){ return 0; } }
-function finnhubSetLocal(key, ts){
-  try {
-    if (key) { localStorage.setItem(FINNHUB_LS, key); localStorage.setItem(FINNHUB_TS_LS, String(ts || Date.now())); }
-    else { localStorage.removeItem(FINNHUB_LS); localStorage.removeItem(FINNHUB_TS_LS); }
-  } catch(e){}
+/* ---- Angehängte Dateien in Notizen (AES-256-GCM verschlüsselt + unverschlüsselt) ---- */
+const ATT_DB = 'startseite-attachments-v1', ATT_STORE = 'files', ATT_META_LS = 'startseite-attachments-meta-v1';
+const ATT_MAX_BYTES = 10 * 1024 * 1024;
+const TEXT_EXTS = new Set(['txt','md','markdown','json','csv','tsv','xml','html','htm','css','js','ts','jsx','tsx','py','sh','bash','zsh','yaml','yml','toml','ini','cfg','conf','log','sql','env','gitignore','tex','rst','svg']);
+const TEXT_MIMES = new Set(['application/json','application/xml','application/javascript','application/typescript','application/x-yaml','application/sql','image/svg+xml']);
+function isTextFile(name, type){
+  if (type && (type.startsWith('text/') || TEXT_MIMES.has(type.split(';')[0].trim().toLowerCase()))) return true;
+  const ext = (name || '').split('.').pop().toLowerCase();
+  return ext !== (name || '').toLowerCase() && TEXT_EXTS.has(ext);
 }
-function updateFinnhubBtn(){
-  const b = $('finnhubBtn'), has = !!finnhubKey();
-  b.replaceChildren(document.createTextNode('Finnhub-Key: '));
-  const x = document.createElement('span');
-  x.className = 'status ' + (has ? 'active' : 'inactive');
-  x.textContent = has ? 'gesetzt' : 'fehlt';
-  b.append(x);
-}
-async function finnhubPush(){
-  if (!finnhubSyncOn() || finnhubBusy) return;
-  const key = finnhubKey();
-  if (!key) return;
-  finnhubBusy = true;
-  try {
-    const old = await githubRequest('GET', null, finnhubPath());
-    await githubGuard(old);
-    const text = await encryptText(JSON.stringify({key, updated: finnhubTs()}), githubConfig.password);
-    const body = {message: 'Update', content: to64(text), branch: githubConfig.branch};
-    if (old && old.sha) body.sha = old.sha;
-    await githubRequest('PUT', body, finnhubPath());
-  } finally { finnhubBusy = false; }
-}
-async function finnhubRemoveRemote(){
-  if (!githubConfig.enabled || finnhubBusy) return;
-  finnhubBusy = true;
-  try {
-    const old = await githubRequest('GET', null, finnhubPath());
-    if (old && old.sha) await githubRequest('DELETE', {message: 'Update', sha: old.sha, branch: githubConfig.branch}, finnhubPath());
-  } finally { finnhubBusy = false; }
-}
-async function finnhubSync(force = false){
-  if (!finnhubSyncOn() || finnhubBusy || (!force && !githubConfig.autoPull)) return '';
-  finnhubBusy = true;
-  let pushAfter = false, changed = false, msg = '';
-  try {
-    const r = await githubRequest('GET', null, finnhubPath());
-    const local = finnhubKey();
-    if (!r) pushAfter = !!local;
-    else {
-      const raw = JSON.parse(from64(r.content));
-      if (!raw || raw.format !== ENC_FORMAT) throw Error('Die Finnhub-Datei in GitHub ist nicht verschlüsselt und wird ignoriert.');
-      const o = JSON.parse(await decryptText(raw, githubConfig.password));
-      const rk = typeof o.key === 'string' ? o.key.trim() : '', rts = Number(o.updated) || 0;
-      if (rk && rk !== local) {
-        if (!local || rts > finnhubTs()) { finnhubSetLocal(rk, rts || Date.now()); changed = true; }
-        else pushAfter = true;
-      }
-    }
-  } catch(e){ msg = e.message; console.warn('Finnhub-Sync', e); }
-  finally { finnhubBusy = false; }
-  if (pushAfter) { try { await finnhubPush(); } catch(e){ msg = e.message; } }
-  updateFinnhubBtn();
-  if (changed) refreshAllStocks(true);
-  return msg;
-}
-function finnhubMsg(t, c = ''){ $('finnhubMessage').textContent = t; $('finnhubMessage').className = c; }
-function finnhubInfoText(){
-  if (finnhubSyncOn()) return 'Der Key wird zusätzlich verschlüsselt (AES-256) in einer eigenen Datei im GitHub-Repository gespeichert und beim Einrichten des GitHub-Sync auf neuen Geräten automatisch übernommen.';
-  if (githubConfig.enabled) return 'GitHub-Sync ist aktiv, aber ohne Verschlüsselung und Passwort. Der Key bleibt deshalb nur lokal in diesem Browser. Für die GitHub-Ablage die Verschlüsselung in den GitHub-Einstellungen aktivieren.';
-  return 'Ohne GitHub-Sync bleibt der Key nur lokal in diesem Browser. Mit aktivem, verschlüsseltem GitHub-Sync wird er automatisch verschlüsselt abgelegt.';
-}
-$('finnhubBtn').onclick = () => {
-  $('finnhubInput').value = finnhubKey();
-  $('finnhubInfo').textContent = finnhubInfoText();
-  finnhubMsg('');
-  $('finnhubDlg').showModal();
-};
-$('finnhubCancelBtn').onclick = () => $('finnhubDlg').close();
-$('finnhubTestBtn').onclick = async () => {
-  const key = $('finnhubInput').value.trim();
-  if (!key) { finnhubMsg('Bitte zuerst einen Key eintragen.', 'error'); return; }
-  finnhubMsg('Key wird geprüft…');
-  try {
-    const q = await fetchFinnhubQuote('AAPL', key);
-    finnhubMsg('Key funktioniert. Test: AAPL ' + formatStockPrice(q.price, q.currency) + '.', 'ok');
-  } catch(e){
-    finnhubMsg(/401|403/.test(e.message) ? 'Der Key wurde von Finnhub abgelehnt.' : /429/.test(e.message) ? 'Finnhub-Limit erreicht, bitte später erneut testen.' : 'Test fehlgeschlagen: ' + e.message, 'error');
-  }
-};
-$('finnhubSaveBtn').onclick = async () => {
-  const key = $('finnhubInput').value.trim();
-  if (!key) { finnhubMsg('Bitte einen Key eintragen oder „Key entfernen“ nutzen.', 'error'); return; }
-  if (!/^[A-Za-z0-9]{8,64}$/.test(key)) { finnhubMsg('Der Key sieht ungültig aus (nur Buchstaben und Ziffern erwartet).', 'error'); return; }
-  const changed = key !== finnhubKey();
-  if (changed) finnhubSetLocal(key);
-  updateFinnhubBtn();
-  if (finnhubSyncOn()) {
-    finnhubMsg('Key wird in GitHub gespeichert…');
-    try { await finnhubPush(); }
-    catch(e){ finnhubMsg('Lokal gespeichert, aber GitHub-Ablage fehlgeschlagen: ' + e.message, 'error'); refreshAllStocks(true); return; }
-  }
-  $('finnhubDlg').close();
-  refreshAllStocks(true);
-};
-$('finnhubRemoveBtn').onclick = async () => {
-  if (!confirm('Finnhub-Key entfernen?' + (githubConfig.enabled ? ' Die verschlüsselte Datei in GitHub wird ebenfalls gelöscht.' : ''))) return;
-  finnhubSetLocal('');
-  updateFinnhubBtn();
-  try { await finnhubRemoveRemote(); }
-  catch(e){ finnhubMsg('Lokal entfernt, aber die GitHub-Datei konnte nicht gelöscht werden: ' + e.message, 'error'); refreshAllStocks(true); return; }
-  $('finnhubDlg').close();
-  refreshAllStocks(true);
-};
-updateFinnhubBtn();
-
-/* ---- Notizen & Dateianhänge ---- */
-const NOTES_KEY = 'startseite-notizen';
-let notes = loadNotes(), notesDirty = false, notesTimer = null, notesBusy = false, notesRetry = false;
-
-const MAX_FILE_SIZE = 50 * 1024 * 1024;
-const PREVIEW_MAX_BYTES = 250 * 1024;
-
-function cleanFiles(arr){
-  return (Array.isArray(arr) ? arr : []).filter(f => f && typeof f.name === 'string' && (typeof f.githubPath === 'string' || typeof f.data === 'string'));
-}
-
-function loadNotes(){
-  try {
-    const v = JSON.parse(localStorage.getItem(NOTES_KEY));
-    if (v && typeof v.text === 'string') return {text: v.text, files: cleanFiles(v.files), updated: +v.updated || 0};
-  } catch(e){}
-  return {text: '', files: [], updated: 0};
-}
-
-function saveNotesLocal(){ try { localStorage.setItem(NOTES_KEY, JSON.stringify(notes)); } catch(e){} }
-const notesSyncOn = () => githubConfig.enabled && githubConfig.encrypt && !!githubConfig.password;
-const notesPath = () => githubConfig.path.trim().replace(/[^/]*$/, '') + 'notizen.json';
-
-function setNotesStatus(msg, err){ 
-  const el = $('notesStatus'); 
-  if (el) { el.textContent = msg; el.classList.toggle('err', !!err); } 
-}
-
-function updateNotesUiState(){
-  const on = notesSyncOn();
-  const btn = $('notesUploadBtn');
-  const syncBtn = $('notesSyncAttachmentsBtn');
-  const clearAllBtn = $('notesClearAttachmentsBtn');
-  if (btn) {
-    btn.disabled = !on;
-    btn.title = on ? 'Datei verschlüsselt als anonymes Objekt anfügen (max. 50 MB)' : 'Deaktiviert: Bitte zuerst verschlüsselten GitHub-Sync aktivieren';
-  }
-  if (syncBtn) {
-    syncBtn.disabled = !on;
-    syncBtn.title = on ? 'Alle verschlüsselten Dateien aus dem GitHub-Ordner attachments nachladen und wiederherstellen' : 'Deaktiviert: Bitte zuerst verschlüsselten GitHub-Sync aktivieren';
-  }
-  if (clearAllBtn) {
-    clearAllBtn.disabled = !on;
-  }
-  const shareBtn = $('notesShareBtn');
-  if (shareBtn) {
-    const ok = githubConfig.enabled && !!(githubConfig.token || '').trim();
-    shareBtn.disabled = !ok;
-    shareBtn.title = ok ? 'Datei öffentlich bereitstellen und Download-Link ohne Passwort erzeugen (max. 50 MB, unverschlüsselt)' : 'Deaktiviert: Bitte zuerst GitHub-Sync mit Token einrichten';
-  }
-}
-
-function notesIdleStatus(){
-  if (!githubConfig.enabled) return 'Nur lokal gespeichert. Dateianhänge sind ohne GitHub-Sync deaktiviert.';
-  if (!notesSyncOn()) return 'Nur lokal gespeichert. Für Dateianhänge und Sync die Verschlüsselung in den GitHub-Einstellungen aktivieren.';
-  return 'Verschlüsselt mit GitHub synchronisiert.';
-}
-
-function formatBytes(b){
-  if (!b) return '';
-  if (b < 1024) return b + ' B';
-  if (b < 1048576) return Math.round(b / 1024) + ' KB';
-  return (b / 1048576).toFixed(1) + ' MB';
-}
-
-function decodeDataUrlBytes(dataUrl){
-  const parts = String(dataUrl || '').split(',');
-  const mime = (parts[0].match(/:(.*?);/) || [])[1] || 'application/octet-stream';
-  const bin = atob(parts[1] || '');
-  const bytes = new Uint8Array(bin.length);
-  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-  return { mime, bytes };
-}
-
-function triggerFileDownload(file){
-  try {
-    const { mime, bytes } = decodeDataUrlBytes(file.data);
-    const blob = new Blob([bytes], {type: file.type || mime});
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = file.name;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 10000);
-  } catch(e) {
-    const a = document.createElement('a');
-    a.href = file.data;
-    a.download = file.name;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-  }
-}
-
-function isTextLikeFile(fileName, mimeType){
-  const name = String(fileName || '').toLowerCase();
-  const mime = String(mimeType || '').toLowerCase();
-  if (mime.startsWith('text/') || /json|xml|yaml|yml|csv|javascript|typescript|sql|sh|bat|ps1/.test(mime)) return true;
-  return /\.(txt|md|markdown|json|csv|tsv|log|xml|html|htm|css|js|mjs|cjs|ts|tsx|jsx|py|java|c|cpp|h|hpp|cs|go|rs|rb|php|sh|bash|zsh|ps1|yaml|yml|toml|ini|cfg|conf|env|svg|sql)$/i.test(name);
-}
-
-function openFilePreviewDialog(fileData){
-  const name = fileData.name || 'Datei';
-  $('filePreviewTitle').textContent = name + (fileData.size ? ' (' + formatBytes(fileData.size) + ')' : '');
-  let displayText = '';
-  try {
-    const { mime, bytes } = decodeDataUrlBytes(fileData.data);
-    if (isTextLikeFile(name, fileData.type || mime)) {
-      displayText = new TextDecoder('utf-8', { fatal: false }).decode(bytes);
-    } else {
-      displayText = 'Dieses Dateiformat kann nicht als Text dargestellt werden.';
-    }
-  } catch(e) {
-    displayText = 'Inhalt konnte nicht gelesen werden: ' + e.message;
-  }
-  $('filePreviewContent').textContent = displayText;
-  $('filePreviewDlg').showModal();
-}
-
-function getNextAnonymousPath() {
-  const basePath = githubConfig.path.trim().replace(/[^/]*$/, '');
-  const existingNumbers = new Set();
-  
-  (notes.files || []).forEach(f => {
-    if (f.githubPath) {
-      const match = f.githubPath.match(/anhang(\d+)\.enc$/i);
-      if (match) existingNumbers.add(parseInt(match[1], 10));
-    }
+function attDb(){
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open(ATT_DB, 1);
+    req.onupgradeneeded = () => req.result.createObjectStore(ATT_STORE);
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
   });
-  
-  let counter = 1;
-  while (existingNumbers.has(counter)) {
-    counter++;
-  }
-  
-  const padded = String(counter).padStart(3, '0');
-  return basePath + 'attachments/anhang' + padded + '.enc';
 }
-
-async function fetchDecryptedAttachment(fileRef) {
-  if (!fileRef.githubPath) {
-    if (fileRef.data) return fileRef;
-    throw Error('Kein Dateipfad auf GitHub hinterlegt.');
-  }
-
-  let encodedContent = null;
-  let res = null;
-
-  try {
-    res = await githubRequest('GET', null, fileRef.githubPath);
-  } catch(e) {
-    const basePath = githubConfig.path.trim().replace(/[^/]*$/, '');
-    const dirContents = await githubRequest('GET', null, basePath + 'attachments');
-    if (Array.isArray(dirContents)) {
-      const found = dirContents.find(item => item.path === fileRef.githubPath);
-      if (found) res = found;
-    }
-  }
-
-  if (res && res.content) {
-    encodedContent = res.content;
-  } else if (res && res.sha) {
-    const p = githubConfig.repo.trim().split('/');
-    const blobUrl = 'https://api.github.com/repos/' + encodeURIComponent(p[0]) + '/' + encodeURIComponent(p[1]) + '/git/blobs/' + encodeURIComponent(res.sha) + '?_=' + Date.now();
-    const blobRes = await fetch(blobUrl, { headers: githubHeaders() });
-    const blobData = await blobRes.json().catch(() => ({}));
-    if (!blobRes.ok || !blobData.content) {
-      throw Error(blobData.message || 'Blob konnte nicht geladen werden (HTTP ' + blobRes.status + ').');
-    }
-    encodedContent = blobData.content;
-  }
-
-  if (!encodedContent) {
-    throw Error('Datei auf GitHub nicht gefunden oder leer.');
-  }
-
-  const raw = JSON.parse(from64(encodedContent));
-  let decryptedJson;
-  if (raw && raw.format === ENC_FORMAT) {
-    decryptedJson = await decryptText(raw, githubConfig.password);
-  } else {
-    throw Error('Unbekanntes Dateiformat.');
-  }
-
-  return JSON.parse(decryptedJson);
-}
-
-async function downloadAttachmentFromGitHub(fileRef) {
-  setNotesStatus('Lade Datei von GitHub…');
-  try {
-    const fileData = await fetchDecryptedAttachment(fileRef);
-    triggerFileDownload(fileData);
-    setNotesStatus(notesIdleStatus());
-  } catch(e) {
-    setNotesStatus('Download fehlgeschlagen: ' + e.message, true);
-  }
-}
-
-async function previewAttachmentFromGitHub(fileRef) {
-  setNotesStatus('Lade Dateiinhalt…');
-  try {
-    const fileData = await fetchDecryptedAttachment(fileRef);
-    setNotesStatus(notesIdleStatus());
-    openFilePreviewDialog(fileData);
-  } catch(e) {
-    setNotesStatus('Anzeige fehlgeschlagen: ' + e.message, true);
-  }
-}
-
-async function deleteAttachmentFromGitHub(githubPath, shared) {
-  if (!githubPath || !(shared || notesSyncOn())) return;
-  try {
-    const existing = await githubRequest('GET', null, githubPath);
-    if (existing && existing.sha) {
-      await githubRequest('DELETE', {
-        message: 'Update',
-        sha: existing.sha,
-        branch: githubConfig.branch
-      }, githubPath);
-    }
-  } catch(e) {
-    console.error('Fehler beim Löschen des Anhangs auf GitHub:', e);
-  }
-}
-
-async function uploadAttachmentToGitHub(fileObj, base64Data) {
-  if (!notesSyncOn()) throw Error('Kein aktiver, verschlüsselter GitHub-Sync.');
-  
-  const path = getNextAnonymousPath();
-  const payloadToEncrypt = JSON.stringify({
-    name: fileObj.name,
-    size: fileObj.size,
-    type: fileObj.type,
-    data: base64Data,
-    created: Date.now()
+async function attPutBlob(id, bytes){
+  const db = await attDb();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(ATT_STORE, 'readwrite');
+    tx.objectStore(ATT_STORE).put(bytes, id);
+    tx.oncomplete = resolve; tx.onerror = () => reject(tx.error);
   });
-  
-  const encryptedString = await encryptText(payloadToEncrypt, githubConfig.password);
-  const contentBase64 = to64(encryptedString);
-  
-  let sha = null;
+}
+async function attGetBlob(id){
+  const db = await attDb();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(ATT_STORE, 'readonly');
+    const req = tx.objectStore(ATT_STORE).get(id);
+    req.onsuccess = () => resolve(req.result); req.onerror = () => reject(req.error);
+  });
+}
+async function attDelBlob(id){
+  const db = await attDb();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(ATT_STORE, 'readwrite');
+    tx.objectStore(ATT_STORE).delete(id);
+    tx.oncomplete = resolve; tx.onerror = () => reject(tx.error);
+  });
+}
+function getAttachmentsMeta(){
   try {
-    const existing = await githubRequest('GET', null, path);
-    if (existing && existing.sha) sha = existing.sha;
-  } catch(e) {}
-  
-  const body = {
-    message: 'Update',
-    content: contentBase64,
-    branch: githubConfig.branch
-  };
-  if (sha) body.sha = sha;
-  
-  await githubRequest('PUT', body, path);
-  
+    const list = JSON.parse(localStorage.getItem(ATT_META_LS) || '[]');
+    return Array.isArray(list) ? list : [];
+  } catch(e){ return []; }
+}
+function saveAttachmentsMeta(list){
+  try { localStorage.setItem(ATT_META_LS, JSON.stringify(list)); } catch(e){}
+}
+function formatBytes(n){
+  if (n < 1024) return n + ' B';
+  if (n < 1024 * 1024) return (n / 1024).toFixed(1).replace('.', ',') + ' KB';
+  return (n / (1024 * 1024)).toFixed(1).replace('.', ',') + ' MB';
+}
+function setNotesStatus(msg, isErr = false){
+  const el = $('notesStatus');
+  if (!el) return;
+  el.textContent = msg || '';
+  el.classList.toggle('err', !!isErr);
+}
+function bytesToBase64(bytes){
+  let bin = '';
+  const chunk = 0x8000;
+  for (let i = 0; i < bytes.length; i += chunk) {
+    bin += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+  }
+  return btoa(bin);
+}
+function base64ToBytes(b64){
+  const bin = atob(b64);
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+async function encryptAttachment(plainBytes, password){
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const key = await deriveKey(password, salt, ['encrypt']);
+  const ct = new Uint8Array(await crypto.subtle.encrypt({name: 'AES-GCM', iv}, key, plainBytes));
   return {
-    name: fileObj.name,
-    size: fileObj.size,
-    type: fileObj.type,
-    githubPath: path
+    v: 1,
+    alg: 'AES-GCM-256',
+    kdf: 'PBKDF2-SHA256',
+    iter: 100000,
+    salt: bytesToBase64(salt),
+    iv: bytesToBase64(iv),
+    ct: bytesToBase64(ct)
   };
 }
-
-function renderNotesAttachments(){
+async function decryptAttachment(env, password){
+  const salt = base64ToBytes(env.salt);
+  const iv = base64ToBytes(env.iv);
+  const ct = base64ToBytes(env.ct);
+  const key = await deriveKey(password, salt, ['decrypt']);
+  const plain = await crypto.subtle.decrypt({name: 'AES-GCM', iv}, key, ct);
+  return new Uint8Array(plain);
+}
+function attachmentRepoPath(att){
+  const dir = ghCfg.path.includes('/') ? ghCfg.path.slice(0, ghCfg.path.lastIndexOf('/') + 1) : '';
+  const safe = att.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+  const suffix = att.unencrypted ? '' : '.enc';
+  return dir + 'attachments/' + att.id + '_' + safe + suffix;
+}
+function attachmentsIndexRepoPath(){
+  const dir = ghCfg.path.includes('/') ? ghCfg.path.slice(0, ghCfg.path.lastIndexOf('/') + 1) : '';
+  return dir + 'attachments/index.json';
+}
+async function githubPutFile(repoPath, contentB64, commitMsg){
+  const url = 'https://api.github.com/repos/' + ghCfg.repo + '/contents/' + encodeRepoPath(repoPath);
+  let sha = null;
+  const head = await fetch(url + '?ref=' + encodeURIComponent(ghCfg.branch), {headers: githubHeaders(), cache: 'no-store'});
+  if (head.ok) { const j = await head.json(); sha = j && j.sha; }
+  else if (head.status !== 404) throw new Error('GitHub HTTP ' + head.status);
+  const payload = {message: commitMsg, content: contentB64, branch: ghCfg.branch};
+  if (sha) payload.sha = sha;
+  const put = await fetch(url, {method: 'PUT', headers: githubHeaders(), body: JSON.stringify(payload)});
+  if (!put.ok) {
+    let msg = 'GitHub HTTP ' + put.status;
+    try { const j = await put.json(); if (j && j.message) msg += ': ' + j.message; } catch(e){}
+    throw new Error(msg);
+  }
+}
+async function githubGetFile(repoPath){
+  const url = 'https://api.github.com/repos/' + ghCfg.repo + '/contents/' + encodeRepoPath(repoPath) + '?ref=' + encodeURIComponent(ghCfg.branch);
+  const res = await fetch(url, {headers: githubHeaders(), cache: 'no-store'});
+  if (res.status === 404) return null;
+  if (!res.ok) throw new Error('GitHub HTTP ' + res.status);
+  const data = await res.json();
+  if (data && data.content) {
+    return b64Decode(data.content.replace(/\n/g, ''));
+  }
+  if (data && data.git_url) {
+    const blobRes = await fetch(data.git_url, {headers: githubHeaders(), cache: 'no-store'});
+    if (!blobRes.ok) throw new Error('GitHub Blob HTTP ' + blobRes.status);
+    const blobData = await blobRes.json();
+    if (blobData && blobData.content) return b64Decode(blobData.content.replace(/\n/g, ''));
+  }
+  throw new Error('Dateiinhalt konnte nicht geladen werden');
+}
+async function githubDeleteFile(repoPath, commitMsg){
+  const url = 'https://api.github.com/repos/' + ghCfg.repo + '/contents/' + encodeRepoPath(repoPath);
+  const head = await fetch(url + '?ref=' + encodeURIComponent(ghCfg.branch), {headers: githubHeaders(), cache: 'no-store'});
+  if (head.status === 404) return;
+  if (!head.ok) throw new Error('GitHub HTTP ' + head.status);
+  const j = await head.json();
+  if (!j || !j.sha) return;
+  const del = await fetch(url, {
+    method: 'DELETE',
+    headers: githubHeaders(),
+    body: JSON.stringify({message: commitMsg, sha: j.sha, branch: ghCfg.branch})
+  });
+  if (!del.ok && del.status !== 404) throw new Error('GitHub HTTP ' + del.status);
+}
+async function syncAttachmentsIndexToGithub(list){
+  if (!githubReady() || !ghCfg.token) return;
+  const payload = {
+    version: APP_VERSION,
+    updatedAt: Date.now(),
+    attachments: list.map(a => ({
+      id: a.id,
+      name: a.name,
+      size: a.size,
+      type: a.type,
+      uploadedAt: a.uploadedAt,
+      repoPath: a.repoPath,
+      unencrypted: !!a.unencrypted
+    }))
+  };
+  await githubPutFile(attachmentsIndexRepoPath(), b64Encode(JSON.stringify(payload, null, 2)), 'Update attachments index');
+}
+async function pullAttachmentsFromGithub(silent = true){
+  if (!githubReady() || !ghCfg.token) {
+    if (!silent) setNotesStatus('GitHub-Sync ist nicht konfiguriert.', true);
+    return;
+  }
+  try {
+    if (!silent) setNotesStatus('Synchronisiere Dateien mit GitHub…');
+    const raw = await githubGetFile(attachmentsIndexRepoPath());
+    if (!raw) {
+      if (!silent) setNotesStatus('Keine Dateien im GitHub-Repository gefunden.');
+      return;
+    }
+    const parsed = JSON.parse(raw);
+    const remoteList = Array.isArray(parsed && parsed.attachments) ? parsed.attachments : [];
+    const localList = getAttachmentsMeta();
+    const localById = new Map(localList.map(a => [a.id, a]));
+    const merged = remoteList.map(r => {
+      const prev = localById.get(r.id);
+      return {
+        id: r.id,
+        name: r.name,
+        size: r.size,
+        type: r.type || 'application/octet-stream',
+        uploadedAt: r.uploadedAt || Date.now(),
+        repoPath: r.repoPath || attachmentRepoPath(r),
+        unencrypted: !!r.unencrypted,
+        synced: true,
+        localCached: !!(prev && prev.localCached)
+      };
+    });
+    saveAttachmentsMeta(merged);
+    renderAttachments();
+    if (!silent) setNotesStatus('Dateiliste aktualisiert (' + merged.length + (merged.length === 1 ? ' Datei).' : ' Dateien).'));
+  } catch(e) {
+    if (!silent) setNotesStatus('GitHub-Sync fehlgeschlagen: ' + (e && e.message || e), true);
+  }
+}
+function renderAttachments(){
   const box = $('notesAttachments');
   if (!box) return;
+  const list = getAttachmentsMeta();
+  const clearBtn = $('notesClearAttachmentsBtn');
+  if (clearBtn) clearBtn.hidden = list.length === 0;
   box.innerHTML = '';
-
-  (notes.files || []).forEach((f, idx) => {
+  list.forEach(att => {
     const item = document.createElement('div');
     item.className = 'att-item';
 
-    const canPreview = !f.shared && typeof f.size === 'number' && f.size <= PREVIEW_MAX_BYTES && isTextLikeFile(f.name, f.type);
-    const info = canPreview ? document.createElement('button') : document.createElement('div');
-    info.className = 'att-info' + (canPreview ? ' clickable' : '');
-    if (canPreview) {
-      info.type = 'button';
-      info.title = 'Inhalt von ' + f.name + ' anzeigen';
-      info.onclick = async () => {
-        if (f.githubPath) {
-          await previewAttachmentFromGitHub(f);
-        } else if (f.data) {
-          openFilePreviewDialog(f);
-        }
-      };
-    }
-
-    const nm = document.createElement('span');
-    nm.className = 'att-name';
-    nm.textContent = (f.shared ? '🔗 ' : '📎 ') + f.name;
-    info.appendChild(nm);
-
     const lock = document.createElement('span');
-    lock.className = 'att-lock ' + (f.shared ? 'open' : 'closed');
-    lock.title = f.shared ? 'Unverschlüsselt, öffentlich geteilt' : 'Verschlüsselt';
-    lock.setAttribute('role', 'img');
+    const isOpen = !!att.unencrypted;
+    lock.className = 'att-lock ' + (isOpen ? 'open' : 'closed');
+    lock.title = isOpen ? 'Unverschlüsselt geteilt' : 'AES-256 verschlüsselt';
     lock.setAttribute('aria-label', lock.title);
-    const svgHead = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
-    lock.innerHTML = svgHead + '<rect x="4" y="11" width="16" height="10" rx="2" fill="currentColor" fill-opacity=".22"/>' +
-      (f.shared ? '<path d="M8 11V7a4 4 0 0 1 7.6-1.7"/>' : '<path d="M8 11V7a4 4 0 0 1 8 0v4"/>') + '</svg>';
-    info.appendChild(lock);
+    lock.innerHTML = isOpen
+      ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.6-1.7"/></svg>'
+      : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
 
-    if (f.size) {
-      const sz = document.createElement('span');
-      sz.className = 'att-size';
-      sz.textContent = '(' + formatBytes(f.size) + ')';
-      info.appendChild(sz);
+    const nameSpan = document.createElement('span');
+    nameSpan.className = 'att-name';
+    nameSpan.textContent = att.name;
+
+    const previewable = isTextFile(att.name, att.type);
+    const info = document.createElement(previewable ? 'button' : 'div');
+    info.className = 'att-info' + (previewable ? ' clickable' : '');
+    if (previewable) {
+      info.type = 'button';
+      info.title = 'Inhalt anzeigen: ' + att.name;
+      info.onclick = () => previewAttachment(att.id);
+    } else {
+      info.title = att.name;
     }
+    info.append(lock, nameSpan);
+
+    const size = document.createElement('span');
+    size.className = 'att-size';
+    size.textContent = formatBytes(att.size) + (att.synced ? ' · GitHub' : ' · lokal');
 
     const actions = document.createElement('div');
     actions.className = 'att-actions';
 
-    const dl = document.createElement('button');
-    dl.type = 'button';
-    dl.className = 'att-dl';
-    dl.textContent = '↓';
-    dl.title = f.name + ' herunterladen und entschlüsseln';
-    dl.setAttribute('aria-label', f.name + ' herunterladen');
-    dl.onclick = async () => {
-      if (f.shared) {
-        await downloadSharedFile(f);
-      } else if (f.githubPath) {
-        await downloadAttachmentFromGitHub(f);
-      } else if (f.data) {
-        triggerFileDownload(f);
-      }
-    };
+    const dlBtn = document.createElement('button');
+    dlBtn.type = 'button';
+    dlBtn.className = 'att-dl';
+    dlBtn.textContent = '↓';
+    dlBtn.title = att.unencrypted ? 'Herunterladen' : 'Entschlüsseln & herunterladen';
+    dlBtn.setAttribute('aria-label', att.name + ' herunterladen');
+    dlBtn.onclick = () => downloadAttachment(att.id);
 
-    const del = document.createElement('button');
-    del.type = 'button';
-    del.className = 'att-del';
-    del.textContent = '✕';
-    del.title = 'Datei löschen';
-    del.setAttribute('aria-label', f.name + ' löschen');
-    
-    del.onclick = async () => {
-      if (!confirm('Soll die Datei "' + f.name + '" wirklich gelöscht werden?')) return;
+    const delBtn = document.createElement('button');
+    delBtn.type = 'button';
+    delBtn.className = 'att-del';
+    delBtn.textContent = '✕';
+    delBtn.title = 'Datei löschen';
+    delBtn.setAttribute('aria-label', att.name + ' löschen');
+    delBtn.onclick = () => deleteAttachment(att.id);
 
-      const fileRef = notes.files[idx];
-      notes.files.splice(idx, 1);
-      notes.updated = Date.now();
-      saveNotesLocal();
-      renderNotesAttachments();
-      
-      notesDirty = true;
-      setNotesStatus('Lösche Datei von GitHub…');
-      
-      if (fileRef && fileRef.githubPath && (fileRef.shared || notesSyncOn())) {
-        await deleteAttachmentFromGitHub(fileRef.githubPath, !!fileRef.shared);
-      }
-      
-      if (notesSyncOn() && githubConfig.autoPush) {
-        clearTimeout(notesTimer);
-        notesTimer = setTimeout(notesPush, 600);
-      } else {
-        notesDirty = false;
-        setNotesStatus(notesIdleStatus());
-      }
-    };
-
-    if (f.shared) {
-      dl.title = f.name + ' über den öffentlichen Link öffnen';
-      const cp = document.createElement('button');
-      cp.type = 'button';
-      cp.className = 'att-dl';
-      cp.textContent = '⧉';
-      cp.title = 'Freigabe-Link kopieren';
-      cp.setAttribute('aria-label', 'Link zu ' + f.name + ' kopieren');
-      cp.onclick = () => copyShareLink(f.shareUrl);
-      actions.append(cp);
-    }
-    actions.append(dl, del);
-    item.append(info, actions);
+    actions.append(dlBtn, delBtn);
+    item.append(info, size, actions);
     box.appendChild(item);
   });
 }
-
-async function notesDecode(r){
-  const raw = JSON.parse(from64(r.content));
-  if (!(raw && raw.format === ENC_FORMAT)) throw Error('Die Notizdatei in GitHub ist nicht verschlüsselt und wird nicht verwendet.');
-  const o = JSON.parse(await decryptText(raw, githubConfig.password));
-  if (typeof o.text !== 'string') throw Error('Die Notizdatei in GitHub ist beschädigt.');
-  return {text: o.text, files: cleanFiles(o.files), updated: +o.updated || 0};
-}
-
-function showNotesContent(){
-  if ($('notesDlg').open) {
-    if ($('notesText').value !== notes.text) $('notesText').value = notes.text;
-    renderNotesAttachments();
-  }
-}
-
-async function notesPush(){
-  if (!notesSyncOn() || !githubConfig.autoPush) { notesDirty = false; if ($('notesDlg').open) setNotesStatus(notesIdleStatus()); return; }
-  if (notesBusy) { clearTimeout(notesTimer); notesTimer = setTimeout(notesPush, 1000); return; }
-  notesBusy = true;
-  try {
-    const old = await githubRequest('GET', null, notesPath());
-    if (old && old.content) {
-      const rem = await notesDecode(old);
-      const sameText = rem.text === notes.text;
-      const sameFiles = JSON.stringify(rem.files) === JSON.stringify(notes.files);
-      if (sameText && sameFiles) { notesDirty = false; setNotesStatus(notesIdleStatus()); return; }
-      if (rem.updated > notes.updated) {
-        const mergedFiles = [...rem.files];
-        notes.files.forEach(lf => {
-          const exists = mergedFiles.some(rf => (rf.githubPath && lf.githubPath && rf.githubPath === lf.githubPath) || (!rf.githubPath && !lf.githubPath && rf.name === lf.name));
-          if (!exists) mergedFiles.push(lf);
-        });
-        notes = {
-          text: sameText ? rem.text : (rem.text + '\n\n--- Konflikt: lokale Fassung ---\n' + notes.text),
-          files: mergedFiles,
-          updated: Date.now()
-        };
-        saveNotesLocal(); showNotesContent();
-      }
-    }
-    const body = {message: 'Update', content: to64(await encryptText(JSON.stringify(notes), githubConfig.password)), branch: githubConfig.branch};
-    if (old && old.sha) body.sha = old.sha;
-    await githubRequest('PUT', body, notesPath());
-    notesDirty = false; notesRetry = false;
-    setNotesStatus(notesIdleStatus());
-  } catch(e){
-    if (!notesRetry) { notesRetry = true; clearTimeout(notesTimer); notesTimer = setTimeout(notesPush, 1500); }
-    else { notesRetry = false; setNotesStatus('Notizen konnten nicht synchronisiert werden: ' + e.message, true); }
-  } finally { notesBusy = false; }
-}
-
-async function notesPull(){
-  if (!notesSyncOn() || !githubConfig.autoPull || notesBusy || notesDirty) return;
-  notesBusy = true;
-  let pushAfter = false;
-  try {
-    const r = await githubRequest('GET', null, notesPath());
-    if (!r) pushAfter = !!(notes.text || notes.files.length);
-    else {
-      const rem = await notesDecode(r);
-      const changed = rem.text !== notes.text || JSON.stringify(rem.files) !== JSON.stringify(notes.files);
-      const localEmpty = !notes.text && (!notes.files || !notes.files.length);
-      if ((localEmpty || rem.updated > notes.updated) && changed) { notes = rem; saveNotesLocal(); showNotesContent(); }
-      else if (changed && !localEmpty) pushAfter = true;
-    }
-    if ($('notesDlg').open) setNotesStatus(notesIdleStatus());
-  } catch(e){ if ($('notesDlg').open) setNotesStatus('Notizen konnten nicht geladen werden: ' + e.message, true); }
-  finally { notesBusy = false; }
-  if (pushAfter) { notesDirty = true; notesPush(); }
-}
-
-const uploadBtn = $('notesUploadBtn');
-if (uploadBtn) {
-  uploadBtn.onclick = () => {
-    if (!notesSyncOn()) {
-      setNotesStatus('Dateianhänge sind deaktiviert, da kein verschlüsselter GitHub-Sync aktiv ist.', true);
-      return;
-    }
-    const fileIn = $('notesFileIn');
-    if (fileIn) fileIn.click();
-  };
-}
-
-const clearAttachmentsBtn = $('notesClearAttachmentsBtn');
-if (clearAttachmentsBtn) {
-  clearAttachmentsBtn.onclick = async () => {
-    if (!notesSyncOn()) {
-      setNotesStatus('Funktion nicht verfügbar: Kein verschlüsselter GitHub-Sync aktiv.', true);
-      return;
-    }
-    if (!confirm('Wirklich alle Dateien (lokal und auf GitHub inklusive aller verwaisten Dateien) unwiderruflich löschen?')) {
-      return;
-    }
-
-    setNotesStatus('Lösche alle Dateien aus dem GitHub-Verzeichnis…');
-    try {
-      const basePath = githubConfig.path.trim().replace(/[^/]*$/, '');
-      const attachmentsDir = basePath + 'attachments';
-      
-      const dirContents = await githubRequest('GET', null, attachmentsDir);
-      if (Array.isArray(dirContents)) {
-        for (const item of dirContents) {
-          if (item && item.path && item.sha) {
-            await githubRequest('DELETE', {
-              message: 'Update',
-              sha: item.sha,
-              branch: githubConfig.branch
-            }, item.path);
-          }
-        }
-      }
-
-      notes.files = (notes.files || []).filter(f => f.shared);
-      notes.updated = Date.now();
-      saveNotesLocal();
-      renderNotesAttachments();
-      
-      notesDirty = true;
-      notesPush();
-      setNotesStatus('Alle verschlüsselten Dateien wurden gelöscht. Geteilte Dateien bleiben bestehen und lassen sich einzeln mit ✕ entfernen.');
-    } catch(e) {
-      setNotesStatus('Fehler beim Bereinigen des Ordners: ' + e.message, true);
-    }
-  };
-}
-
-async function syncNotesAndAttachmentsFromGitHub(silent = false) {
-  if (!notesSyncOn()) {
-    if (!silent) setNotesStatus('Funktion nicht verfügbar: Kein verschlüsselter GitHub-Sync aktiv.', true);
+async function handleAttachmentUpload(file, unencrypted = false){
+  if (!file) return;
+  if (file.size > ATT_MAX_BYTES) {
+    setNotesStatus('Datei ist größer als 10 MB (' + formatBytes(file.size) + ').', true);
     return;
   }
-  const syncAttachmentsBtn = $('notesSyncAttachmentsBtn');
-  if (syncAttachmentsBtn) syncAttachmentsBtn.disabled = true;
-  if (!silent || $('notesDlg')?.open) setNotesStatus('Suche und lade Dateien aus GitHub…');
-  try {
-    try {
-      const r = await githubRequest('GET', null, notesPath());
-      if (r && r.content) {
-        const rem = await notesDecode(r);
-        if (!notes.text && rem.text) notes.text = rem.text;
-        rem.files.forEach(rf => {
-          const exists = (notes.files || []).some(lf => (rf.githubPath && lf.githubPath === rf.githubPath) || (!rf.githubPath && !lf.githubPath && rf.name === lf.name));
-          if (!exists) notes.files.push(rf);
-        });
-      }
-    } catch(e) {}
-
-    const basePath = githubConfig.path.trim().replace(/[^/]*$/, '');
-    const attachmentsDir = basePath + 'attachments';
-    const dirContents = await githubRequest('GET', null, attachmentsDir);
-    let addedCount = 0;
-    let errorCount = 0;
-
-    if (Array.isArray(dirContents)) {
-      const existingPaths = new Set((notes.files || []).map(f => f.githubPath).filter(Boolean));
-      for (const item of dirContents) {
-        if (item && item.type === 'file' && item.path && !existingPaths.has(item.path)) {
-          try {
-            const dec = await fetchDecryptedAttachment({ githubPath: item.path });
-            if (dec && dec.name) {
-              notes.files.push({
-                name: dec.name,
-                size: dec.size || item.size || 0,
-                type: dec.type || 'application/octet-stream',
-                githubPath: item.path
-              });
-              existingPaths.add(item.path);
-              addedCount++;
-            }
-          } catch(e) {
-            errorCount++;
-            console.warn('Anhang konnte nicht entschlüsselt werden:', item.path, e);
-          }
-        }
-      }
-    }
-
-    notes.updated = Date.now();
-    saveNotesLocal();
-    if ($('notesText') && $('notesText').value !== notes.text) $('notesText').value = notes.text;
-    renderNotesAttachments();
-
-    if (addedCount > 0) {
-      notesDirty = true;
-      await notesPush();
-      if (!silent || $('notesDlg')?.open) {
-        setNotesStatus(addedCount + ' fehlende Datei(en) aus GitHub wiederhergestellt.' + (errorCount ? ' (' + errorCount + ' nicht lesbar)' : ''));
-      }
-    } else if (!silent || $('notesDlg')?.open) {
-      setNotesStatus('Abgleich abgeschlossen: Alle ' + (notes.files ? notes.files.length : 0) + ' Datei(en) sind bereits vorhanden.' + (errorCount ? ' (' + errorCount + ' nicht lesbar)' : ''));
-    }
-  } catch(e) {
-    if (!silent || $('notesDlg')?.open) setNotesStatus('Fehler beim Laden aus GitHub: ' + e.message, true);
-  } finally {
-    updateNotesUiState();
+  const pw = ghCfg.password;
+  if (!unencrypted && !pw) {
+    setNotesStatus('Bitte zuerst unter „Bearbeiten → GitHub-Sync“ ein Verschlüsselungs-Passwort hinterlegen.', true);
+    return;
   }
-}
-
-const syncAttachmentsBtn = $('notesSyncAttachmentsBtn');
-if (syncAttachmentsBtn) {
-  syncAttachmentsBtn.onclick = () => syncNotesAndAttachmentsFromGitHub(false);
-}
-
-const fileInElem = $('notesFileIn');
-if (fileInElem) {
-  fileInElem.onchange = () => {
-    const f = fileInElem.files[0];
-    fileInElem.value = '';
-    if (!f || !notesSyncOn()) return;
-
-    if (f.size > MAX_FILE_SIZE) {
-      setNotesStatus('Fehler: Die Datei ist zu groß (' + formatBytes(f.size) + '). Maximal erlaubt sind 50 MB.', true);
-      return;
-    }
-    
-    setNotesStatus('Verschlüssele und lade Datei hoch…');
-    const reader = new FileReader();
-    reader.onload = async evt => {
-      try {
-        const base64Data = evt.target.result;
-        const fileRef = await uploadAttachmentToGitHub(f, base64Data);
-        
-        notes.files.push(fileRef);
-        notes.updated = Date.now();
-        saveNotesLocal();
-        renderNotesAttachments();
-        
-        notesDirty = true;
-        notesPush();
-        setNotesStatus('Datei erfolgreich hochgeladen.');
-      } catch(e) {
-        setNotesStatus('Fehler beim Hochladen der Datei: ' + e.message, true);
-      }
+  try {
+    setNotesStatus(unencrypted ? 'Lade „' + file.name + '“ unverschlüsselt hoch…' : 'Verschlüssele „' + file.name + '“…');
+    const plain = new Uint8Array(await file.arrayBuffer());
+    const id = Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 7);
+    const meta = {
+      id,
+      name: file.name,
+      size: file.size,
+      type: file.type || 'application/octet-stream',
+      uploadedAt: Date.now(),
+      repoPath: '',
+      unencrypted: !!unencrypted,
+      synced: false,
+      localCached: true
     };
-    reader.readAsDataURL(f);
-  };
-}
+    meta.repoPath = attachmentRepoPath(meta);
 
-/* ---- Dateien teilen (öffentlicher Link ohne Passwort) ---- */
-function shareSafeName(name){
-  const n = String(name || 'datei').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9._-]+/g, '_').replace(/^[._]+/, '').slice(-80);
-  return n || 'datei';
-}
-function shareRandomId(){
-  const a = crypto.getRandomValues(new Uint8Array(16));
-  return Array.from(a, x => x.toString(16).padStart(2, '0')).join('');
-}
-function shareBasePath(){ return githubConfig.path.trim().replace(/[^/]*$/, '') + 'share/'; }
-function shareUrlFor(path){
-  const p = githubConfig.repo.trim().split('/');
-  return 'https://raw.githubusercontent.com/' + encodeURIComponent(p[0]) + '/' + encodeURIComponent(p[1]) + '/' + githubConfig.branch.trim().split('/').map(encodeURIComponent).join('/') + '/' + path.split('/').map(encodeURIComponent).join('/');
-}
-async function githubRepoIsPublic(){
-  const p = githubConfig.repo.trim().split('/');
-  if (p.length !== 2 || !p[0] || !p[1]) throw Error('Repository muss Benutzer/Repository entsprechen.');
-  const r = await fetch('https://api.github.com/repos/' + encodeURIComponent(p[0]) + '/' + encodeURIComponent(p[1]), {headers: githubHeaders()});
-  const d = await r.json().catch(() => ({}));
-  if (!r.ok) throw Error(d.message || 'Repository konnte nicht geprüft werden (HTTP ' + r.status + ').');
-  return d.private === false;
-}
-let sharesRestored = false;
-async function verifyShareLink(url, size){
-  let last = 'unbekannter Fehler';
-  for (let i = 0; i < 6; i++) {
-    try {
-      const r = await fetch(url + '?_=' + Date.now(), {method: 'HEAD', cache: 'no-store'});
-      if (r.ok) {
-        const len = parseInt(r.headers.get('content-length') || '', 10);
-        if (!isNaN(len) && size && len !== size && !r.headers.get('content-encoding')) { last = 'Größe weicht ab (' + len + ' statt ' + size + ' Byte)'; }
-        else return {ok: true};
-      } else last = 'HTTP ' + r.status;
-    } catch(e) { last = e.message || 'Netzwerkfehler'; }
-    await new Promise(res => setTimeout(res, 1500));
-  }
-  return {ok: false, reason: last};
-}
-async function sharesRestore(){
-  if (sharesRestored || !githubConfig.enabled || !(githubConfig.token || '').trim()) return;
-  sharesRestored = true;
-  try {
-    const dir = await githubRequest('GET', null, shareBasePath().replace(/\/$/, ''));
-    if (!Array.isArray(dir)) return;
-    let added = 0;
-    for (const d of dir.slice(0, 50)) {
-      if (d.type !== 'dir') continue;
-      if ((notes.files || []).some(f => f.shared && f.githubPath && f.githubPath.startsWith(d.path + '/'))) continue;
-      const files = await githubRequest('GET', null, d.path);
-      if (!Array.isArray(files)) continue;
-      for (const it of files) {
-        if (it.type !== 'file') continue;
-        notes.files.push({name: it.name, size: it.size || 0, type: 'application/octet-stream', githubPath: it.path, shared: true, shareUrl: shareUrlFor(it.path)});
-        added++;
+    if (unencrypted) {
+      await attPutBlob(id, plain);
+      if (githubReady() && ghCfg.token) {
+        setNotesStatus('Lade „' + file.name + '“ unverschlüsselt nach GitHub hoch…');
+        await githubPutFile(meta.repoPath, bytesToBase64(plain), 'Share unencrypted attachment: ' + file.name);
+        meta.synced = true;
+      }
+    } else {
+      const env = await encryptAttachment(plain, pw);
+      const envJson = JSON.stringify(env);
+      const envBytes = new TextEncoder().encode(envJson);
+      await attPutBlob(id, envBytes);
+      if (githubReady() && ghCfg.token) {
+        setNotesStatus('Lade „' + file.name + '“ verschlüsselt nach GitHub hoch…');
+        await githubPutFile(meta.repoPath, b64Encode(envJson), 'Add encrypted attachment: ' + file.name);
+        meta.synced = true;
       }
     }
-    if (added) {
-      notes.updated = Date.now();
-      saveNotesLocal();
-      renderNotesAttachments();
-      notesDirty = true;
-      notesPush();
-    }
-  } catch(e) { sharesRestored = false; }
+
+    const list = getAttachmentsMeta();
+    list.push(meta);
+    saveAttachmentsMeta(list);
+    if (meta.synced) await syncAttachmentsIndexToGithub(list);
+    renderAttachments();
+    setNotesStatus(meta.synced
+      ? '„' + file.name + '“ wurde ' + (unencrypted ? 'unverschlüsselt' : 'verschlüsselt') + ' auf GitHub gespeichert.'
+      : '„' + file.name + '“ lokal ' + (unencrypted ? 'gespeichert' : 'verschlüsselt gespeichert') + ' (GitHub-Sync nicht verbunden).');
+  } catch(e) {
+    setNotesStatus('Fehler beim Hochladen: ' + (e && e.message || e), true);
+  }
 }
-async function downloadSharedFile(f){
-  if (!f.shareUrl) return;
-  const name = String(f.name || 'datei').split(/[\\/]/).pop() || 'datei';
+async function resolveAttachmentPlainBytes(att){
+  if (!att.unencrypted && !ghCfg.password) {
+    throw new Error('Kein Verschlüsselungs-Passwort im GitHub-Sync hinterlegt.');
+  }
+  let storedBytes = await attGetBlob(att.id);
+  if (!storedBytes) {
+    if (!githubReady() || !ghCfg.token || !att.repoPath) {
+      throw new Error('Datei ist lokal nicht zwischengespeichert und GitHub-Sync ist nicht verbunden.');
+    }
+    setNotesStatus('Lade „' + att.name + '“ von GitHub…');
+    const raw = await githubGetFile(att.repoPath);
+    if (!raw) throw new Error('Datei auf GitHub nicht gefunden.');
+    storedBytes = new TextEncoder().encode(raw);
+    await attPutBlob(att.id, storedBytes);
+    const list = getAttachmentsMeta();
+    const entry = list.find(x => x.id === att.id);
+    if (entry) { entry.localCached = true; saveAttachmentsMeta(list); }
+  }
+  if (att.unencrypted) {
+    return storedBytes instanceof Uint8Array ? storedBytes : new Uint8Array(storedBytes);
+  }
+  const env = JSON.parse(new TextDecoder().decode(storedBytes));
+  return await decryptAttachment(env, ghCfg.password);
+}
+async function previewAttachment(id){
+  const list = getAttachmentsMeta();
+  const att = list.find(x => x.id === id);
+  if (!att) return;
   try {
-    setNotesStatus('Lade Datei herunter…');
-    const r = await fetch(f.shareUrl, {cache: 'no-store'});
-    if (!r.ok) throw Error('HTTP ' + r.status);
-    const blob = await r.blob();
-    const url = URL.createObjectURL(blob);
+    setNotesStatus(att.unencrypted ? 'Öffne „' + att.name + '“…' : 'Entschlüssele „' + att.name + '“…');
+    const plain = await resolveAttachmentPlainBytes(att);
+    const text = new TextDecoder('utf-8', {fatal: false}).decode(plain);
+    $('filePreviewTitle').textContent = att.name;
+    $('filePreviewContent').textContent = text;
+    setNotesStatus('');
+    $('filePreviewDlg').showModal();
+  } catch(e) {
+    setNotesStatus('Vorschau fehlgeschlagen: ' + (e && e.message || e), true);
+  }
+}
+async function downloadAttachment(id){
+  const list = getAttachmentsMeta();
+  const att = list.find(x => x.id === id);
+  if (!att) return;
+  try {
+    setNotesStatus(att.unencrypted ? 'Lade „' + att.name + '“…' : 'Entschlüssele „' + att.name + '“…');
+    const plain = await resolveAttachmentPlainBytes(att);
+    const blob = new Blob([plain], {type: att.type || 'application/octet-stream'});
     const a = document.createElement('a');
-    a.href = url;
-    a.download = name;
-    document.body.appendChild(a);
+    a.href = URL.createObjectURL(blob);
+    a.download = att.name;
     a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 10000);
-    setNotesStatus('Datei heruntergeladen: ' + name);
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    setNotesStatus('„' + att.name + '“ wurde ' + (att.unencrypted ? 'heruntergeladen.' : 'entschlüsselt und heruntergeladen.'));
   } catch(e) {
-    window.open(f.shareUrl, '_blank', 'noopener');
-    setNotesStatus('Direkter Download nicht möglich, Datei wird im Browser geöffnet.', true);
+    setNotesStatus('Download fehlgeschlagen: ' + (e && e.message || e), true);
   }
 }
-async function copyShareLink(url){
-  if (!url) return;
+async function deleteAttachment(id){
+  const list = getAttachmentsMeta();
+  const idx = list.findIndex(x => x.id === id);
+  if (idx < 0) return;
+  const att = list[idx];
   try {
-    await navigator.clipboard.writeText(url);
-    setNotesStatus('Freigabe-Link kopiert.');
+    setNotesStatus('Lösche „' + att.name + '“…');
+    await attDelBlob(id);
+    if (att.synced && githubReady() && ghCfg.token && att.repoPath) {
+      await githubDeleteFile(att.repoPath, 'Remove attachment: ' + att.name);
+    }
+    list.splice(idx, 1);
+    saveAttachmentsMeta(list);
+    if (githubReady() && ghCfg.token) await syncAttachmentsIndexToGithub(list);
+    renderAttachments();
+    setNotesStatus('„' + att.name + '“ wurde gelöscht.');
   } catch(e) {
-    prompt('Freigabe-Link (zum Kopieren markieren):', url);
+    setNotesStatus('Fehler beim Löschen: ' + (e && e.message || e), true);
   }
 }
-
-const shareBtnElem = $('notesShareBtn');
-if (shareBtnElem) {
-  shareBtnElem.onclick = () => {
-    if (!githubConfig.enabled || !(githubConfig.token || '').trim()) {
-      setNotesStatus('Zum Teilen bitte zuerst GitHub-Sync mit Token einrichten.', true);
-      return;
-    }
-    const inp = $('notesShareIn');
-    if (inp) inp.click();
-  };
-}
-const shareInElem = $('notesShareIn');
-if (shareInElem) {
-  shareInElem.onchange = async () => {
-    const f = shareInElem.files[0];
-    shareInElem.value = '';
-    if (!f) return;
-    if (f.size > MAX_FILE_SIZE) {
-      setNotesStatus('Fehler: Die Datei ist zu groß (' + formatBytes(f.size) + '). Maximal erlaubt sind 50 MB.', true);
-      return;
-    }
-    if (!confirm('„' + f.name + '“ wird UNVERSCHLÜSSELT im GitHub-Repository abgelegt. Jeder, der den Link kennt, kann die Datei ohne Passwort herunterladen. Fortfahren?')) return;
-    shareBtnElem.disabled = true;
-    try {
-      setNotesStatus('Prüfe Repository…');
-      if (!(await githubRepoIsPublic())) {
-        throw Error('Das Repository ist privat. Ein Link ohne Passwort funktioniert nur bei einem öffentlichen Repository.');
+$('notesUploadBtn').onclick = () => $('notesFileIn').click();
+$('notesFileIn').onchange = e => {
+  const f = e.target.files[0];
+  e.target.value = '';
+  if (f) handleAttachmentUpload(f, false);
+};
+$('notesShareBtn').onclick = () => $('notesShareIn').click();
+$('notesShareIn').onchange = e => {
+  const f = e.target.files[0];
+  e.target.value = '';
+  if (f) handleAttachmentUpload(f, true);
+};
+$('notesSyncAttachmentsBtn').onclick = () => pullAttachmentsFromGithub(false);
+$('notesClearAttachmentsBtn').onclick = async () => {
+  const list = getAttachmentsMeta();
+  if (!list.length) return;
+  if (!confirm('Alle ' + list.length + ' angehängten Dateien lokal' + (githubReady() && ghCfg.token ? ' und auf GitHub' : '') + ' löschen?')) return;
+  try {
+    setNotesStatus('Lösche alle Dateien…');
+    for (const att of list) {
+      await attDelBlob(att.id);
+      if (att.synced && githubReady() && ghCfg.token && att.repoPath) {
+        await githubDeleteFile(att.repoPath, 'Remove attachment: ' + att.name);
       }
-      setNotesStatus('Lade Datei zum Teilen hoch…');
-      const dataUrl = await new Promise((res, rej) => {
-        const rd = new FileReader();
-        rd.onload = () => res(rd.result);
-        rd.onerror = () => rej(new Error('Datei konnte nicht gelesen werden.'));
-        rd.readAsDataURL(f);
-      });
-      const b64 = String(dataUrl).split(',')[1] || '';
-      const path = shareBasePath() + shareRandomId() + '/' + shareSafeName(f.name);
-      const put = await githubRequest('PUT', {message: 'Update', content: b64, branch: githubConfig.branch}, path);
-      const realPath = (put && put.content && put.content.path) || path;
-      const url = shareUrlFor(realPath);
-      notes.files.push({name: f.name, size: f.size, type: f.type || 'application/octet-stream', githubPath: realPath, shared: true, shareUrl: url});
-      notes.updated = Date.now();
-      saveNotesLocal();
-      renderNotesAttachments();
-      notesDirty = true;
-      notesPush();
-      setNotesStatus('Datei hochgeladen, prüfe den Link…');
-      const chk = await verifyShareLink(url, f.size);
-      if (chk.ok) {
-        setNotesStatus('✓ Neuer Freigabe-Link erzeugt, geprüft und kopiert.');
-      } else {
-        setNotesStatus('Datei hochgeladen, aber der Link konnte nicht bestätigt werden (' + chk.reason + '). Bitte in einer Minute erneut testen, bevor du ihn weitergibst.', true);
-      }
-      try { await navigator.clipboard.writeText(url); } catch(e) {}
-    } catch(e) {
-      setNotesStatus('Teilen fehlgeschlagen: ' + e.message, true);
-    } finally {
-      updateNotesUiState();
     }
-  };
-}
-
+    saveAttachmentsMeta([]);
+    if (githubReady() && ghCfg.token) await syncAttachmentsIndexToGithub([]);
+    renderAttachments();
+    setNotesStatus('Alle angehängten Dateien wurden gelöscht.');
+  } catch(e) {
+    setNotesStatus('Fehler beim Löschen: ' + (e && e.message || e), true);
+  }
+};
+$('filePreviewCloseBtn').onclick = () => $('filePreviewDlg').close();
 $('filePreviewCopyBtn').onclick = async () => {
   try {
     await navigator.clipboard.writeText($('filePreviewContent').textContent || '');
-    $('filePreviewCopyBtn').textContent = 'Kopiert';
-    setTimeout(() => { $('filePreviewCopyBtn').textContent = 'Inhalt kopieren'; }, 1500);
+    const btn = $('filePreviewCopyBtn');
+    const orig = btn.textContent;
+    btn.textContent = 'Kopiert ✓';
+    setTimeout(() => { btn.textContent = orig; }, 1500);
   } catch(e) {}
 };
-$('filePreviewCloseBtn').onclick = () => $('filePreviewDlg').close();
 
-const notesTextElem = $('notesText');
-if (notesTextElem) {
-  notesTextElem.addEventListener('input', () => {
-    notes.text = notesTextElem.value;
-    notes.updated = Date.now();
-    saveNotesLocal(); notesDirty = true;
-    if (notesSyncOn() && githubConfig.autoPush) { setNotesStatus('Speichert…'); clearTimeout(notesTimer); notesTimer = setTimeout(notesPush, 1000); }
-    else { notesDirty = false; setNotesStatus(notesIdleStatus()); }
-  });
+/* ---- Synchronisation mit GitHub-Repository (ohne Server, direkt über GitHub Contents API) ---- */
+const GH_CFG_LS = 'startseite-github-cfg-v1';
+const ghDefaults = { repo: 'pbv595f4y7-ui/startpage', branch: 'main', path: 'startseite-favoriten.json', token: '', encrypt: false, password: '', autoPull: true, autoPush: true };
+function loadGhCfg(){
+  try { return Object.assign({}, ghDefaults, JSON.parse(localStorage.getItem(GH_CFG_LS) || '{}')); }
+  catch(e){ return Object.assign({}, ghDefaults); }
+}
+let ghCfg = loadGhCfg();
+const ghState = { sha: null, timer: null, poll: null, syncing: false, lastText: '', lastSync: null, error: null };
+
+function saveGhCfg(){ try { localStorage.setItem(GH_CFG_LS, JSON.stringify(ghCfg)); } catch(e){} }
+function githubReady(){ return !!(ghCfg.repo && ghCfg.path && ghCfg.token && (!ghCfg.encrypt || ghCfg.password)); }
+
+function b64Encode(str){
+  const bytes = new TextEncoder().encode(str);
+  let bin = '';
+  for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+  return btoa(bin);
+}
+function b64Decode(b64){
+  const bin = atob(b64);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return new TextDecoder().decode(bytes);
 }
 
-const notesBtnElem = $('notesBtn');
-if (notesBtnElem) {
-  notesBtnElem.onclick = () => {
-    if (notesTextElem) notesTextElem.value = notes.text;
-    renderNotesAttachments();
-    updateNotesUiState();
-    setNotesStatus(notesIdleStatus());
-    const dlg = $('notesDlg');
-    if (dlg) dlg.showModal();
-    if (notesTextElem) notesTextElem.focus();
-    notesPull();
-    sharesRestore();
-  };
+const ENC_MAGIC = 'startseite-enc-v1';
+function b64FromBytes(bytes){
+  let bin = '';
+  for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+  return btoa(bin);
 }
-
-const notesCloseElem = $('notesClose');
-if (notesCloseElem) {
-  notesCloseElem.onclick = () => {
-    const dlg = $('notesDlg');
-    if (dlg) dlg.close();
-  };
+function bytesFromB64(b64){
+  const bin = atob(b64);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return bytes;
 }
-
-const notesDlgElem = $('notesDlg');
-if (notesDlgElem) {
-  notesDlgElem.addEventListener('close', () => { if (notesDirty) { clearTimeout(notesTimer); notesPush(); } });
+async function deriveKey(password, salt, usage){
+  const km = await crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({name: 'PBKDF2', salt, iterations: 100000, hash: 'SHA-256'}, km, {name: 'AES-GCM', length: 256}, false, [usage]);
 }
-
-setInterval(() => { if (document.visibilityState === 'visible' && !editing) notesPull(); }, 15000);
-
-setInterval(() => {
-  if (document.visibilityState === 'visible' && syncHandle && syncReady && !editing && !$('dlg').open && !$('syncDlg').open) {
-    syncPull();
+async function encryptPayload(plainStr, password){
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const key = await deriveKey(password, salt, 'encrypt');
+  const ct = new Uint8Array(await crypto.subtle.encrypt({name: 'AES-GCM', iv}, key, new TextEncoder().encode(plainStr)));
+  return JSON.stringify({format: ENC_MAGIC, salt: b64FromBytes(salt), iv: b64FromBytes(iv), ct: b64FromBytes(ct)}, null, 2);
+}
+async function decryptPayload(rawText, password){
+  const obj = JSON.parse(rawText);
+  if (!obj || obj.format !== ENC_MAGIC) return rawText;
+  if (!password) throw new Error('Datei ist verschlüsselt – bitte Verschlüsselungs-Passwort eintragen');
+  try {
+    const key = await deriveKey(password, bytesFromB64(obj.salt), 'decrypt');
+    const pt = await crypto.subtle.decrypt({name: 'AES-GCM', iv: bytesFromB64(obj.iv)}, key, bytesFromB64(obj.ct));
+    return new TextDecoder().decode(pt);
+  } catch(e){
+    throw new Error('Entschlüsselung fehlgeschlagen (falsches Passwort?)');
   }
-}, 5000);
+}
 
-setInterval(() => { if (document.visibilityState === 'visible' && githubConfig.enabled && githubConfig.autoPull && !editing && !$('dlg').open && !$('githubDlg').open) githubPull(); }, 15000);
+function githubUrl(){
+  const path = ghCfg.path.split('/').map(encodeURIComponent).join('/');
+  return 'https://api.github.com/repos/' + ghCfg.repo + '/contents/' + path;
+}
+function githubHeaders(){
+  return {
+    'Accept': 'application/vnd.github+json',
+    'Authorization': 'Bearer ' + ghCfg.token,
+    'X-GitHub-Api-Version': '2022-11-28',
+    'Content-Type': 'application/json'
+  };
+}
 
+async function githubApi(method, body){
+  const url = githubUrl() + (method === 'GET' ? '?ref=' + encodeURIComponent(ghCfg.branch) : '');
+  const res = await fetch(url, {
+    method,
+    headers: githubHeaders(),
+    cache: 'no-store',
+    body: body ? JSON.stringify(body) : undefined
+  });
+  if (method === 'GET' && res.status === 404) return null;
+  if (!res.ok) {
+    let msg = 'GitHub HTTP ' + res.status;
+    try { const j = await res.json(); if (j && j.message) msg += ': ' + j.message; } catch(e){}
+    throw new Error(msg);
+  }
+  return await res.json();
+}
+
+function githubPayload(data = cols){
+  return Object.assign({version: APP_VERSION, updatedAt: Date.now(), columns: data}, noteFields());
+}
+
+async function githubGet(){
+  const data = await githubApi('GET');
+  if (!data) return {sha: null, text: null};
+  return {sha: data.sha, text: b64Decode(data.content.replace(/\n/g, ''))};
+}
+
+async function githubPush(force = false){
+  if (!githubReady() || (!ghCfg.autoPush && !force)) return false;
+  if (ghState.syncing) return false;
+  ghState.syncing = true;
+  updateGithubStatus();
+  try {
+    const plain = JSON.stringify(githubPayload(), null, 2);
+    const body = ghCfg.encrypt ? await encryptPayload(plain, ghCfg.password) : plain;
+    if (!force && plain === ghState.lastText) return false;
+    let sha = ghState.sha;
+    if (!sha) {
+      const head = await githubGet();
+      sha = head.sha;
+    }
+    const payload = {message: 'Update bookmarks', content: b64Encode(body), branch: ghCfg.branch};
+    if (sha) payload.sha = sha;
+    let res;
+    try {
+      res = await githubApi('PUT', payload);
+    } catch(e){
+      if (String(e.message).includes('409') || String(e.message).includes('422')) {
+        const head = await githubGet();
+        payload.sha = head.sha;
+        res = await githubApi('PUT', payload);
+      } else throw e;
+    }
+    ghState.sha = res && res.content && res.content.sha || sha;
+    ghState.lastText = plain;
+    ghState.lastSync = Date.now();
+    ghState.error = null;
+    return true;
+  } catch(e){
+    ghState.error = e.message || String(e);
+    throw e;
+  } finally {
+    ghState.syncing = false;
+    updateGithubStatus();
+  }
+}
+
+async function githubPull(createIfMissing = true){
+  if (!githubReady()) return false;
+  if (ghState.syncing) return false;
+  ghState.syncing = true;
+  updateGithubStatus();
+  try {
+    const {sha, text} = await githubGet();
+    if (text === null) {
+      ghState.sha = null;
+      ghState.syncing = false;
+      if (createIfMissing) return await githubPush(true);
+      ghState.error = null;
+      updateGithubStatus();
+      return false;
+    }
+    ghState.sha = sha;
+    const plain = await decryptPayload(text, ghCfg.password);
+    if (plain === ghState.lastText) {
+      ghState.lastSync = Date.now();
+      ghState.error = null;
+      return false;
+    }
+    const parsed = JSON.parse(plain);
+    const imported = fromData(parsed);
+    if (!imported) throw new Error('Ungültiges JSON-Format im Repository');
+    ghState.lastText = plain;
+    ghState.lastSync = Date.now();
+    ghState.error = null;
+    cols = imported;
+    saveLocal();
+    if (parsed && typeof parsed.notes === 'string') {
+      const rts = typeof parsed.notesUpdatedAt === 'number' ? parsed.notesUpdatedAt : 0;
+      if (rts > getNotesUpdatedAt()) { saveNotesLocal(parsed.notes, rts); renderNotes(); }
+    }
+    render();
+    refreshAllStocks();
+    return true;
+  } catch(e){
+    ghState.error = e.message || String(e);
+    throw e;
+  } finally {
+    ghState.syncing = false;
+    updateGithubStatus();
+  }
+}
+
+function githubSchedule(){
+  clearTimeout(ghState.timer);
+  if (!githubReady() || !ghCfg.autoPush) return;
+  ghState.timer = setTimeout(() => { githubPush(false).catch(() => {}); }, 800);
+}
+
+function updateGithubStatus(){
+  const btn = $('githubBtn');
+  if (!btn) return;
+  const active = githubReady();
+  btn.innerHTML = 'GitHub-Sync <span class="status ' + (active ? 'active' : 'inactive') + '">(' + (active ? 'Aktiv' : 'Inaktiv') + ')</span>';
+  updateSyncDot();
+  const msg = $('githubMessage');
+  if (!msg) return;
+  if (ghState.error) { msg.textContent = 'Fehler: ' + ghState.error; msg.className = 'error'; }
+  else if (ghState.syncing) { msg.textContent = 'Synchronisiere mit GitHub…'; msg.className = ''; }
+  else if (ghState.lastSync) { msg.textContent = 'Zuletzt synchronisiert: ' + new Date(ghState.lastSync).toLocaleTimeString('de-DE'); msg.className = 'ok'; }
+  else if (active) { msg.textContent = 'Bereit (' + ghCfg.repo + ', Branch ' + ghCfg.branch + ')'; msg.className = ''; }
+  else { msg.textContent = 'Nicht konfiguriert – Token eintragen, um Sync zu aktivieren.'; msg.className = ''; }
+}
+
+function readGithubForm(){
+  return {
+    repo: $('githubRepo').value.trim(),
+    branch: $('githubBranch').value.trim() || 'main',
+    path: $('githubPath').value.trim() || 'startseite-favoriten.json',
+    token: $('githubToken').value.trim(),
+    encrypt: $('githubEncrypt').checked,
+    password: $('githubPassword').value,
+    autoPull: $('githubAutoPull').checked,
+    autoPush: $('githubAutoPush').checked
+  };
+}
+
+function openGithubDlg(){
+  $('githubRepo').value = ghCfg.repo;
+  $('githubBranch').value = ghCfg.branch;
+  $('githubPath').value = ghCfg.path;
+  $('githubToken').value = ghCfg.token;
+  $('githubEncrypt').checked = !!ghCfg.encrypt;
+  $('githubPassword').value = ghCfg.password || '';
+  $('githubAutoPull').checked = ghCfg.autoPull;
+  $('githubAutoPush').checked = ghCfg.autoPush;
+  $('githubStopBtn').style.display = githubReady() ? '' : 'none';
+  updateGithubStatus();
+  $('githubDlg').showModal();
+}
+
+$('githubBtn').onclick = openGithubDlg;
+$('githubCancelBtn').onclick = () => $('githubDlg').close();
+$('githubSaveBtn').onclick = async () => {
+  const prev = Object.assign({}, ghCfg);
+  ghCfg = readGithubForm();
+  saveGhCfg();
+  if (ghCfg.repo !== prev.repo || ghCfg.branch !== prev.branch || ghCfg.path !== prev.path) {
+    ghState.sha = null; ghState.lastText = '';
+  }
+  updateGithubStatus();
+  if (githubReady()) {
+    try {
+      if (ghCfg.autoPull) await githubPull(true);
+      else if (ghCfg.autoPush) await githubPush(true);
+      pullAttachmentsFromGithub(true);
+      $('githubDlg').close();
+    } catch(e){}
+  } else {
+    $('githubDlg').close();
+  }
+};
+$('githubTestBtn').onclick = async () => {
+  const prev = Object.assign({}, ghCfg);
+  ghCfg = readGithubForm();
+  if (!githubReady()) {
+    const msg = $('githubMessage');
+    msg.textContent = (ghCfg.encrypt && !ghCfg.password)
+      ? 'Bitte Repository, Dateipfad, Token und Verschlüsselungs-Passwort ausfüllen.'
+      : 'Bitte Repository, Dateipfad und Token ausfüllen.';
+    msg.className = 'error';
+    ghCfg = prev;
+    return;
+  }
+  try {
+    const {sha, text} = await githubGet();
+    if (text !== null) await decryptPayload(text, ghCfg.password);
+    ghCfg = prev;
+    const msg = $('githubMessage');
+    msg.textContent = text === null
+      ? 'Verbindung erfolgreich – Datei existiert noch nicht und wird beim Speichern angelegt.'
+      : (ghCfg.encrypt ? 'Verbindung und Entschlüsselung erfolgreich (SHA ' + sha.slice(0, 7) + ').' : 'Verbindung erfolgreich – Datei gefunden (SHA ' + sha.slice(0, 7) + ').');
+    msg.className = 'ok';
+  } catch(e){
+    ghCfg = prev;
+    const msg = $('githubMessage');
+    msg.textContent = 'Verbindung fehlgeschlagen: ' + (e.message || e);
+    msg.className = 'error';
+  }
+};
+$('githubStopBtn').onclick = () => {
+  ghCfg.token = '';
+  ghState.sha = null; ghState.lastText = ''; ghState.lastSync = null; ghState.error = null;
+  saveGhCfg();
+  updateGithubStatus();
+  $('githubDlg').close();
+};
+
+function initGithubSync(){
+  updateGithubStatus();
+  if (githubReady() && ghCfg.autoPull) {
+    githubPull(true).catch(() => {});
+    pullAttachmentsFromGithub(true);
+  }
+  clearInterval(ghState.poll);
+  ghState.poll = setInterval(() => {
+    if (!document.hidden && githubReady() && ghCfg.autoPull && !editing) githubPull(false).catch(() => {});
+  }, 60000);
+}
+
+/* ---- Finnhub-API-Key (für schnelle US-Aktien- und Krypto-Kurse) ---- */
+function updateFinnhubStatus(){
+  const btn = $('finnhubBtn');
+  if (!btn) return;
+  const active = !!finnhubKey();
+  btn.innerHTML = 'Finnhub-Key <span class="status ' + (active ? 'active' : 'inactive') + '">(' + (active ? 'Aktiv' : 'Inaktiv') + ')</span>';
+}
+function openFinnhubDlg(){
+  const k = finnhubKey();
+  $('finnhubInput').value = k;
+  const ts = Number(localStorage.getItem(FINNHUB_TS_LS) || 0);
+  $('finnhubInfo').textContent = k
+    ? ('Aktuell gespeichert: ••••' + k.slice(-4) + (ts ? ' · gespeichert am ' + new Date(ts).toLocaleDateString('de-DE') : ''))
+    : 'Aktuell kein Key hinterlegt.';
+  $('finnhubMessage').textContent = '';
+  $('finnhubMessage').className = '';
+  $('finnhubRemoveBtn').style.display = k ? '' : 'none';
+  $('finnhubDlg').showModal();
+  $('finnhubInput').focus();
+}
+$('finnhubBtn').onclick = openFinnhubDlg;
+$('finnhubCancelBtn').onclick = () => $('finnhubDlg').close();
+$('finnhubSaveBtn').onclick = () => {
+  const val = $('finnhubInput').value.trim();
+  try {
+    if (val) { localStorage.setItem(FINNHUB_LS, val); localStorage.setItem(FINNHUB_TS_LS, String(Date.now())); }
+    else { localStorage.removeItem(FINNHUB_LS); localStorage.removeItem(FINNHUB_TS_LS); }
+  } catch(e){}
+  updateFinnhubStatus();
+  $('finnhubDlg').close();
+  refreshAllStocks(true);
+};
+$('finnhubRemoveBtn').onclick = () => {
+  try { localStorage.removeItem(FINNHUB_LS); localStorage.removeItem(FINNHUB_TS_LS); } catch(e){}
+  updateFinnhubStatus();
+  $('finnhubDlg').close();
+  refreshAllStocks(true);
+};
+$('finnhubTestBtn').onclick = async () => {
+  const val = $('finnhubInput').value.trim();
+  const msg = $('finnhubMessage');
+  if (!val) { msg.textContent = 'Bitte zuerst einen API-Key eingeben.'; msg.className = 'error'; return; }
+  msg.textContent = 'Prüfe Key…'; msg.className = '';
+  try {
+    const q = await fetchFinnhubQuote('AAPL', val, 'USD');
+    msg.textContent = 'Key funktioniert (AAPL: ' + formatStockPrice(q.price, q.currency) + ').';
+    msg.className = 'ok';
+  } catch(e){
+    msg.textContent = 'Test fehlgeschlagen: ' + (e.message || e);
+    msg.className = 'error';
+  }
+};
+
+greet(); render(); initFileSync(); initGithubSync(); updateFinnhubStatus();
+refreshAllStocks();
+setInterval(greet, 60000);
 setInterval(() => {
-  if (document.visibilityState === 'visible' && !editing) refreshAllStocks(true);
+  if (!document.hidden) refreshAllStocks();
 }, STOCK_REFRESH_MS);
-
-(async () => {
-  saveLocal();
-  render();
-  try { await settingsDel('file'); await settingsDel('enabled'); } catch(e){}
-  await syncInit();
-  if (githubConfig.enabled && githubConfig.autoPull) { await githubPull(); notesPull(); await finnhubSync(); }
-})();
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) refreshAllStocks();
+});
 </script>
 <span class="ver-tag" aria-hidden="true"></span>
 </body>
