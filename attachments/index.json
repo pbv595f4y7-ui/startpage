@@ -1,6 +1,6 @@
 {
   "version": "v1.3.29",
-  "updatedAt": 1796313559139,
+  "updatedAt": 1796313947655,
   "attachments": [
     {
       "id": "mx7qpn24-lufem",
@@ -9,6 +9,15 @@
       "type": "text/html",
       "uploadedAt": 1796313556732,
       "repoPath": "attachments/mx7qpn24-lufem_gemini-code-1796313476774.html.enc",
+      "unencrypted": false
+    },
+    {
+      "id": "mx7qxz3v-3jabj",
+      "name": "index.html",
+      "size": 136556,
+      "type": "text/html",
+      "uploadedAt": 1796313945595,
+      "repoPath": "attachments/mx7qxz3v-3jabj_index.html.enc",
       "unencrypted": false
     }
   ]
