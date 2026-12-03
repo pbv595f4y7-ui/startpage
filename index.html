@@ -12,7 +12,7 @@
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2212%22 fill=%22%231f6f8b%22/%3E%3Ctext x=%2232%22 y=%2246%22 text-anchor=%22middle%22 font-family=%22Arial%2Csans-serif%22 font-size=%2246%22 fill=%22white%22%3E%F0%9D%8D%8A%3C/text%3E%3C/svg%3E">
 <link id="appleIcon" rel="apple-touch-icon" sizes="180x180">
 <script>
-const PAGE_VERSION = "v1.3.27";
+const PAGE_VERSION = "v1.3.29";
 document.documentElement.style.setProperty("--app-version", JSON.stringify(PAGE_VERSION));
 </script>
 <script>
@@ -96,24 +96,44 @@ button{font:inherit;color:inherit;cursor:pointer}
 .ver-tag{position:fixed;left:10px;bottom:6px;font-size:.7rem;color:var(--muted);opacity:.4;font-variant-numeric:tabular-nums;user-select:none;pointer-events:none;z-index:1}
 .ver-tag::before{content:var(--app-version)}
 @media (max-width:768px){.ver-tag{position:static;display:block;text-align:center;margin:0;padding:0 16px max(16px,env(safe-area-inset-bottom))}}
-.sync-dot{width:6px;height:6px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 2px rgba(34,197,94,.25),0 0 5px 1px rgba(34,197,94,.7)}
+.sync-dot{width:6px;height:6px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 2px rgba(34,197,94,.25),0 0 5px 1px rgba(34,197,94,.7);flex-shrink:0}
 .sync-dot.err{background:#ef4444;box-shadow:0 0 0 2px rgba(239,68,68,.25),0 0 5px 1px rgba(239,68,68,.7)}
 .link-btn{background:none;border:1px solid var(--line);border-radius:8px;padding:8px 14px;color:var(--muted)}
 #syncBtn .status.active,#githubBtn .status.active,#finnhubBtn .status.active{color:#16803a;font-weight:700}
 #syncBtn .status.inactive,#githubBtn .status.inactive,#finnhubBtn .status.inactive{color:var(--danger);font-weight:700}
 .gh-check{display:flex;align-items:center;gap:8px;color:var(--ink)} .gh-check input{width:auto;margin:0}
-#githubMessage,#finnhubMessage{min-height:1.3em;font-size:.88rem;color:var(--muted)}
-#finnhubMessage.error{color:var(--danger)}
-#finnhubMessage.ok{color:#16803a}
-#githubMessage.error{color:var(--danger)}
-#githubMessage.ok{color:#16803a}
+#githubMessage,#finnhubMessage,#jsonFilesStatus{min-height:1.3em;font-size:.88rem;color:var(--muted)}
+#finnhubMessage.error,#githubMessage.error,#jsonFilesStatus.error{color:var(--danger)}
+#finnhubMessage.ok,#githubMessage.ok,#jsonFilesStatus.ok{color:#16803a}
+
+/* JSON-Dateiverwaltung */
+#jsonFilesDlg{width:min(680px,94vw)}
+.json-list{display:flex;flex-direction:column;gap:10px;margin:12px 0}
+.json-card{display:flex;flex-direction:column;gap:8px;padding:12px;background:var(--bg);border:1px solid var(--line);border-radius:10px}
+.json-card.is-active{border-color:var(--accent)}
+.json-card-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.json-card-title{font-weight:600;color:var(--ink);word-break:break-all}
+.json-badge{font-size:.75rem;padding:2px 8px;border-radius:999px;background:var(--panel);border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.json-badge.ok{color:var(--pos);border-color:color-mix(in srgb,var(--pos) 40%,transparent)}
+.json-badge.err{color:var(--danger);border-color:color-mix(in srgb,var(--danger) 40%,transparent)}
+.json-badge.active{color:var(--accent);border-color:color-mix(in srgb,var(--accent) 45%,transparent);font-weight:600}
+.json-card-meta{font-size:.82rem;color:var(--muted)}
+.json-card-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}
+.json-card-actions .link-btn{padding:5px 10px;font-size:.84rem}
+.json-card-actions .link-btn.danger{color:var(--danger)}
+.json-card-actions .link-btn.danger:hover{border-color:var(--danger)}
 
 .link-btn:hover,.link-btn[aria-pressed=true]{color:var(--ink);border-color:var(--accent)}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 #toolbar{display:none;flex-wrap:wrap;gap:8px;align-items:center;margin:-12px 0 24px}
 #toolbar.show{display:flex}
-.edit-hint{white-space:nowrap;font-size:.85rem;font-weight:500;color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,transparent);border:1px solid color-mix(in srgb,var(--accent) 45%,transparent);border-radius:999px;padding:5px 14px;margin:0 auto;text-align:center}
-@media (min-width:921px){body.is-editing .head-right{grid-column:2 / -1}}
+.edit-hint{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;font-size:.84rem;font-weight:500;color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,transparent);border:1px solid color-mix(in srgb,var(--accent) 45%,transparent);border-radius:999px;padding:6px 14px;text-align:center}
+@media (min-width:921px){
+  body.is-editing header{grid-template-columns:minmax(0,1fr) minmax(210px,1fr) auto auto;gap:16px}
+  body.is-editing .search-wrap{grid-column:2}
+  body.is-editing .edit-hint{grid-column:3}
+  body.is-editing .head-right{grid-column:4}
+}
 .edit-hint[hidden]{display:none}
 #toolbar .danger{color:var(--danger)}
 #toolbar .danger:hover{border-color:var(--danger);color:var(--danger)}
@@ -123,6 +143,7 @@ button{font:inherit;color:inherit;cursor:pointer}
   .head-left{grid-column:1;grid-row:1}
   .head-right{grid-column:2;grid-row:1}
   .search-wrap{grid-column:1/-1;grid-row:2}
+  .edit-hint{display:none}
   #cols{grid-template-columns:minmax(0,1fr)}
 }
 .col h2{margin:0 0 12px;padding:0 2px;font-size:1.05rem;line-height:1.4;min-height:1.47rem;font-weight:600}
@@ -288,7 +309,7 @@ label input, label select{display:block;width:100%;margin-top:4px;padding:10px;f
     width: calc(100vw - 24px);
     max-width: 480px;
   }
-  #notesDlg, #filePreviewDlg {
+  #notesDlg, #filePreviewDlg, #jsonFilesDlg {
     width: calc(100vw - 24px);
   }
   #notesText {
@@ -319,16 +340,19 @@ label input, label select{display:block;width:100%;margin-top:4px;padding:10px;f
       <input type="search" id="searchInput" placeholder="Favoriten durchsuchen…" aria-label="Favoriten durchsuchen" autocomplete="off" spellcheck="false">
       <button type="button" id="searchClear" hidden title="Suche löschen" aria-label="Suche löschen">✕</button>
     </div>
-    <div class="head-right"><span class="edit-hint" id="editHint" hidden>Einträge ziehen, um sie zu sortieren – auch in andere Spalten</span><span id="syncDot" class="sync-dot" hidden role="img" aria-label="Synchronisierung aktiv"></span><button class="link-btn" id="editBtn" aria-pressed="false">Bearbeiten</button></div>
+    <span class="edit-hint" id="editHint" hidden>Einträge ziehen, um sie zu sortieren – auch in andere Spalten</span>
+    <div class="head-right"><span id="syncDot" class="sync-dot" hidden role="img" aria-label="Synchronisierung aktiv"></span><button class="link-btn" id="editBtn" aria-pressed="false">Bearbeiten</button></div>
   </header>
   <div id="toolbar">
     <button class="link-btn" id="exportBtn">Exportieren</button>
     <button class="link-btn" id="importBtn">Importieren</button>
+    <button class="link-btn" id="jsonFilesBtn">JSON-Dateien</button>
     <button class="link-btn" id="syncBtn">Sync-Datei</button>
     <button class="link-btn" id="githubBtn">GitHub-Sync</button>
     <button class="link-btn" id="finnhubBtn">Finnhub-Key</button>
     <button class="link-btn danger" id="clearBtn">Alle Einträge löschen</button>
     <input type="file" id="importFile" accept=".json,application/json" hidden>
+    <input type="file" id="jsonReplaceUploadFile" accept=".json,application/json" hidden>
   </div>
   <div id="cols"></div>
 </main>
@@ -393,6 +417,19 @@ label input, label select{display:block;width:100%;margin-top:4px;padding:10px;f
     <div class="row">
       <button type="button" class="link-btn" id="cancel">Abbrechen</button>
       <button class="primary">Speichern</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="jsonFilesDlg">
+  <form method="dialog">
+    <h2>Verfügbare JSON-Dateien</h2>
+    <p style="margin:0 0 10px;color:var(--muted);font-size:.9rem">Hier siehst du alle gefundenen JSON-Dateien (GitHub-Repository, lokale Sync-Datei und Browserspeicher) und kannst defekte oder veraltete Dateien löschen oder durch deinen aktuellen Stand bzw. eine Backup-JSON-Datei ersetzen.</p>
+    <p id="jsonFilesStatus"></p>
+    <div id="jsonFilesList" class="json-list"></div>
+    <div class="row" style="justify-content:space-between;flex-wrap:wrap">
+      <button type="button" class="link-btn" id="jsonFilesRefreshBtn">Aktualisieren</button>
+      <button type="button" class="primary" id="jsonFilesCloseBtn">Schließen</button>
     </div>
   </form>
 </dialog>
@@ -494,7 +531,7 @@ label input, label select{display:block;width:100%;margin-top:4px;padding:10px;f
   </form>
 </dialog>
 <script>
-const APP_VERSION = (typeof PAGE_VERSION === 'string' && PAGE_VERSION.trim()) || getComputedStyle(document.documentElement).getPropertyValue('--app-version').trim().replace(/^["']|["']$/g, '') || 'v1.3.27';
+const APP_VERSION = (typeof PAGE_VERSION === 'string' && PAGE_VERSION.trim()) || getComputedStyle(document.documentElement).getPropertyValue('--app-version').trim().replace(/^["']|["']$/g, '') || 'v1.3.29';
 const KEY = 'startseite-v2', OLD_KEY = 'startseite-favoriten', NCOLS = 4;
 const SETTINGS_DB = 'startseite-startdatei-v1', SETTINGS_STORE = 'settings';
 const $ = id => document.getElementById(id);
@@ -654,7 +691,7 @@ async function settingsDel(key){
   return await new Promise((resolve, reject) => {
     const tx = db.transaction(SETTINGS_STORE, 'readwrite');
     tx.objectStore(SETTINGS_STORE).delete(key);
-    tx.oncomplete = resolve; tx.onerror = () => reject(req.error);
+    tx.oncomplete = resolve; tx.onerror = () => reject(tx.error);
   });
 }
 async function settingsSet(key, value){
@@ -662,7 +699,7 @@ async function settingsSet(key, value){
   return await new Promise((resolve, reject) => {
     const tx = db.transaction(SETTINGS_STORE, 'readwrite');
     tx.objectStore(SETTINGS_STORE).put(value, key);
-    tx.oncomplete = resolve; tx.onerror = () => reject(req.error);
+    tx.oncomplete = resolve; tx.onerror = () => reject(tx.error);
   });
 }
 
@@ -688,7 +725,48 @@ const stockCache = new Map();
 const stockInFlight = new Map();
 const QUOTES_CACHE_KEY = 'startseite-quotes-v1';
 const FINNHUB_LS = 'startseite-finnhub-key-v1', FINNHUB_TS_LS = 'startseite-finnhub-key-ts-v1';
-function finnhubKey(){ try { return (localStorage.getItem(FINNHUB_LS) || '').trim(); } catch(e){ return ''; } }
+let finnhubMemKey = '', finnhubMemTs = 0;
+function finnhubKey(){
+  try {
+    const v = localStorage.getItem(FINNHUB_LS);
+    if (v && v.trim()) { finnhubMemKey = v.trim(); return finnhubMemKey; }
+  } catch(e){}
+  return finnhubMemKey;
+}
+function finnhubKeyTs(){
+  try {
+    const ts = Number(localStorage.getItem(FINNHUB_TS_LS) || 0);
+    if (ts > 0) { finnhubMemTs = ts; return ts; }
+  } catch(e){}
+  return finnhubMemTs;
+}
+function setFinnhubKeyLocal(val, ts = Date.now()){
+  const clean = String(val || '').trim();
+  finnhubMemKey = clean;
+  finnhubMemTs = clean ? ts : 0;
+  try {
+    if (clean) {
+      localStorage.setItem(FINNHUB_LS, clean);
+      localStorage.setItem(FINNHUB_TS_LS, String(ts));
+    } else {
+      localStorage.removeItem(FINNHUB_LS);
+      localStorage.removeItem(FINNHUB_TS_LS);
+    }
+  } catch(e){}
+  if (clean) settingsSet('finnhubKey', {key: clean, ts}).catch(() => {});
+  else settingsDel('finnhubKey').catch(() => {});
+}
+async function initFinnhubKeyStorage(){
+  if (finnhubKey()) return;
+  try {
+    const saved = await settingsGet('finnhubKey');
+    if (saved && typeof saved.key === 'string' && saved.key.trim()) {
+      setFinnhubKeyLocal(saved.key, typeof saved.ts === 'number' ? saved.ts : Date.now());
+      updateFinnhubStatus();
+      refreshAllStocks(true);
+    }
+  } catch(e){}
+}
 const CRYPTO_QUOTES = ['USDT', 'USDC', 'USD', 'EUR', 'GBP', 'BTC', 'ETH'];
 function parseCrypto(sym){
   const raw = String(sym || '').toUpperCase();
@@ -982,8 +1060,7 @@ async function refreshAllStocks(force = false){
 }
 
 function greet(){
-  const h = new Date().getHours();
-  $('greet').textContent = h < 11 ? 'Guten Morgen' : h < 18 ? 'Guten Tag' : 'Guten Abend';
+  $('greet').textContent = 'StartPage';
   const d = new Date().toLocaleDateString('de-DE', {weekday:'long', day:'numeric', month:'long', year:'numeric'});
   $('date').textContent = d[0].toUpperCase() + d.slice(1);
 }
@@ -1689,6 +1766,7 @@ $('importFile').onchange = e => {
       if (!imported) throw 0;
       cols = imported;
       if (parsed && typeof parsed.notes === 'string') { saveNotesLocal(parsed.notes, typeof parsed.notesUpdatedAt === 'number' ? parsed.notesUpdatedAt : Date.now()); renderNotes(); }
+      applySyncedFinnhubFromPayload(parsed);
       persist(); render();
     } catch(err){ alert('Datei konnte nicht gelesen werden.'); }
   };
@@ -1799,7 +1877,7 @@ async function fileSyncRead(applyIfEmpty = false){
   if (text === fileSync.lastText) return false;
   const parsed = JSON.parse(text);
   const imported = fromData(parsed);
-  if (!imported) return false;
+  if (!imported) throw new Error('Ungültiges JSON-Format in ' + fileSync.handle.name);
   fileSync.lastText = text;
   cols = imported;
   saveLocal();
@@ -1807,6 +1885,7 @@ async function fileSyncRead(applyIfEmpty = false){
     const rts = typeof parsed.notesUpdatedAt === 'number' ? parsed.notesUpdatedAt : 0;
     if (rts > getNotesUpdatedAt()) { saveNotesLocal(parsed.notes, rts); renderNotes(); }
   }
+  applySyncedFinnhubFromPayload(parsed);
   render();
   return true;
 }
@@ -1905,12 +1984,19 @@ window.addEventListener('focus', () => {
 });
 window.addEventListener('storage', e => {
   if (e.key === KEY && e.newValue) {
-    const c = fromData(JSON.parse(e.newValue));
-    if (c) { cols = c; render(); }
+    try {
+      const c = fromData(JSON.parse(e.newValue));
+      if (c) { cols = c; render(); }
+    } catch(_){}
+  }
+  if (e.key === FINNHUB_LS) {
+    finnhubMemKey = (e.newValue || '').trim();
+    updateFinnhubStatus();
+    refreshAllStocks(true);
   }
 });
 
-/* ---- Notizen (lokal + über Sync-Datei & GitHub synchronisiert) ---- */
+/* ---- Notizen + Einstellungen (lokal + über Sync-Datei & GitHub synchronisiert) ---- */
 const NOTES_LS = 'startseite-notes-v1', NOTES_TS_LS = 'startseite-notes-ts-v1';
 let notesTimer = null;
 function getNotes(){ try { return localStorage.getItem(NOTES_LS) || ''; } catch(e){ return ''; } }
@@ -1918,7 +2004,31 @@ function getNotesUpdatedAt(){ try { return Number(localStorage.getItem(NOTES_TS_
 function saveNotesLocal(text, ts = Date.now()){
   try { localStorage.setItem(NOTES_LS, text); localStorage.setItem(NOTES_TS_LS, String(ts)); } catch(e){}
 }
-function noteFields(){ return {notes: getNotes(), notesUpdatedAt: getNotesUpdatedAt()}; }
+function noteFields(){
+  return {
+    notes: getNotes(),
+    notesUpdatedAt: getNotesUpdatedAt(),
+    finnhubKey: finnhubKey(),
+    finnhubKeyUpdatedAt: finnhubKeyTs()
+  };
+}
+function applySyncedFinnhubFromPayload(parsed){
+  if (!parsed || typeof parsed !== 'object') return;
+  if (typeof parsed.finnhubKey === 'string') {
+    const rts = typeof parsed.finnhubKeyUpdatedAt === 'number' ? parsed.finnhubKeyUpdatedAt : 0;
+    const lts = finnhubKeyTs();
+    const remoteKey = parsed.finnhubKey.trim();
+    if (remoteKey && (rts > lts || !finnhubKey())) {
+      setFinnhubKeyLocal(remoteKey, rts || Date.now());
+      updateFinnhubStatus();
+      refreshAllStocks(true);
+    } else if (!remoteKey && rts > lts && finnhubKey()) {
+      setFinnhubKeyLocal('', rts);
+      updateFinnhubStatus();
+      refreshAllStocks(true);
+    }
+  }
+}
 function renderNotes(){ const el = $('notesText'); if (el && el.value !== getNotes()) el.value = getNotes(); }
 function onNotesInput(){
   saveNotesLocal($('notesText').value, Date.now());
@@ -2043,6 +2153,9 @@ function attachmentRepoPath(att){
 function attachmentsIndexRepoPath(){
   const dir = ghCfg.path.includes('/') ? ghCfg.path.slice(0, ghCfg.path.lastIndexOf('/') + 1) : '';
   return dir + 'attachments/index.json';
+}
+function encodeRepoPath(p){
+  return String(p || '').split('/').filter(Boolean).map(encodeURIComponent).join('/');
 }
 async function githubPutFile(repoPath, contentB64, commitMsg){
   const url = 'https://api.github.com/repos/' + ghCfg.repo + '/contents/' + encodeRepoPath(repoPath);
@@ -2439,7 +2552,9 @@ async function encryptPayload(plainStr, password){
   return JSON.stringify({format: ENC_MAGIC, salt: b64FromBytes(salt), iv: b64FromBytes(iv), ct: b64FromBytes(ct)}, null, 2);
 }
 async function decryptPayload(rawText, password){
-  const obj = JSON.parse(rawText);
+  let obj;
+  try { obj = JSON.parse(rawText); }
+  catch(e) { throw new Error('Ungültiges JSON-Format (Datei beschädigt)'); }
   if (!obj || obj.format !== ENC_MAGIC) return rawText;
   if (!password) throw new Error('Datei ist verschlüsselt – bitte Verschlüsselungs-Passwort eintragen');
   try {
@@ -2488,7 +2603,16 @@ function githubPayload(data = cols){
 async function githubGet(){
   const data = await githubApi('GET');
   if (!data) return {sha: null, text: null};
-  return {sha: data.sha, text: b64Decode(data.content.replace(/\n/g, ''))};
+  if (data.content) {
+    return {sha: data.sha, text: b64Decode(data.content.replace(/\n/g, ''))};
+  }
+  if (data.git_url) {
+    const blobRes = await fetch(data.git_url, {headers: githubHeaders(), cache: 'no-store'});
+    if (!blobRes.ok) throw new Error('GitHub Blob HTTP ' + blobRes.status);
+    const blobData = await blobRes.json();
+    if (blobData && blobData.content) return {sha: data.sha, text: b64Decode(blobData.content.replace(/\n/g, ''))};
+  }
+  return {sha: data.sha, text: ''};
 }
 
 async function githubPush(force = false){
@@ -2553,7 +2677,9 @@ async function githubPull(createIfMissing = true){
       ghState.error = null;
       return false;
     }
-    const parsed = JSON.parse(plain);
+    let parsed;
+    try { parsed = JSON.parse(plain); }
+    catch(e) { throw new Error('Datei konnte nicht als JSON gelesen werden'); }
     const imported = fromData(parsed);
     if (!imported) throw new Error('Ungültiges JSON-Format im Repository');
     ghState.lastText = plain;
@@ -2565,6 +2691,7 @@ async function githubPull(createIfMissing = true){
       const rts = typeof parsed.notesUpdatedAt === 'number' ? parsed.notesUpdatedAt : 0;
       if (rts > getNotesUpdatedAt()) { saveNotesLocal(parsed.notes, rts); renderNotes(); }
     }
+    applySyncedFinnhubFromPayload(parsed);
     render();
     refreshAllStocks();
     return true;
@@ -2694,7 +2821,320 @@ function initGithubSync(){
   }, 60000);
 }
 
-/* ---- Finnhub-API-Key (für schnelle US-Aktien- und Krypto-Kurse) ---- */
+/* ---- Verwaltung der verfügbaren JSON-Dateien (Löschen / Ersetzen / Auswählen) ---- */
+let pendingJsonReplaceTarget = null;
+
+function setJsonFilesStatus(msg, type = ''){
+  const el = $('jsonFilesStatus');
+  if (!el) return;
+  el.textContent = msg || '';
+  el.className = type;
+}
+
+function countBookmarksInCols(c){
+  let n = 0;
+  (c || []).forEach(col => (col.items || []).forEach(it => {
+    n += (it && it.type === 'folder') ? (it.items || []).length : 1;
+  }));
+  return n;
+}
+
+async function inspectJsonRawText(rawText){
+  if (!rawText || !rawText.trim()) return { ok: false, reason: 'Datei ist leer' };
+  try {
+    const first = JSON.parse(rawText);
+    if (first && first.format === ENC_MAGIC) {
+      if (!ghCfg.password) return { ok: false, encrypted: true, reason: 'Verschlüsselt (kein Passwort hinterlegt)' };
+      try {
+        const plain = await decryptPayload(rawText, ghCfg.password);
+        const parsed = JSON.parse(plain);
+        const imported = fromData(parsed);
+        if (!imported) return { ok: false, encrypted: true, reason: 'Entschlüsselt, aber ungültiges Format' };
+        return { ok: true, encrypted: true, count: countBookmarksInCols(imported), version: parsed.version || '' };
+      } catch(e) {
+        return { ok: false, encrypted: true, reason: e.message || 'Entschlüsselung fehlgeschlagen' };
+      }
+    }
+    const imported = fromData(first);
+    if (!imported) return { ok: false, reason: 'Unbekanntes JSON-Schema' };
+    return { ok: true, encrypted: false, count: countBookmarksInCols(imported), version: first.version || '' };
+  } catch(e) {
+    return { ok: false, reason: 'JSON-Syntaxfehler (beschädigt)' };
+  }
+}
+
+async function replaceJsonWithCurrentOrBackup(target, backupRawText = null){
+  try {
+    setJsonFilesStatus('Ersetze „' + target.label + '“…');
+    let plainStr;
+    if (backupRawText !== null) {
+      const parsed = JSON.parse(backupRawText);
+      const imported = fromData(parsed);
+      if (!imported) throw new Error('Die ausgewählte Datei enthält keine gültigen Favoriten.');
+      cols = imported;
+      saveLocal();
+      if (parsed && typeof parsed.notes === 'string') {
+        saveNotesLocal(parsed.notes, typeof parsed.notesUpdatedAt === 'number' ? parsed.notesUpdatedAt : Date.now());
+        renderNotes();
+      }
+      applySyncedFinnhubFromPayload(parsed);
+      render();
+      plainStr = JSON.stringify(githubPayload(cols), null, 2);
+    } else {
+      plainStr = JSON.stringify(githubPayload(cols), null, 2);
+    }
+
+    if (target.kind === 'github') {
+      const body = ghCfg.encrypt ? await encryptPayload(plainStr, ghCfg.password) : plainStr;
+      await githubPutFile(target.path, b64Encode(body), 'Replace JSON file: ' + target.path);
+      if (target.path === ghCfg.path) {
+        const head = await githubGet();
+        ghState.sha = head.sha;
+        ghState.lastText = plainStr;
+        ghState.lastSync = Date.now();
+        ghState.error = null;
+        updateGithubStatus();
+      }
+    } else if (target.kind === 'syncFile') {
+      if (!fileSync.handle) throw new Error('Keine Sync-Datei verbunden.');
+      await fileSyncWrite(cols);
+    } else if (target.kind === 'localStorage') {
+      saveLocal();
+      render();
+    }
+
+    setJsonFilesStatus('„' + target.label + '“ wurde erfolgreich ersetzt.', 'ok');
+    await renderJsonFilesList();
+  } catch(e) {
+    setJsonFilesStatus('Ersetzen fehlgeschlagen: ' + (e && e.message || e), 'error');
+  }
+}
+
+async function deleteJsonTarget(target){
+  if (!confirm('„' + target.label + '“ wirklich löschen?')) return;
+  try {
+    setJsonFilesStatus('Lösche „' + target.label + '“…');
+    if (target.kind === 'github') {
+      await githubDeleteFile(target.path, 'Delete JSON file: ' + target.path);
+      if (target.path === ghCfg.path) {
+        ghState.sha = null;
+        ghState.lastText = '';
+        ghState.error = null;
+        updateGithubStatus();
+      }
+    } else if (target.kind === 'syncFile') {
+      fileSync.handle = null;
+      fileSync.lastText = '';
+      await settingsDel('syncFileHandle').catch(() => {});
+      updateSyncStatus();
+    } else if (target.kind === 'localStorage') {
+      localStorage.removeItem(target.lsKey);
+    }
+    setJsonFilesStatus('„' + target.label + '“ wurde gelöscht.', 'ok');
+    await renderJsonFilesList();
+  } catch(e) {
+    setJsonFilesStatus('Löschen fehlgeschlagen: ' + (e && e.message || e), 'error');
+  }
+}
+
+async function renderJsonFilesList(){
+  const listEl = $('jsonFilesList');
+  if (!listEl) return;
+  listEl.innerHTML = '';
+  const entries = [];
+
+  if (ghCfg.repo && ghCfg.token) {
+    try {
+      const dir = ghCfg.path.includes('/') ? ghCfg.path.slice(0, ghCfg.path.lastIndexOf('/')) : '';
+      const dirApi = 'https://api.github.com/repos/' + ghCfg.repo + '/contents/' + encodeRepoPath(dir) + '?ref=' + encodeURIComponent(ghCfg.branch);
+      const res = await fetch(dirApi, {headers: githubHeaders(), cache: 'no-store'});
+      if (res.ok) {
+        const items = await res.json();
+        const jsonItems = (Array.isArray(items) ? items : []).filter(f => f && f.type === 'file' && /\.json$/i.test(f.name));
+        for (const f of jsonItems) {
+          let check = { ok: false, reason: 'Nicht geprüft' };
+          try {
+            const raw = await githubGetFile(f.path);
+            check = await inspectJsonRawText(raw);
+          } catch(e) {
+            check = { ok: false, reason: e.message || 'Lesefehler' };
+          }
+          entries.push({
+            kind: 'github',
+            path: f.path,
+            label: 'GitHub: ' + f.path,
+            isActive: f.path === ghCfg.path,
+            size: f.size || 0,
+            check
+          });
+        }
+      } else if (res.status !== 404) {
+        setJsonFilesStatus('GitHub-Verzeichnis konnte nicht geladen werden (HTTP ' + res.status + ').', 'error');
+      }
+    } catch(e) {
+      setJsonFilesStatus('GitHub-Abfrage fehlgeschlagen: ' + (e && e.message || e), 'error');
+    }
+  }
+
+  if (fileSync.handle) {
+    let check = { ok: false, reason: 'Keine Berechtigung' };
+    let size = 0;
+    try {
+      const f = await fileSync.handle.getFile();
+      size = f.size;
+      check = await inspectJsonRawText(await f.text());
+    } catch(e) {
+      check = { ok: false, reason: e.message || 'Lesefehler' };
+    }
+    entries.push({
+      kind: 'syncFile',
+      label: 'Sync-Datei: ' + fileSync.handle.name,
+      isActive: true,
+      size,
+      check
+    });
+  }
+
+  for (const lsKey of [KEY, OLD_KEY]) {
+    let raw = null;
+    try { raw = localStorage.getItem(lsKey); } catch(_){}
+    if (raw !== null) {
+      const check = await inspectJsonRawText(raw);
+      entries.push({
+        kind: 'localStorage',
+        lsKey,
+        label: 'Browserspeicher: ' + lsKey + '.json',
+        isActive: lsKey === KEY,
+        size: new Blob([raw]).size,
+        check
+      });
+    }
+  }
+
+  if (entries.length === 0) {
+    const empty = document.createElement('p');
+    empty.style.color = 'var(--muted)';
+    empty.style.margin = '4px 0';
+    empty.textContent = 'Keine JSON-Dateien gefunden. Verbinde zuerst GitHub-Sync oder eine lokale Sync-Datei.';
+    listEl.appendChild(empty);
+    return;
+  }
+
+  entries.forEach(entry => {
+    const card = document.createElement('div');
+    card.className = 'json-card' + (entry.isActive ? ' is-active' : '');
+
+    const top = document.createElement('div');
+    top.className = 'json-card-top';
+
+    const title = document.createElement('span');
+    title.className = 'json-card-title';
+    title.textContent = entry.label;
+
+    const badges = document.createElement('div');
+    badges.style.display = 'flex';
+    badges.style.gap = '6px';
+    badges.style.flexWrap = 'wrap';
+
+    if (entry.isActive) {
+      const bAct = document.createElement('span');
+      bAct.className = 'json-badge active';
+      bAct.textContent = 'Aktiv';
+      badges.appendChild(bAct);
+    }
+
+    const bStat = document.createElement('span');
+    bStat.className = 'json-badge ' + (entry.check.ok ? 'ok' : 'err');
+    bStat.textContent = entry.check.ok
+      ? ('Lesbar · ' + entry.check.count + ' Einträge')
+      : ('Fehler: ' + entry.check.reason);
+    badges.appendChild(bStat);
+
+    top.append(title, badges);
+
+    const meta = document.createElement('div');
+    meta.className = 'json-card-meta';
+    meta.textContent = 'Größe: ' + formatBytes(entry.size)
+      + (entry.check.encrypted ? ' · AES-256 verschlüsselt' : '')
+      + (entry.check.version ? ' · ' + entry.check.version : '');
+
+    const actions = document.createElement('div');
+    actions.className = 'json-card-actions';
+
+    const replaceCurBtn = document.createElement('button');
+    replaceCurBtn.type = 'button';
+    replaceCurBtn.className = 'link-btn';
+    replaceCurBtn.textContent = entry.check.ok ? 'Mit aktuellem Stand ersetzen' : 'Reparieren (aktuellen Stand schreiben)';
+    replaceCurBtn.onclick = () => replaceJsonWithCurrentOrBackup(entry, null);
+    actions.appendChild(replaceCurBtn);
+
+    const replaceFileBtn = document.createElement('button');
+    replaceFileBtn.type = 'button';
+    replaceFileBtn.className = 'link-btn';
+    replaceFileBtn.textContent = 'Durch Datei ersetzen…';
+    replaceFileBtn.onclick = () => {
+      pendingJsonReplaceTarget = entry;
+      $('jsonReplaceUploadFile').click();
+    };
+    actions.appendChild(replaceFileBtn);
+
+    if (entry.kind === 'github' && !entry.isActive && entry.check.ok) {
+      const useBtn = document.createElement('button');
+      useBtn.type = 'button';
+      useBtn.className = 'link-btn';
+      useBtn.textContent = 'Auswählen & laden';
+      useBtn.onclick = async () => {
+        ghCfg.path = entry.path;
+        saveGhCfg();
+        ghState.sha = null;
+        ghState.lastText = '';
+        try {
+          await githubPull(false);
+          setJsonFilesStatus('„' + entry.path + '“ wurde als aktive GitHub-Datei geladen.', 'ok');
+          await renderJsonFilesList();
+        } catch(e) {
+          setJsonFilesStatus('Laden fehlgeschlagen: ' + (e && e.message || e), 'error');
+        }
+      };
+      actions.appendChild(useBtn);
+    }
+
+    const delBtn = document.createElement('button');
+    delBtn.type = 'button';
+    delBtn.className = 'link-btn danger';
+    delBtn.textContent = entry.kind === 'syncFile' ? 'Verbindung trennen' : 'Löschen';
+    delBtn.onclick = () => deleteJsonTarget(entry);
+    actions.appendChild(delBtn);
+
+    card.append(top, meta, actions);
+    listEl.appendChild(card);
+  });
+}
+
+async function openJsonFilesDlg(){
+  setJsonFilesStatus('Suche verfügbare JSON-Dateien…');
+  $('jsonFilesDlg').showModal();
+  await renderJsonFilesList();
+  if ($('jsonFilesStatus').textContent === 'Suche verfügbare JSON-Dateien…') {
+    setJsonFilesStatus('');
+  }
+}
+
+$('jsonFilesBtn').onclick = openJsonFilesDlg;
+$('jsonFilesRefreshBtn').onclick = openJsonFilesDlg;
+$('jsonFilesCloseBtn').onclick = () => $('jsonFilesDlg').close();
+$('jsonReplaceUploadFile').onchange = e => {
+  const f = e.target.files[0];
+  e.target.value = '';
+  const target = pendingJsonReplaceTarget;
+  pendingJsonReplaceTarget = null;
+  if (!f || !target) return;
+  const r = new FileReader();
+  r.onload = () => replaceJsonWithCurrentOrBackup(target, r.result);
+  r.readAsText(f);
+};
+
+/* ---- Finnhub-API-Key (für schnelle US-Aktien- und Krypto-Kurse, inkl. Sync) ---- */
 function updateFinnhubStatus(){
   const btn = $('finnhubBtn');
   if (!btn) return;
@@ -2704,7 +3144,7 @@ function updateFinnhubStatus(){
 function openFinnhubDlg(){
   const k = finnhubKey();
   $('finnhubInput').value = k;
-  const ts = Number(localStorage.getItem(FINNHUB_TS_LS) || 0);
+  const ts = finnhubKeyTs();
   $('finnhubInfo').textContent = k
     ? ('Aktuell gespeichert: ••••' + k.slice(-4) + (ts ? ' · gespeichert am ' + new Date(ts).toLocaleDateString('de-DE') : ''))
     : 'Aktuell kein Key hinterlegt.';
@@ -2718,18 +3158,19 @@ $('finnhubBtn').onclick = openFinnhubDlg;
 $('finnhubCancelBtn').onclick = () => $('finnhubDlg').close();
 $('finnhubSaveBtn').onclick = () => {
   const val = $('finnhubInput').value.trim();
-  try {
-    if (val) { localStorage.setItem(FINNHUB_LS, val); localStorage.setItem(FINNHUB_TS_LS, String(Date.now())); }
-    else { localStorage.removeItem(FINNHUB_LS); localStorage.removeItem(FINNHUB_TS_LS); }
-  } catch(e){}
+  setFinnhubKeyLocal(val, Date.now());
   updateFinnhubStatus();
   $('finnhubDlg').close();
+  syncSchedule();
+  githubSchedule();
   refreshAllStocks(true);
 };
 $('finnhubRemoveBtn').onclick = () => {
-  try { localStorage.removeItem(FINNHUB_LS); localStorage.removeItem(FINNHUB_TS_LS); } catch(e){}
+  setFinnhubKeyLocal('', Date.now());
   updateFinnhubStatus();
   $('finnhubDlg').close();
+  syncSchedule();
+  githubSchedule();
   refreshAllStocks(true);
 };
 $('finnhubTestBtn').onclick = async () => {
@@ -2747,7 +3188,7 @@ $('finnhubTestBtn').onclick = async () => {
   }
 };
 
-greet(); render(); initFileSync(); initGithubSync(); updateFinnhubStatus();
+greet(); render(); initFinnhubKeyStorage(); initFileSync(); initGithubSync(); updateFinnhubStatus();
 refreshAllStocks();
 setInterval(greet, 60000);
 setInterval(() => {
