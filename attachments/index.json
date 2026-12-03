@@ -1,5 +1,15 @@
 {
   "version": "v1.3.30",
-  "updatedAt": 1796315687510,
-  "attachments": []
+  "updatedAt": 1796315703406,
+  "attachments": [
+    {
+      "id": "mx7rzkxk-alkff",
+      "name": "index.html",
+      "size": 142059,
+      "type": "text/html",
+      "uploadedAt": 1796315700152,
+      "repoPath": "attachments/anhang001.enc",
+      "unencrypted": false
+    }
+  ]
 }
