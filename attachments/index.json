@@ -1,15 +1,6 @@
 {
-  "version": "v1.3.35",
-  "updatedAt": 1796341595719,
-  "attachments": [
-    {
-      "id": "anhang001",
-      "name": "anhang001.enc",
-      "size": 189565,
-      "type": "application/octet-stream",
-      "uploadedAt": 1796341595718,
-      "repoPath": "attachments/anhang001.enc",
-      "unencrypted": false
-    }
-  ]
+  "format": "startseite-enc-v1",
+  "salt": "lhOE3DoX0HncIX8se6n70A==",
+  "iv": "H4UQ+NyoXgW7rQA6",
+  "ct": "tL2/ZDfuvkWjcUgUEUzu76oYlkV88VDs6UULfOinKRouQlOJigycAm5X43v0vNWmOwqi5tX4Htl30sFp/+xtfDUHiU6o0ezD0AG/aCJ2knaqpv0NhNGjfjWMQKCn1nQXwoRVTZhoEg2nZO5N/lx/A36cHjxsFuEpq55DlU5TyaJCPD1DgY6X7l0wlkcvy/Q/8d9fNwMDoQRjTVO/jjLa/dM4mEBvQLsN2KZM7zCr224l+lg8cJ0+er+Lnp136iM1MVgzeG6CtOW1Euzt//1TlZKfQ6ajpvFyZ56l+8uEEr2niQFSdp35PRL3de3zfmkW32jHY5w8kFlklM70bojOKgzmDA6kH58zI3lQgFZpLkgFTjAhmLkfYECqD227+jY90rCfAFAWY5QnsEpjovOsnz+DQJS+GagNmNy5mgvkhnf6vmGE6BUVGtcMqIThFbmfsQ=="
 }
