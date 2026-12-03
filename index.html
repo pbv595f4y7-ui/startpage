@@ -12,7 +12,7 @@
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2212%22 fill=%22%231f6f8b%22/%3E%3Ctext x=%2232%22 y=%2246%22 text-anchor=%22middle%22 font-family=%22Arial%2Csans-serif%22 font-size=%2246%22 fill=%22white%22%3E%F0%9D%8D%8A%3C/text%3E%3C/svg%3E">
 <link id="appleIcon" rel="apple-touch-icon" sizes="180x180">
 <script>
-const PAGE_VERSION = "v1.3.29";
+const PAGE_VERSION = "v1.3.30";
 document.documentElement.style.setProperty("--app-version", JSON.stringify(PAGE_VERSION));
 </script>
 <script>
@@ -129,9 +129,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 #toolbar.show{display:flex}
 .edit-hint{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;font-size:.84rem;font-weight:500;color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,transparent);border:1px solid color-mix(in srgb,var(--accent) 45%,transparent);border-radius:999px;padding:6px 14px;text-align:center}
 @media (min-width:921px){
-  body.is-editing header{grid-template-columns:minmax(0,1fr) minmax(210px,1fr) auto auto;gap:16px}
   body.is-editing .search-wrap{grid-column:2}
-  body.is-editing .edit-hint{grid-column:3}
+  body.is-editing .edit-hint{grid-column:3;justify-self:end;white-space:normal;text-align:right;line-height:1.3;border-radius:12px;max-width:100%}
   body.is-editing .head-right{grid-column:4}
 }
 .edit-hint[hidden]{display:none}
@@ -261,6 +260,21 @@ label input, label select{display:block;width:100%;margin-top:4px;padding:10px;f
   }
   #cols:not(.editing) .col.empty-col {
     display: none;
+  }
+  body:not(.is-editing) .list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 8px;
+    align-items: start;
+  }
+  body:not(.is-editing) .list > .tile.stock-tile,
+  body:not(.is-editing) .list > .tile.folder-open {
+    grid-column: 1 / -1;
+  }
+  body:not(.is-editing) .list > .tile:not(.stock-tile) > a,
+  body:not(.is-editing) .list > .tile:not(.stock-tile) > .folder-btn {
+    gap: 8px;
+    padding: 0 10px;
   }
   .col h2 {
     min-height: 0;
@@ -531,7 +545,7 @@ label input, label select{display:block;width:100%;margin-top:4px;padding:10px;f
   </form>
 </dialog>
 <script>
-const APP_VERSION = (typeof PAGE_VERSION === 'string' && PAGE_VERSION.trim()) || getComputedStyle(document.documentElement).getPropertyValue('--app-version').trim().replace(/^["']|["']$/g, '') || 'v1.3.29';
+const APP_VERSION = (typeof PAGE_VERSION === 'string' && PAGE_VERSION.trim()) || getComputedStyle(document.documentElement).getPropertyValue('--app-version').trim().replace(/^["']|["']$/g, '') || 'v1.3.30';
 const KEY = 'startseite-v2', OLD_KEY = 'startseite-favoriten', NCOLS = 4;
 const SETTINGS_DB = 'startseite-startdatei-v1', SETTINGS_STORE = 'settings';
 const $ = id => document.getElementById(id);
@@ -1185,10 +1199,10 @@ function moveSubItem(fc, folderIdx, fromSub, toSub){
 
 function buildLinkTile(it, c, i, subIdx = -1){
   const tile = document.createElement('div');
-  tile.className = 'tile';
+  const isStock = it.type === 'stock';
+  tile.className = 'tile' + (isStock ? ' stock-tile' : '');
   tile.draggable = editing;
 
-  const isStock = it.type === 'stock';
   const a = document.createElement('a');
   a.href = isStock ? yahooQuoteUrl(it.symbol) : it.url;
   a.target = '_blank';
@@ -2144,15 +2158,29 @@ async function decryptAttachment(env, password){
   const plain = await crypto.subtle.decrypt({name: 'AES-GCM', iv}, key, ct);
   return new Uint8Array(plain);
 }
-function attachmentRepoPath(att){
+function attachmentsDir(){
   const dir = ghCfg.path.includes('/') ? ghCfg.path.slice(0, ghCfg.path.lastIndexOf('/') + 1) : '';
-  const safe = att.name.replace(/[^a-zA-Z0-9._-]/g, '_');
-  const suffix = att.unencrypted ? '' : '.enc';
-  return dir + 'attachments/' + att.id + '_' + safe + suffix;
+  return dir + 'attachments/';
 }
 function attachmentsIndexRepoPath(){
-  const dir = ghCfg.path.includes('/') ? ghCfg.path.slice(0, ghCfg.path.lastIndexOf('/') + 1) : '';
-  return dir + 'attachments/index.json';
+  return attachmentsDir() + 'index.json';
+}
+/* frühere Benennung (ID + Dateiname) – nur noch zum Wiederfinden alter Dateien */
+function legacyAttachmentRepoPath(att){
+  const safe = String(att.name || '').replace(/[^a-zA-Z0-9._-]/g, '_');
+  return attachmentsDir() + att.id + '_' + safe + (att.unencrypted ? '' : '.enc');
+}
+function attNumFromPath(p){
+  const m = /(?:^|\/)anhang(\d+)\.[a-z0-9]+$/i.exec(String(p || ''));
+  return m ? parseInt(m[1], 10) : 0;
+}
+async function nextAttachmentRepoPath(unencrypted){
+  let max = 0;
+  getAttachmentsMeta().forEach(a => { max = Math.max(max, attNumFromPath(a.repoPath)); });
+  if (githubReady() && ghCfg.token) {
+    try { (await githubListDir(attachmentsDir())).forEach(f => { max = Math.max(max, attNumFromPath(f.path)); }); } catch(e){}
+  }
+  return attachmentsDir() + 'anhang' + String(max + 1).padStart(3, '0') + (unencrypted ? '.bin' : '.enc');
 }
 function encodeRepoPath(p){
   return String(p || '').split('/').filter(Boolean).map(encodeURIComponent).join('/');
@@ -2172,22 +2200,29 @@ async function githubPutFile(repoPath, contentB64, commitMsg){
     throw new Error(msg);
   }
 }
-async function githubGetFile(repoPath){
+async function githubGetFile(repoPath, asBytes = false){
   const url = 'https://api.github.com/repos/' + ghCfg.repo + '/contents/' + encodeRepoPath(repoPath) + '?ref=' + encodeURIComponent(ghCfg.branch);
   const res = await fetch(url, {headers: githubHeaders(), cache: 'no-store'});
   if (res.status === 404) return null;
   if (!res.ok) throw new Error('GitHub HTTP ' + res.status);
   const data = await res.json();
-  if (data && data.content) {
-    return b64Decode(data.content.replace(/\n/g, ''));
-  }
+  const conv = c => asBytes ? bytesFromB64(c.replace(/\s/g, '')) : b64Decode(c.replace(/\s/g, ''));
+  if (data && data.content) return conv(data.content);
   if (data && data.git_url) {
     const blobRes = await fetch(data.git_url, {headers: githubHeaders(), cache: 'no-store'});
     if (!blobRes.ok) throw new Error('GitHub Blob HTTP ' + blobRes.status);
     const blobData = await blobRes.json();
-    if (blobData && blobData.content) return b64Decode(blobData.content.replace(/\n/g, ''));
+    if (blobData && blobData.content) return conv(blobData.content);
   }
   throw new Error('Dateiinhalt konnte nicht geladen werden');
+}
+async function githubListDir(dirPath){
+  const url = 'https://api.github.com/repos/' + ghCfg.repo + '/contents/' + encodeRepoPath(dirPath) + '?ref=' + encodeURIComponent(ghCfg.branch);
+  const res = await fetch(url, {headers: githubHeaders(), cache: 'no-store'});
+  if (res.status === 404) return [];
+  if (!res.ok) throw new Error('GitHub HTTP ' + res.status);
+  const data = await res.json();
+  return Array.isArray(data) ? data.filter(f => f.type === 'file').map(f => ({name: f.name, path: f.path, size: f.size})) : [];
 }
 async function githubDeleteFile(repoPath, commitMsg){
   const url = 'https://api.github.com/repos/' + ghCfg.repo + '/contents/' + encodeRepoPath(repoPath);
@@ -2203,22 +2238,82 @@ async function githubDeleteFile(repoPath, commitMsg){
   });
   if (!del.ok && del.status !== 404) throw new Error('GitHub HTTP ' + del.status);
 }
-async function syncAttachmentsIndexToGithub(list){
+async function syncAttachmentsIndexToGithub(list, opts = {}){
   if (!githubReady() || !ghCfg.token) return;
+  const removed = new Set(opts.removed || []);
+  const out = list.filter(x => x.synced);
+  if (!opts.replace) {
+    try {
+      const raw = await githubGetFile(attachmentsIndexRepoPath());
+      const remote = raw ? (JSON.parse(raw).attachments || []) : [];
+      const have = new Set(out.map(x => x.id));
+      remote.forEach(r => { if (r && r.id && !have.has(r.id) && !removed.has(r.id)) out.push(r); });
+    } catch(e){}
+  }
   const payload = {
     version: APP_VERSION,
     updatedAt: Date.now(),
-    attachments: list.map(a => ({
-      id: a.id,
-      name: a.name,
-      size: a.size,
-      type: a.type,
-      uploadedAt: a.uploadedAt,
-      repoPath: a.repoPath,
-      unencrypted: !!a.unencrypted
+    attachments: out.map(x => ({
+      id: x.id,
+      name: x.name,
+      size: x.size,
+      type: x.type,
+      uploadedAt: x.uploadedAt,
+      repoPath: x.repoPath,
+      unencrypted: !!x.unencrypted
     }))
   };
   await githubPutFile(attachmentsIndexRepoPath(), b64Encode(JSON.stringify(payload, null, 2)), 'Update attachments index');
+}
+/* Gleicht den Index mit den tatsächlich vorhandenen Dateien im Repository ab:
+   korrigiert Pfade, findet nicht verzeichnete Dateien wieder und meldet fehlende. */
+async function reconcileAttachmentPaths(list){
+  const files = (await githubListDir(attachmentsDir())).filter(f => !/(^|\/)index\.json$/i.test(f.path));
+  const byPath = new Map(files.map(f => [f.path, f]));
+  const claimed = new Set();
+  list.forEach(a => { if (a.synced && a.repoPath && byPath.has(a.repoPath)) claimed.add(a.repoPath); });
+  const free = () => files.filter(f => !claimed.has(f.path));
+  let changed = false;
+  let unresolved = list.filter(a => a.synced && !(a.repoPath && byPath.has(a.repoPath)));
+  const take = (a, f) => { a.repoPath = f.path; a.missing = false; claimed.add(f.path); changed = true; };
+  unresolved = unresolved.filter(a => {
+    const safe = String(a.name || '').replace(/[^a-zA-Z0-9._-]/g, '_');
+    const leg = legacyAttachmentRepoPath(a);
+    const f = free().find(x => x.path === leg)
+      || free().find(x => x.name.includes(a.id))
+      || free().find(x => x.name === safe || x.name === safe + '.enc' || x.name === a.name);
+    if (f) { take(a, f); return false; }
+    return true;
+  });
+  /* alte anonyme Dateien (anhang001.enc …): Zuordnung nur, wenn Anzahl eindeutig passt */
+  const anon = free().filter(f => attNumFromPath(f.path) > 0).sort((x, y) => attNumFromPath(x.path) - attNumFromPath(y.path));
+  if (unresolved.length && unresolved.length === anon.length) {
+    unresolved.sort((x, y) => (x.uploadedAt || 0) - (y.uploadedAt || 0));
+    unresolved.forEach((a, i) => take(a, anon[i]));
+    unresolved = [];
+  }
+  unresolved.forEach(a => { if (!a.missing) changed = true; a.missing = true; });
+  /* Dateien im Repository, die in keinem Index-Eintrag vorkommen, wieder aufnehmen */
+  let recovered = 0;
+  free().forEach(f => {
+    const unenc = !/\.enc$/i.test(f.name);
+    const stem = f.name.replace(/\.(enc|bin)$/i, '');
+    const m = /^([a-z0-9]+-[a-z0-9]{5})_(.+)$/i.exec(stem);
+    list.push({
+      id: m ? m[1] : stem,
+      name: m ? m[2] : f.name,
+      size: f.size,
+      type: 'application/octet-stream',
+      uploadedAt: Date.now(),
+      repoPath: f.path,
+      unencrypted: unenc,
+      synced: true,
+      localCached: false
+    });
+    claimed.add(f.path);
+    recovered++; changed = true;
+  });
+  return {changed, recovered, missing: list.filter(a => a.synced && a.missing)};
 }
 async function pullAttachmentsFromGithub(silent = true){
   if (!githubReady() || !ghCfg.token) {
@@ -2228,14 +2323,11 @@ async function pullAttachmentsFromGithub(silent = true){
   try {
     if (!silent) setNotesStatus('Synchronisiere Dateien mit GitHub…');
     const raw = await githubGetFile(attachmentsIndexRepoPath());
-    if (!raw) {
-      if (!silent) setNotesStatus('Keine Dateien im GitHub-Repository gefunden.');
-      return;
-    }
-    const parsed = JSON.parse(raw);
+    const parsed = raw ? JSON.parse(raw) : null;
     const remoteList = Array.isArray(parsed && parsed.attachments) ? parsed.attachments : [];
     const localList = getAttachmentsMeta();
     const localById = new Map(localList.map(a => [a.id, a]));
+    const remoteIds = new Set(remoteList.map(r => r.id));
     const merged = remoteList.map(r => {
       const prev = localById.get(r.id);
       return {
@@ -2244,15 +2336,26 @@ async function pullAttachmentsFromGithub(silent = true){
         size: r.size,
         type: r.type || 'application/octet-stream',
         uploadedAt: r.uploadedAt || Date.now(),
-        repoPath: r.repoPath || attachmentRepoPath(r),
+        repoPath: r.repoPath || legacyAttachmentRepoPath(r),
         unencrypted: !!r.unencrypted,
         synced: true,
         localCached: !!(prev && prev.localCached)
       };
     });
+    localList.forEach(a => { if (!a.synced && !remoteIds.has(a.id)) merged.push(a); });
+    const rec = await reconcileAttachmentPaths(merged);
     saveAttachmentsMeta(merged);
     renderAttachments();
-    if (!silent) setNotesStatus('Dateiliste aktualisiert (' + merged.length + (merged.length === 1 ? ' Datei).' : ' Dateien).'));
+    if (rec.changed) { try { await syncAttachmentsIndexToGithub(merged, {replace: true}); } catch(e){} }
+    if (!silent || rec.missing.length) {
+      if (rec.missing.length) {
+        setNotesStatus('Auf GitHub nicht gefunden: ' + rec.missing.map(a => a.name).join(', '), true);
+      } else if (!merged.length) {
+        setNotesStatus('Keine Dateien im GitHub-Repository gefunden.');
+      } else {
+        setNotesStatus('Dateiliste aktualisiert (' + merged.length + (merged.length === 1 ? ' Datei' : ' Dateien') + (rec.recovered ? ', ' + rec.recovered + ' wiedergefunden' : '') + ').');
+      }
+    }
   } catch(e) {
     if (!silent) setNotesStatus('GitHub-Sync fehlgeschlagen: ' + (e && e.message || e), true);
   }
@@ -2295,7 +2398,7 @@ function renderAttachments(){
 
     const size = document.createElement('span');
     size.className = 'att-size';
-    size.textContent = formatBytes(att.size) + (att.synced ? ' · GitHub' : ' · lokal');
+    size.textContent = formatBytes(att.size) + (att.synced ? (att.missing ? ' · auf GitHub nicht gefunden' : ' · GitHub') : ' · lokal');
 
     const actions = document.createElement('div');
     actions.className = 'att-actions';
@@ -2347,13 +2450,13 @@ async function handleAttachmentUpload(file, unencrypted = false){
       synced: false,
       localCached: true
     };
-    meta.repoPath = attachmentRepoPath(meta);
+    meta.repoPath = await nextAttachmentRepoPath(!!unencrypted);
 
     if (unencrypted) {
       await attPutBlob(id, plain);
       if (githubReady() && ghCfg.token) {
         setNotesStatus('Lade „' + file.name + '“ unverschlüsselt nach GitHub hoch…');
-        await githubPutFile(meta.repoPath, bytesToBase64(plain), 'Share unencrypted attachment: ' + file.name);
+        await githubPutFile(meta.repoPath, bytesToBase64(plain), 'Add attachment (unencrypted)');
         meta.synced = true;
       }
     } else {
@@ -2363,7 +2466,7 @@ async function handleAttachmentUpload(file, unencrypted = false){
       await attPutBlob(id, envBytes);
       if (githubReady() && ghCfg.token) {
         setNotesStatus('Lade „' + file.name + '“ verschlüsselt nach GitHub hoch…');
-        await githubPutFile(meta.repoPath, b64Encode(envJson), 'Add encrypted attachment: ' + file.name);
+        await githubPutFile(meta.repoPath, b64Encode(envJson), 'Add attachment (encrypted)');
         meta.synced = true;
       }
     }
@@ -2390,9 +2493,14 @@ async function resolveAttachmentPlainBytes(att){
       throw new Error('Datei ist lokal nicht zwischengespeichert und GitHub-Sync ist nicht verbunden.');
     }
     setNotesStatus('Lade „' + att.name + '“ von GitHub…');
-    const raw = await githubGetFile(att.repoPath);
-    if (!raw) throw new Error('Datei auf GitHub nicht gefunden.');
-    storedBytes = new TextEncoder().encode(raw);
+    let raw = await githubGetFile(att.repoPath, true);
+    if (!raw) {
+      await pullAttachmentsFromGithub(true);
+      const fresh = getAttachmentsMeta().find(x => x.id === att.id);
+      if (fresh && fresh.repoPath && fresh.repoPath !== att.repoPath) raw = await githubGetFile(fresh.repoPath, true);
+    }
+    if (!raw) throw new Error('Datei auf GitHub nicht gefunden (' + att.repoPath + ').');
+    storedBytes = raw;
     await attPutBlob(att.id, storedBytes);
     const list = getAttachmentsMeta();
     const entry = list.find(x => x.id === att.id);
@@ -2447,11 +2555,11 @@ async function deleteAttachment(id){
     setNotesStatus('Lösche „' + att.name + '“…');
     await attDelBlob(id);
     if (att.synced && githubReady() && ghCfg.token && att.repoPath) {
-      await githubDeleteFile(att.repoPath, 'Remove attachment: ' + att.name);
+      await githubDeleteFile(att.repoPath, 'Remove attachment');
     }
     list.splice(idx, 1);
     saveAttachmentsMeta(list);
-    if (githubReady() && ghCfg.token) await syncAttachmentsIndexToGithub(list);
+    if (githubReady() && ghCfg.token) await syncAttachmentsIndexToGithub(list, {removed: [id]});
     renderAttachments();
     setNotesStatus('„' + att.name + '“ wurde gelöscht.');
   } catch(e) {
@@ -2480,11 +2588,11 @@ $('notesClearAttachmentsBtn').onclick = async () => {
     for (const att of list) {
       await attDelBlob(att.id);
       if (att.synced && githubReady() && ghCfg.token && att.repoPath) {
-        await githubDeleteFile(att.repoPath, 'Remove attachment: ' + att.name);
+        await githubDeleteFile(att.repoPath, 'Remove attachment');
       }
     }
     saveAttachmentsMeta([]);
-    if (githubReady() && ghCfg.token) await syncAttachmentsIndexToGithub([]);
+    if (githubReady() && ghCfg.token) await syncAttachmentsIndexToGithub([], {replace: true});
     renderAttachments();
     setNotesStatus('Alle angehängten Dateien wurden gelöscht.');
   } catch(e) {
@@ -2657,7 +2765,7 @@ async function githubPush(force = false){
 
 async function githubPull(createIfMissing = true){
   if (!githubReady()) return false;
-  if (ghState.syncing) return false;
+  if (ghState.syncing || ghState.pending) return false;
   ghState.syncing = true;
   updateGithubStatus();
   try {
@@ -2707,7 +2815,8 @@ async function githubPull(createIfMissing = true){
 function githubSchedule(){
   clearTimeout(ghState.timer);
   if (!githubReady() || !ghCfg.autoPush) return;
-  ghState.timer = setTimeout(() => { githubPush(false).catch(() => {}); }, 800);
+  ghState.pending = true;
+  ghState.timer = setTimeout(() => { ghState.pending = false; githubPush(false).catch(() => {}); }, 800);
 }
 
 function updateGithubStatus(){
