@@ -12,7 +12,7 @@
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2212%22 fill=%22%231f6f8b%22/%3E%3Ctext x=%2232%22 y=%2246%22 text-anchor=%22middle%22 font-family=%22Arial%2Csans-serif%22 font-size=%2246%22 fill=%22white%22%3E%F0%9D%8D%8A%3C/text%3E%3C/svg%3E">
 <link id="appleIcon" rel="apple-touch-icon" sizes="180x180">
 <script>
-const PAGE_VERSION = "v1.3.30";
+const PAGE_VERSION = "v1.3.35";
 document.documentElement.style.setProperty("--app-version", JSON.stringify(PAGE_VERSION));
 </script>
 <script>
@@ -99,8 +99,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .sync-dot{width:6px;height:6px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 2px rgba(34,197,94,.25),0 0 5px 1px rgba(34,197,94,.7);flex-shrink:0}
 .sync-dot.err{background:#ef4444;box-shadow:0 0 0 2px rgba(239,68,68,.25),0 0 5px 1px rgba(239,68,68,.7)}
 .link-btn{background:none;border:1px solid var(--line);border-radius:8px;padding:8px 14px;color:var(--muted)}
-#syncBtn .status.active,#githubBtn .status.active,#finnhubBtn .status.active{color:#16803a;font-weight:700}
-#syncBtn .status.inactive,#githubBtn .status.inactive,#finnhubBtn .status.inactive{color:var(--danger);font-weight:700}
+#githubBtn .status.active,#finnhubBtn .status.active{color:var(--pos);font-weight:700}
+#githubBtn .status.inactive,#finnhubBtn .status.inactive{color:var(--danger);font-weight:700}
 .gh-check{display:flex;align-items:center;gap:8px;color:var(--ink)} .gh-check input{width:auto;margin:0}
 #githubMessage,#finnhubMessage,#jsonFilesStatus{min-height:1.3em;font-size:.88rem;color:var(--muted)}
 #finnhubMessage.error,#githubMessage.error,#jsonFilesStatus.error{color:var(--danger)}
@@ -361,7 +361,6 @@ label input, label select{display:block;width:100%;margin-top:4px;padding:10px;f
     <button class="link-btn" id="exportBtn">Exportieren</button>
     <button class="link-btn" id="importBtn">Importieren</button>
     <button class="link-btn" id="jsonFilesBtn">JSON-Dateien</button>
-    <button class="link-btn" id="syncBtn">Sync-Datei</button>
     <button class="link-btn" id="githubBtn">GitHub-Sync</button>
     <button class="link-btn" id="finnhubBtn">Finnhub-Key</button>
     <button class="link-btn danger" id="clearBtn">Alle Einträge löschen</button>
@@ -438,31 +437,12 @@ label input, label select{display:block;width:100%;margin-top:4px;padding:10px;f
 <dialog id="jsonFilesDlg">
   <form method="dialog">
     <h2>Verfügbare JSON-Dateien</h2>
-    <p style="margin:0 0 10px;color:var(--muted);font-size:.9rem">Hier siehst du alle gefundenen JSON-Dateien (GitHub-Repository, lokale Sync-Datei und Browserspeicher) und kannst defekte oder veraltete Dateien löschen oder durch deinen aktuellen Stand bzw. eine Backup-JSON-Datei ersetzen.</p>
+    <p style="margin:0 0 10px;color:var(--muted);font-size:.9rem">Hier siehst du alle gefundenen JSON-Dateien (GitHub-Repository und Browserspeicher) und kannst defekte oder veraltete Dateien löschen oder durch deinen aktuellen Stand bzw. eine Backup-JSON-Datei ersetzen.</p>
     <p id="jsonFilesStatus"></p>
     <div id="jsonFilesList" class="json-list"></div>
     <div class="row" style="justify-content:space-between;flex-wrap:wrap">
       <button type="button" class="link-btn" id="jsonFilesRefreshBtn">Aktualisieren</button>
       <button type="button" class="primary" id="jsonFilesCloseBtn">Schließen</button>
-    </div>
-  </form>
-</dialog>
-
-<dialog id="syncDlg">
-  <form method="dialog">
-    <h2>Sync-Datei</h2>
-    <p id="syncInfo" style="margin:0 0 14px;color:var(--muted);font-size:.9rem"></p>
-    <p style="margin:0 0 14px;font-size:.9rem">Hinweis: Der Sync funktioniert aktuell nur in Chrome und Edge.</p>
-    <label>Datei
-      <input type="text" id="syncFileName" readonly>
-    </label>
-    <div class="row" style="justify-content:flex-start;flex-wrap:wrap">
-      <button type="button" class="link-btn" id="syncChooseBtn">Vorhandene Datei wählen…</button>
-      <button type="button" class="link-btn" id="syncCreateBtn">Neue Datei anlegen…</button>
-    </div>
-    <div class="row">
-      <button type="button" class="link-btn danger" id="syncStopBtn">Synchronisierung beenden</button>
-      <button type="button" class="primary" id="syncCloseBtn">Schließen</button>
     </div>
   </form>
 </dialog>
@@ -503,7 +483,6 @@ label input, label select{display:block;width:100%;margin-top:4px;padding:10px;f
     <h2>Einträge löschen</h2>
     <p id="clearInfo" style="margin:0 0 14px;color:var(--muted);font-size:.9rem"></p>
     <label class="chk"><input type="checkbox" id="clrLocal"> Lokale Browser-Einträge</label>
-    <label class="chk" id="clrFileRow"><input type="checkbox" id="clrFile"> <span>Lokale Sync-Datei <small id="clrFileSub"></small></span></label>
     <label class="chk" id="clrGithubRow"><input type="checkbox" id="clrGithub"> <span>GitHub-Einträge (Datei im Repository) <small id="clrGithubSub"></small></span></label>
     <label class="chk"><input type="checkbox" id="clrBackup"> Vorher lokales Backup herunterladen</label>
     <p id="clearNote"></p>
@@ -529,14 +508,14 @@ label input, label select{display:block;width:100%;margin-top:4px;padding:10px;f
 <dialog id="githubDlg">
   <form method="dialog">
     <h2>GitHub-Synchronisierung</h2>
-    <p style="color:var(--muted);font-size:.9rem">Die Favoriten werden als JSON-Datei im Repository gespeichert. Der Token bleibt ausschließlich im lokalen Browser-Speicher dieses Geräts.</p>
+    <p style="color:var(--muted);font-size:.9rem">Die Favoriten werden ausschließlich AES-256-verschlüsselt mit Ihrem eigenen Passwort als JSON-Datei im Repository gespeichert. Token und Passwort bleiben im lokalen Browser-Speicher dieses Geräts.</p>
     <label>Repository<input id="githubRepo" value="pbv595f4y7-ui/startpage" autocomplete="off" spellcheck="false"></label>
     <label>Branch<input id="githubBranch" value="main" autocomplete="off" spellcheck="false"></label>
     <label>Datei im Repository<input id="githubPath" value="startseite-favoriten.json" autocomplete="off" spellcheck="false"></label>
     <label>Fine-grained Personal Access Token<input id="githubToken" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_…"></label>
-    <label class="gh-check"><input id="githubEncrypt" type="checkbox"> Daten vor dem Hochladen verschlüsseln (AES-256)</label>
-    <label>Verschlüsselungs-Passwort<input id="githubPassword" type="password" autocomplete="off" spellcheck="false" placeholder="Passwort"></label>
-    <p style="color:var(--muted);font-size:.85rem;margin:-4px 0 12px">Ohne dieses Passwort sind die Daten nicht wiederherstellbar. Es wird, wie der Token, im Browserspeicher dieses Geräts abgelegt und muss auf jedem Gerät eingetragen werden.</p>
+    <label class="gh-check"><input id="githubEncrypt" type="checkbox" checked disabled> Daten vor dem Hochladen verschlüsseln (AES-256, Pflicht)</label>
+    <label>Verschlüsselungs-Passwort (eigener Schlüssel)<input id="githubPassword" type="password" autocomplete="off" spellcheck="false" placeholder="Passwort"></label>
+    <p style="color:var(--muted);font-size:.85rem;margin:-4px 0 12px">Ohne dieses Passwort sind die synchronisierten Daten nicht wiederherstellbar. Es wird im Browserspeicher dieses Geräts abgelegt und muss auf jedem Gerät eingetragen werden.</p>
     <label class="gh-check"><input id="githubAutoPull" type="checkbox" checked> Beim Start und regelmäßig von GitHub laden</label>
     <label class="gh-check"><input id="githubAutoPush" type="checkbox" checked> Änderungen automatisch nach GitHub speichern</label>
     <p id="githubMessage"></p>
@@ -550,6 +529,10 @@ const KEY = 'startseite-v2', OLD_KEY = 'startseite-favoriten', NCOLS = 4;
 const SETTINGS_DB = 'startseite-startdatei-v1', SETTINGS_STORE = 'settings';
 const $ = id => document.getElementById(id);
 const emptyCols = () => Array.from({length: NCOLS}, () => ({title: '', items: []}));
+
+function escapeHtml(str){
+  return String(str || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
 
 const PRESET_ICONS = {
   'svg:home': { label: 'Haus', svg: '<svg viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/><path d="M9.5 20v-6h5v6"/></svg>' },
@@ -681,8 +664,7 @@ function load(){
   return c;
 }
 function saveLocal(){ try { localStorage.setItem(KEY, JSON.stringify({columns: cols})); } catch(e){} }
-function persist(){ saveLocal(); syncSchedule(); githubSchedule(); refreshAllStocks(); }
-
+function persist(){ saveLocal(); githubSchedule(); refreshAllStocks(); }
 
 function settingsDb(){
   return new Promise((resolve, reject) => {
@@ -1641,7 +1623,7 @@ function openDlg(c, i, subIdx = -1){
   }
 
   $('fCol').innerHTML = cols.map((col, idx) =>
-    `<option value="${idx}"${idx === c ? ' selected' : ''}>${col.title || 'Spalte ' + (idx + 1)}</option>`
+    `<option value="${idx}"${idx === c ? ' selected' : ''}>${escapeHtml(col.title || 'Spalte ' + (idx + 1))}</option>`
   ).join('');
 
   syncDialogFields();
@@ -1787,26 +1769,23 @@ $('importFile').onchange = e => {
   r.readAsText(f); e.target.value = '';
 };
 
-const clearDlg = $('clearDlg'), clrLocal = $('clrLocal'), clrFile = $('clrFile'), clrGithub = $('clrGithub'), clrBackup = $('clrBackup');
+const clearDlg = $('clearDlg'), clrLocal = $('clrLocal'), clrGithub = $('clrGithub'), clrBackup = $('clrBackup');
 function updateClearDialog(){
-  const any = clrLocal.checked || (clrFile.checked && !clrFile.disabled) || (clrGithub.checked && !clrGithub.disabled);
+  const any = clrLocal.checked || (clrGithub.checked && !clrGithub.disabled);
   $('clearOk').disabled = !any;
   if (!any) { $('clearNote').textContent = 'Bitte mindestens ein Ziel auswählen.'; return; }
-  const auto = (clrLocal.checked && !clrFile.checked && fileSync.handle) || (clrLocal.checked && !clrGithub.checked && githubReady() && ghCfg.autoPush);
+  const auto = clrLocal.checked && !clrGithub.checked && githubReady() && ghCfg.autoPush;
   $('clearNote').textContent = auto ? 'Hinweis: Durch aktive Synchronisierung können nicht gewählte Ziele beim nächsten Abgleich erneut synchronisiert werden.' : '';
 }
-[clrLocal, clrFile, clrGithub].forEach(el => el.onchange = updateClearDialog);
+[clrLocal, clrGithub].forEach(el => el.onchange = updateClearDialog);
 $('clearBtn').onclick = () => {
-  const hasFile = !!fileSync.handle, hasGh = githubReady();
+  const hasGh = githubReady();
   clrLocal.checked = true;
-  clrFile.disabled = !hasFile; clrFile.checked = hasFile;
-  $('clrFileRow').classList.toggle('off', !hasFile);
-  $('clrFileSub').textContent = hasFile ? '(' + fileSync.handle.name + ')' : '(nicht verbunden)';
   clrGithub.disabled = !hasGh; clrGithub.checked = hasGh;
   $('clrGithubRow').classList.toggle('off', !hasGh);
   $('clrGithubSub').textContent = hasGh ? '(' + ghCfg.repo + ')' : '(nicht verbunden)';
   clrBackup.checked = false;
-  $('clearInfo').textContent = (hasFile || hasGh)
+  $('clearInfo').textContent = hasGh
     ? 'Wählen Sie aus, wo die Einträge entfernt werden sollen:'
     : 'Alle lokal gespeicherten Einträge unwiderruflich entfernen?';
   updateClearDialog();
@@ -1818,183 +1797,37 @@ $('clearOk').onclick = async () => {
   if (clrBackup.checked) $('exportBtn').click();
   const empty = emptyCols();
   const delLocal = clrLocal.checked;
-  const delFile = clrFile.checked && !clrFile.disabled && fileSync.handle;
   const delGh = clrGithub.checked && !clrGithub.disabled && githubReady();
   if (delLocal) { cols = empty; saveLocal(); render(); }
-  if (delFile) {
-    try { await fileSyncWrite(delLocal ? cols : empty); }
-    catch(e) { alert('Sync-Datei konnte nicht geleert werden: ' + (e && e.message || e)); }
-  }
   if (delGh) {
     try {
       const target = delLocal ? cols : empty;
-      const body = JSON.stringify(githubPayload(target), null, 2);
+      const plain = JSON.stringify(githubPayload(target), null, 2);
+      const body = await encryptPayload(plain, ghCfg.password);
       const {sha, text} = await githubGet();
       if (text !== null) {
         const res = await githubApi('PUT', {message: 'Clear bookmarks', content: b64Encode(body), branch: ghCfg.branch, sha});
         ghState.sha = res && res.content && res.content.sha || sha;
-        ghState.lastText = body; ghState.error = null; ghState.lastSync = Date.now();
+        ghState.lastText = plain; ghState.error = null; ghState.lastSync = Date.now();
         updateGithubStatus();
       }
     } catch(e) { alert('GitHub-Datei konnte nicht geleert werden: ' + (e && e.message || e)); }
   }
 };
 
-/* ---- Synchronisation mit einer lokalen JSON-Datei (Chrome/Edge) ---- */
-const fileSync = { handle: null, timer: null, writing: false, lastText: '', supported: 'showOpenFilePicker' in window };
-
-function updateSyncStatus(){
-  const btn = $('syncBtn');
-  const active = !!fileSync.handle;
-  btn.innerHTML = 'Sync-Datei <span class="status ' + (active ? 'active' : 'inactive') + '">(' + (active ? 'Aktiv' : 'Inaktiv') + ')</span>';
-  updateSyncDot();
-}
-
 function updateSyncDot(){
   const dot = $('syncDot');
-  const fileActive = !!fileSync.handle;
   const ghActive = githubReady();
-  const active = fileActive || ghActive;
   const err = ghActive && !!ghState.error;
-  dot.hidden = !active;
+  dot.hidden = !ghActive;
   dot.classList.toggle('err', err);
-  const parts = [];
-  if (fileActive) parts.push('Sync-Datei (' + fileSync.handle.name + ')');
-  if (ghActive) parts.push(err ? 'GitHub-Sync Fehler' : 'GitHub-Sync');
-  const text = parts.length ? parts.join(' & ') + (err ? '' : ' aktiv') : '';
+  const text = ghActive ? (err ? 'GitHub-Sync Fehler' : 'GitHub-Sync aktiv') : '';
   dot.title = text;
   dot.setAttribute('aria-label', text);
 }
 
-async function fileSyncWrite(data = cols){
-  if (!fileSync.handle) return;
-  fileSync.writing = true;
-  try {
-    const text = JSON.stringify(Object.assign({version: APP_VERSION, columns: data}, noteFields()), null, 2);
-    const w = await fileSync.handle.createWritable();
-    await w.write(text);
-    await w.close();
-    fileSync.lastText = text;
-  } finally {
-    fileSync.writing = false;
-  }
-}
-
-async function fileSyncRead(applyIfEmpty = false){
-  if (!fileSync.handle || fileSync.writing) return false;
-  const file = await fileSync.handle.getFile();
-  const text = await file.text();
-  if (!text.trim()) {
-    if (applyIfEmpty) await fileSyncWrite();
-    return false;
-  }
-  if (text === fileSync.lastText) return false;
-  const parsed = JSON.parse(text);
-  const imported = fromData(parsed);
-  if (!imported) throw new Error('Ungültiges JSON-Format in ' + fileSync.handle.name);
-  fileSync.lastText = text;
-  cols = imported;
-  saveLocal();
-  if (parsed && typeof parsed.notes === 'string') {
-    const rts = typeof parsed.notesUpdatedAt === 'number' ? parsed.notesUpdatedAt : 0;
-    if (rts > getNotesUpdatedAt()) { saveNotesLocal(parsed.notes, rts); renderNotes(); }
-  }
-  applySyncedFinnhubFromPayload(parsed);
-  render();
-  return true;
-}
-
-function syncSchedule(){
-  clearTimeout(fileSync.timer);
-  if (!fileSync.handle) return;
-  fileSync.timer = setTimeout(() => { fileSyncWrite().catch(() => {}); }, 400);
-}
-
-async function fileSyncAttach(handle, mode){
-  let perm = await handle.queryPermission({mode: 'readwrite'});
-  if (perm !== 'granted') perm = await handle.requestPermission({mode: 'readwrite'});
-  if (perm !== 'granted') throw new Error('Keine Schreibberechtigung');
-  fileSync.handle = handle;
-  fileSync.lastText = '';
-  await settingsSet('syncFileHandle', handle);
-  if (mode === 'create') {
-    await fileSyncWrite();
-  } else {
-    const loaded = await fileSyncRead(true);
-    if (!loaded && fileSync.lastText === '') await fileSyncWrite();
-  }
-  updateSyncStatus();
-}
-
-function openSyncDlg(){
-  const info = $('syncInfo'), nameIn = $('syncFileName'), stopBtn = $('syncStopBtn');
-  if (!fileSync.supported) {
-    info.textContent = 'Dieser Browser unterstützt keinen direkten Dateizugriff. Nutzen Sie stattdessen „Exportieren“ und „Importieren“ oder Chrome / Edge.';
-    $('syncChooseBtn').disabled = true;
-    $('syncCreateBtn').disabled = true;
-    nameIn.value = 'Nicht verfügbar';
-    stopBtn.style.display = 'none';
-  } else if (fileSync.handle) {
-    info.textContent = 'Änderungen werden automatisch in diese Datei geschrieben und beim Öffnen oder Zurückkehren zum Tab eingelesen.';
-    nameIn.value = fileSync.handle.name;
-    stopBtn.style.display = '';
-  } else {
-    info.textContent = 'Wählen Sie eine JSON-Datei (z. B. in iCloud Drive, Dropbox oder OneDrive), um Favoriten geräteübergreifend synchron zu halten.';
-    nameIn.value = 'Keine Datei verbunden';
-    stopBtn.style.display = 'none';
-  }
-  $('syncDlg').showModal();
-}
-
-$('syncBtn').onclick = openSyncDlg;
-$('syncCloseBtn').onclick = () => $('syncDlg').close();
-$('syncChooseBtn').onclick = async () => {
-  try {
-    const [handle] = await window.showOpenFilePicker({
-      types: [{description: 'JSON-Datei', accept: {'application/json': ['.json']}}],
-      multiple: false
-    });
-    await fileSyncAttach(handle, 'open');
-    openSyncDlg();
-  } catch(e){ if (e && e.name !== 'AbortError') alert('Datei konnte nicht geöffnet werden: ' + e.message); }
-};
-$('syncCreateBtn').onclick = async () => {
-  try {
-    const handle = await window.showSaveFilePicker({
-      suggestedName: 'startseite-favoriten.json',
-      types: [{description: 'JSON-Datei', accept: {'application/json': ['.json']}}]
-    });
-    await fileSyncAttach(handle, 'create');
-    openSyncDlg();
-  } catch(e){ if (e && e.name !== 'AbortError') alert('Datei konnte nicht angelegt werden: ' + e.message); }
-};
-$('syncStopBtn').onclick = async () => {
-  fileSync.handle = null; fileSync.lastText = '';
-  await settingsDel('syncFileHandle').catch(() => {});
-  updateSyncStatus();
-  openSyncDlg();
-};
-
-async function initFileSync(){
-  updateSyncStatus();
-  if (!fileSync.supported) return;
-  try {
-    const handle = await settingsGet('syncFileHandle');
-    if (!handle) return;
-    fileSync.handle = handle;
-    updateSyncStatus();
-    if (await handle.queryPermission({mode: 'readwrite'}) === 'granted') {
-      await fileSyncRead(true);
-    }
-  } catch(e){}
-}
-
 document.addEventListener('visibilitychange', () => {
-  if (!document.hidden && fileSync.handle) fileSyncRead(false).catch(() => {});
   if (!document.hidden && githubReady() && ghCfg.autoPull) githubPull(false).catch(() => {});
-});
-window.addEventListener('focus', () => {
-  if (fileSync.handle) fileSyncRead(false).catch(() => {});
 });
 window.addEventListener('storage', e => {
   if (e.key === KEY && e.newValue) {
@@ -2010,7 +1843,7 @@ window.addEventListener('storage', e => {
   }
 });
 
-/* ---- Notizen + Einstellungen (lokal + über Sync-Datei & GitHub synchronisiert) ---- */
+/* ---- Notizen + Einstellungen (lokal + über GitHub synchronisiert) ---- */
 const NOTES_LS = 'startseite-notes-v1', NOTES_TS_LS = 'startseite-notes-ts-v1';
 let notesTimer = null;
 function getNotes(){ try { return localStorage.getItem(NOTES_LS) || ''; } catch(e){ return ''; } }
@@ -2047,7 +1880,7 @@ function renderNotes(){ const el = $('notesText'); if (el && el.value !== getNot
 function onNotesInput(){
   saveNotesLocal($('notesText').value, Date.now());
   clearTimeout(notesTimer);
-  notesTimer = setTimeout(() => { syncSchedule(); githubSchedule(); }, 400);
+  notesTimer = setTimeout(() => { githubSchedule(); }, 400);
 }
 $('notesBtn').onclick = () => {
   renderNotes();
@@ -2059,7 +1892,7 @@ $('notesBtn').onclick = () => {
 $('notesClose').onclick = () => $('notesDlg').close();
 $('notesText').addEventListener('input', onNotesInput);
 
-/* ---- Angehängte Dateien in Notizen (AES-256-GCM verschlüsselt + unverschlüsselt) ---- */
+/* ---- Angehängte Dateien in Notizen (AES-256-GCM verschlüsselt + unverschlüsselt teilen) ---- */
 const ATT_DB = 'startseite-attachments-v1', ATT_STORE = 'files', ATT_META_LS = 'startseite-attachments-meta-v1';
 const ATT_MAX_BYTES = 10 * 1024 * 1024;
 const TEXT_EXTS = new Set(['txt','md','markdown','json','csv','tsv','xml','html','htm','css','js','ts','jsx','tsx','py','sh','bash','zsh','yaml','yml','toml','ini','cfg','conf','log','sql','env','gitignore','tex','rst','svg']);
@@ -2165,7 +1998,6 @@ function attachmentsDir(){
 function attachmentsIndexRepoPath(){
   return attachmentsDir() + 'index.json';
 }
-/* frühere Benennung (ID + Dateiname) – nur noch zum Wiederfinden alter Dateien */
 function legacyAttachmentRepoPath(att){
   const safe = String(att.name || '').replace(/[^a-zA-Z0-9._-]/g, '_');
   return attachmentsDir() + att.id + '_' + safe + (att.unencrypted ? '' : '.enc');
@@ -2265,8 +2097,6 @@ async function syncAttachmentsIndexToGithub(list, opts = {}){
   };
   await githubPutFile(attachmentsIndexRepoPath(), b64Encode(JSON.stringify(payload, null, 2)), 'Update attachments index');
 }
-/* Gleicht den Index mit den tatsächlich vorhandenen Dateien im Repository ab:
-   korrigiert Pfade, findet nicht verzeichnete Dateien wieder und meldet fehlende. */
 async function reconcileAttachmentPaths(list){
   const files = (await githubListDir(attachmentsDir())).filter(f => !/(^|\/)index\.json$/i.test(f.path));
   const byPath = new Map(files.map(f => [f.path, f]));
@@ -2285,7 +2115,6 @@ async function reconcileAttachmentPaths(list){
     if (f) { take(a, f); return false; }
     return true;
   });
-  /* alte anonyme Dateien (anhang001.enc …): Zuordnung nur, wenn Anzahl eindeutig passt */
   const anon = free().filter(f => attNumFromPath(f.path) > 0).sort((x, y) => attNumFromPath(x.path) - attNumFromPath(y.path));
   if (unresolved.length && unresolved.length === anon.length) {
     unresolved.sort((x, y) => (x.uploadedAt || 0) - (y.uploadedAt || 0));
@@ -2293,7 +2122,6 @@ async function reconcileAttachmentPaths(list){
     unresolved = [];
   }
   unresolved.forEach(a => { if (!a.missing) changed = true; a.missing = true; });
-  /* Dateien im Repository, die in keinem Index-Eintrag vorkommen, wieder aufnehmen */
   let recovered = 0;
   free().forEach(f => {
     const unenc = !/\.enc$/i.test(f.name);
@@ -2436,7 +2264,7 @@ async function handleAttachmentUpload(file, unencrypted = false){
     return;
   }
   try {
-    setNotesStatus(unencrypted ? 'Lade „' + file.name + '“ unverschlüsselt hoch…' : 'Verschlüssele „' + file.name + '“…');
+    setNotesStatus(unencrypted ? 'Teile „' + file.name + '“ unverschlüsselt…' : 'Verschlüssele „' + file.name + '“…');
     const plain = new Uint8Array(await file.arrayBuffer());
     const id = Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 7);
     const meta = {
@@ -2455,8 +2283,8 @@ async function handleAttachmentUpload(file, unencrypted = false){
     if (unencrypted) {
       await attPutBlob(id, plain);
       if (githubReady() && ghCfg.token) {
-        setNotesStatus('Lade „' + file.name + '“ unverschlüsselt nach GitHub hoch…');
-        await githubPutFile(meta.repoPath, bytesToBase64(plain), 'Add attachment (unencrypted)');
+        setNotesStatus('Lade geteilte Datei „' + file.name + '“ unverschlüsselt nach GitHub hoch…');
+        await githubPutFile(meta.repoPath, bytesToBase64(plain), 'Share attachment (unencrypted)');
         meta.synced = true;
       }
     } else {
@@ -2477,8 +2305,8 @@ async function handleAttachmentUpload(file, unencrypted = false){
     if (meta.synced) await syncAttachmentsIndexToGithub(list);
     renderAttachments();
     setNotesStatus(meta.synced
-      ? '„' + file.name + '“ wurde ' + (unencrypted ? 'unverschlüsselt' : 'verschlüsselt') + ' auf GitHub gespeichert.'
-      : '„' + file.name + '“ lokal ' + (unencrypted ? 'gespeichert' : 'verschlüsselt gespeichert') + ' (GitHub-Sync nicht verbunden).');
+      ? '„' + file.name + '“ wurde ' + (unencrypted ? 'unverschlüsselt geteilt' : 'verschlüsselt') + ' auf GitHub gespeichert.'
+      : '„' + file.name + '“ lokal ' + (unencrypted ? 'unverschlüsselt gespeichert' : 'verschlüsselt gespeichert') + ' (GitHub-Sync nicht verbunden).');
   } catch(e) {
     setNotesStatus('Fehler beim Hochladen: ' + (e && e.message || e), true);
   }
@@ -2610,18 +2438,31 @@ $('filePreviewCopyBtn').onclick = async () => {
   } catch(e) {}
 };
 
-/* ---- Synchronisation mit GitHub-Repository (ohne Server, direkt über GitHub Contents API) ---- */
+/* ---- Synchronisation mit GitHub-Repository (ausschließlich AES-256-verschlüsselt mit eigenem Schlüssel) ---- */
 const GH_CFG_LS = 'startseite-github-cfg-v1';
-const ghDefaults = { repo: 'pbv595f4y7-ui/startpage', branch: 'main', path: 'startseite-favoriten.json', token: '', encrypt: false, password: '', autoPull: true, autoPush: true };
+const ghDefaults = { repo: 'pbv595f4y7-ui/startpage', branch: 'main', path: 'startseite-favoriten.json', token: '', encrypt: true, password: '', autoPull: true, autoPush: true };
 function loadGhCfg(){
-  try { return Object.assign({}, ghDefaults, JSON.parse(localStorage.getItem(GH_CFG_LS) || '{}')); }
-  catch(e){ return Object.assign({}, ghDefaults); }
+  try {
+    const cfg = Object.assign({}, ghDefaults, JSON.parse(localStorage.getItem(GH_CFG_LS) || '{}'));
+    cfg.encrypt = true;
+    return cfg;
+  } catch(e){ return Object.assign({}, ghDefaults); }
 }
 let ghCfg = loadGhCfg();
 const ghState = { sha: null, timer: null, poll: null, syncing: false, lastText: '', lastSync: null, error: null };
 
-function saveGhCfg(){ try { localStorage.setItem(GH_CFG_LS, JSON.stringify(ghCfg)); } catch(e){} }
-function githubReady(){ return !!(ghCfg.repo && ghCfg.path && ghCfg.token && (!ghCfg.encrypt || ghCfg.password)); }
+function saveGhCfg(){
+  ghCfg.encrypt = true;
+  try { localStorage.setItem(GH_CFG_LS, JSON.stringify(ghCfg)); } catch(e){}
+}
+function githubReady(){
+  return !!(ghCfg.repo && ghCfg.path && ghCfg.token && ghCfg.password);
+}
+function githubSyncFileName(){
+  const raw = String(ghCfg.path || 'startseite-favoriten.json').trim();
+  const parts = raw.split('/').filter(Boolean);
+  return parts[parts.length - 1] || raw;
+}
 
 function b64Encode(str){
   const bytes = new TextEncoder().encode(str);
@@ -2653,6 +2494,7 @@ async function deriveKey(password, salt, usage){
   return crypto.subtle.deriveKey({name: 'PBKDF2', salt, iterations: 100000, hash: 'SHA-256'}, km, {name: 'AES-GCM', length: 256}, false, [usage]);
 }
 async function encryptPayload(plainStr, password){
+  if (!password) throw new Error('Verschlüsselungs-Passwort erforderlich');
   const salt = crypto.getRandomValues(new Uint8Array(16));
   const iv = crypto.getRandomValues(new Uint8Array(12));
   const key = await deriveKey(password, salt, 'encrypt');
@@ -2663,7 +2505,9 @@ async function decryptPayload(rawText, password){
   let obj;
   try { obj = JSON.parse(rawText); }
   catch(e) { throw new Error('Ungültiges JSON-Format (Datei beschädigt)'); }
-  if (!obj || obj.format !== ENC_MAGIC) return rawText;
+  if (!obj || obj.format !== ENC_MAGIC) {
+    throw new Error('GitHub-Sync erlaubt nur verschlüsselte Dateien');
+  }
   if (!password) throw new Error('Datei ist verschlüsselt – bitte Verschlüsselungs-Passwort eintragen');
   try {
     const key = await deriveKey(password, bytesFromB64(obj.salt), 'decrypt');
@@ -2730,14 +2574,14 @@ async function githubPush(force = false){
   updateGithubStatus();
   try {
     const plain = JSON.stringify(githubPayload(), null, 2);
-    const body = ghCfg.encrypt ? await encryptPayload(plain, ghCfg.password) : plain;
+    const body = await encryptPayload(plain, ghCfg.password);
     if (!force && plain === ghState.lastText) return false;
     let sha = ghState.sha;
     if (!sha) {
       const head = await githubGet();
       sha = head.sha;
     }
-    const payload = {message: 'Update bookmarks', content: b64Encode(body), branch: ghCfg.branch};
+    const payload = {message: 'Update bookmarks (encrypted)', content: b64Encode(body), branch: ghCfg.branch};
     if (sha) payload.sha = sha;
     let res;
     try {
@@ -2823,15 +2667,16 @@ function updateGithubStatus(){
   const btn = $('githubBtn');
   if (!btn) return;
   const active = githubReady();
-  btn.innerHTML = 'GitHub-Sync <span class="status ' + (active ? 'active' : 'inactive') + '">(' + (active ? 'Aktiv' : 'Inaktiv') + ')</span>';
+  const label = active ? escapeHtml(githubSyncFileName()) : 'Inaktiv';
+  btn.innerHTML = 'GitHub-Sync <span class="status ' + (active ? 'active' : 'inactive') + '">' + label + '</span>';
   updateSyncDot();
   const msg = $('githubMessage');
   if (!msg) return;
   if (ghState.error) { msg.textContent = 'Fehler: ' + ghState.error; msg.className = 'error'; }
-  else if (ghState.syncing) { msg.textContent = 'Synchronisiere mit GitHub…'; msg.className = ''; }
+  else if (ghState.syncing) { msg.textContent = 'Synchronisiere verschlüsselt mit GitHub…'; msg.className = ''; }
   else if (ghState.lastSync) { msg.textContent = 'Zuletzt synchronisiert: ' + new Date(ghState.lastSync).toLocaleTimeString('de-DE'); msg.className = 'ok'; }
-  else if (active) { msg.textContent = 'Bereit (' + ghCfg.repo + ', Branch ' + ghCfg.branch + ')'; msg.className = ''; }
-  else { msg.textContent = 'Nicht konfiguriert – Token eintragen, um Sync zu aktivieren.'; msg.className = ''; }
+  else if (active) { msg.textContent = 'Bereit (' + ghCfg.repo + ', ' + githubSyncFileName() + ')'; msg.className = ''; }
+  else { msg.textContent = 'Nicht konfiguriert – Token und Verschlüsselungs-Passwort eintragen.'; msg.className = ''; }
 }
 
 function readGithubForm(){
@@ -2840,7 +2685,7 @@ function readGithubForm(){
     branch: $('githubBranch').value.trim() || 'main',
     path: $('githubPath').value.trim() || 'startseite-favoriten.json',
     token: $('githubToken').value.trim(),
-    encrypt: $('githubEncrypt').checked,
+    encrypt: true,
     password: $('githubPassword').value,
     autoPull: $('githubAutoPull').checked,
     autoPush: $('githubAutoPush').checked
@@ -2852,7 +2697,7 @@ function openGithubDlg(){
   $('githubBranch').value = ghCfg.branch;
   $('githubPath').value = ghCfg.path;
   $('githubToken').value = ghCfg.token;
-  $('githubEncrypt').checked = !!ghCfg.encrypt;
+  $('githubEncrypt').checked = true;
   $('githubPassword').value = ghCfg.password || '';
   $('githubAutoPull').checked = ghCfg.autoPull;
   $('githubAutoPush').checked = ghCfg.autoPush;
@@ -2865,9 +2710,16 @@ $('githubBtn').onclick = openGithubDlg;
 $('githubCancelBtn').onclick = () => $('githubDlg').close();
 $('githubSaveBtn').onclick = async () => {
   const prev = Object.assign({}, ghCfg);
-  ghCfg = readGithubForm();
+  const next = readGithubForm();
+  if ((next.repo || next.path || next.token || next.password) && (!next.repo || !next.path || !next.token || !next.password)) {
+    const msg = $('githubMessage');
+    msg.textContent = 'Für GitHub-Sync sind Repository, Dateipfad, Token und Verschlüsselungs-Passwort erforderlich.';
+    msg.className = 'error';
+    return;
+  }
+  ghCfg = next;
   saveGhCfg();
-  if (ghCfg.repo !== prev.repo || ghCfg.branch !== prev.branch || ghCfg.path !== prev.path) {
+  if (ghCfg.repo !== prev.repo || ghCfg.branch !== prev.branch || ghCfg.path !== prev.path || ghCfg.password !== prev.password) {
     ghState.sha = null; ghState.lastText = '';
   }
   updateGithubStatus();
@@ -2887,9 +2739,7 @@ $('githubTestBtn').onclick = async () => {
   ghCfg = readGithubForm();
   if (!githubReady()) {
     const msg = $('githubMessage');
-    msg.textContent = (ghCfg.encrypt && !ghCfg.password)
-      ? 'Bitte Repository, Dateipfad, Token und Verschlüsselungs-Passwort ausfüllen.'
-      : 'Bitte Repository, Dateipfad und Token ausfüllen.';
+    msg.textContent = 'Bitte Repository, Dateipfad, Token und Verschlüsselungs-Passwort ausfüllen.';
     msg.className = 'error';
     ghCfg = prev;
     return;
@@ -2900,8 +2750,8 @@ $('githubTestBtn').onclick = async () => {
     ghCfg = prev;
     const msg = $('githubMessage');
     msg.textContent = text === null
-      ? 'Verbindung erfolgreich – Datei existiert noch nicht und wird beim Speichern angelegt.'
-      : (ghCfg.encrypt ? 'Verbindung und Entschlüsselung erfolgreich (SHA ' + sha.slice(0, 7) + ').' : 'Verbindung erfolgreich – Datei gefunden (SHA ' + sha.slice(0, 7) + ').');
+      ? 'Verbindung erfolgreich – Datei existiert noch nicht und wird verschlüsselt angelegt.'
+      : 'Verbindung und Entschlüsselung erfolgreich (SHA ' + sha.slice(0, 7) + ').';
     msg.className = 'ok';
   } catch(e){
     ghCfg = prev;
@@ -2948,7 +2798,7 @@ function countBookmarksInCols(c){
   return n;
 }
 
-async function inspectJsonRawText(rawText){
+async function inspectJsonRawText(rawText, requireEncrypted = false){
   if (!rawText || !rawText.trim()) return { ok: false, reason: 'Datei ist leer' };
   try {
     const first = JSON.parse(rawText);
@@ -2963,6 +2813,9 @@ async function inspectJsonRawText(rawText){
       } catch(e) {
         return { ok: false, encrypted: true, reason: e.message || 'Entschlüsselung fehlgeschlagen' };
       }
+    }
+    if (requireEncrypted) {
+      return { ok: false, encrypted: false, reason: 'Nicht verschlüsselt (für GitHub-Sync unzulässig)' };
     }
     const imported = fromData(first);
     if (!imported) return { ok: false, reason: 'Unbekanntes JSON-Schema' };
@@ -2994,8 +2847,9 @@ async function replaceJsonWithCurrentOrBackup(target, backupRawText = null){
     }
 
     if (target.kind === 'github') {
-      const body = ghCfg.encrypt ? await encryptPayload(plainStr, ghCfg.password) : plainStr;
-      await githubPutFile(target.path, b64Encode(body), 'Replace JSON file: ' + target.path);
+      if (!ghCfg.password) throw new Error('Bitte zuerst ein Verschlüsselungs-Passwort im GitHub-Sync hinterlegen.');
+      const body = await encryptPayload(plainStr, ghCfg.password);
+      await githubPutFile(target.path, b64Encode(body), 'Replace JSON file (encrypted): ' + target.path);
       if (target.path === ghCfg.path) {
         const head = await githubGet();
         ghState.sha = head.sha;
@@ -3004,9 +2858,6 @@ async function replaceJsonWithCurrentOrBackup(target, backupRawText = null){
         ghState.error = null;
         updateGithubStatus();
       }
-    } else if (target.kind === 'syncFile') {
-      if (!fileSync.handle) throw new Error('Keine Sync-Datei verbunden.');
-      await fileSyncWrite(cols);
     } else if (target.kind === 'localStorage') {
       saveLocal();
       render();
@@ -3031,11 +2882,6 @@ async function deleteJsonTarget(target){
         ghState.error = null;
         updateGithubStatus();
       }
-    } else if (target.kind === 'syncFile') {
-      fileSync.handle = null;
-      fileSync.lastText = '';
-      await settingsDel('syncFileHandle').catch(() => {});
-      updateSyncStatus();
     } else if (target.kind === 'localStorage') {
       localStorage.removeItem(target.lsKey);
     }
@@ -3064,7 +2910,7 @@ async function renderJsonFilesList(){
           let check = { ok: false, reason: 'Nicht geprüft' };
           try {
             const raw = await githubGetFile(f.path);
-            check = await inspectJsonRawText(raw);
+            check = await inspectJsonRawText(raw, true);
           } catch(e) {
             check = { ok: false, reason: e.message || 'Lesefehler' };
           }
@@ -3085,30 +2931,11 @@ async function renderJsonFilesList(){
     }
   }
 
-  if (fileSync.handle) {
-    let check = { ok: false, reason: 'Keine Berechtigung' };
-    let size = 0;
-    try {
-      const f = await fileSync.handle.getFile();
-      size = f.size;
-      check = await inspectJsonRawText(await f.text());
-    } catch(e) {
-      check = { ok: false, reason: e.message || 'Lesefehler' };
-    }
-    entries.push({
-      kind: 'syncFile',
-      label: 'Sync-Datei: ' + fileSync.handle.name,
-      isActive: true,
-      size,
-      check
-    });
-  }
-
   for (const lsKey of [KEY, OLD_KEY]) {
     let raw = null;
     try { raw = localStorage.getItem(lsKey); } catch(_){}
     if (raw !== null) {
-      const check = await inspectJsonRawText(raw);
+      const check = await inspectJsonRawText(raw, false);
       entries.push({
         kind: 'localStorage',
         lsKey,
@@ -3124,7 +2951,7 @@ async function renderJsonFilesList(){
     const empty = document.createElement('p');
     empty.style.color = 'var(--muted)';
     empty.style.margin = '4px 0';
-    empty.textContent = 'Keine JSON-Dateien gefunden. Verbinde zuerst GitHub-Sync oder eine lokale Sync-Datei.';
+    empty.textContent = 'Keine JSON-Dateien gefunden. Verbinde zuerst GitHub-Sync.';
     listEl.appendChild(empty);
     return;
   }
@@ -3211,7 +3038,7 @@ async function renderJsonFilesList(){
     const delBtn = document.createElement('button');
     delBtn.type = 'button';
     delBtn.className = 'link-btn danger';
-    delBtn.textContent = entry.kind === 'syncFile' ? 'Verbindung trennen' : 'Löschen';
+    delBtn.textContent = 'Löschen';
     delBtn.onclick = () => deleteJsonTarget(entry);
     actions.appendChild(delBtn);
 
@@ -3270,7 +3097,6 @@ $('finnhubSaveBtn').onclick = () => {
   setFinnhubKeyLocal(val, Date.now());
   updateFinnhubStatus();
   $('finnhubDlg').close();
-  syncSchedule();
   githubSchedule();
   refreshAllStocks(true);
 };
@@ -3278,7 +3104,6 @@ $('finnhubRemoveBtn').onclick = () => {
   setFinnhubKeyLocal('', Date.now());
   updateFinnhubStatus();
   $('finnhubDlg').close();
-  syncSchedule();
   githubSchedule();
   refreshAllStocks(true);
 };
@@ -3297,7 +3122,7 @@ $('finnhubTestBtn').onclick = async () => {
   }
 };
 
-greet(); render(); initFinnhubKeyStorage(); initFileSync(); initGithubSync(); updateFinnhubStatus();
+greet(); render(); initFinnhubKeyStorage(); initGithubSync(); updateFinnhubStatus();
 refreshAllStocks();
 setInterval(greet, 60000);
 setInterval(() => {
