@@ -1,15 +1,6 @@
 {
-  "version": "v1.3.30",
-  "updatedAt": 1796315703406,
-  "attachments": [
-    {
-      "id": "mx7rzkxk-alkff",
-      "name": "index.html",
-      "size": 142059,
-      "type": "text/html",
-      "uploadedAt": 1796315700152,
-      "repoPath": "attachments/anhang001.enc",
-      "unencrypted": false
-    }
-  ]
+  "format": "startseite-enc-v1",
+  "salt": "tAGsafW44lSTFQp4AgVmdA==",
+  "iv": "QSzdn6lPtdGJiBLK",
+  "ct": "3bDERyzrWRRa8AHtADajCNtChoXkdPitDFrNzYsf0Nb23el6VeoKMIBgGLb19WODyPy0j16M8osWkbHGLYqufTkKdek67kHf8coUENt0WDtzmcZFrdwL2W7mqWXAAFTrIrZTDII8k13SnmwtV5oRDwsH1nmG9Zj9tp1blxo8WLEzmWk7c2HN9kiM0Ml77XAB6ZQi8FIlcTTSkbpL1/uPA/HVYGLxPCqd/UmJBj3GkW6CxQ8WBoTXbr96FD/7yWw0GuxgRXeyaJvp8HGEMATHmnaYwGK1AwBA9MhcgBPuM+56F437QQDFJr3oDIH9NIQI5aZXXOxlu4laAFTUoPZmXkyRSdZLf1KUVnN85krMxJTt1V+zp5qF/WxWoPR8BsS0DULto4PJd5ApTumI/ErETzuNSqt6HKqA7Bc3t8bLpHJHxkH9"
 }
