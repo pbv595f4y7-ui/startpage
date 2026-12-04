@@ -12,7 +12,7 @@
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2212%22 fill=%22%231f6f8b%22/%3E%3Ctext x=%2232%22 y=%2246%22 text-anchor=%22middle%22 font-family=%22Arial%2Csans-serif%22 font-size=%2246%22 fill=%22white%22%3E%F0%9D%8D%8A%3C/text%3E%3C/svg%3E">
 <link id="appleIcon" rel="apple-touch-icon" sizes="180x180">
 <script>
-const PAGE_VERSION = "v1.3.36";
+const PAGE_VERSION = "v1.4.0";
 document.documentElement.style.setProperty("--app-version", JSON.stringify(PAGE_VERSION));
 </script>
 <script>
@@ -60,7 +60,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .icon-btn{background:none;border:0;padding:6px;border-radius:8px;color:var(--muted);display:grid;place-items:center}
 .icon-btn:hover{color:var(--accent)}
 .icon-btn svg{width:22px;height:22px}
-#notesDlg{width:min(600px,94vw)}
+#notesDlg{width:min(620px,94vw)}
 #notesText{display:block;width:100%;min-height:220px;resize:vertical;padding:12px;font:inherit;line-height:1.5;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px}
 #notesAttachments{display:flex;flex-direction:column;gap:6px;margin-top:12px}
 #notesAttachments:empty{display:none}
@@ -76,6 +76,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 .att-lock.open svg{filter:drop-shadow(0 0 .5px currentColor)}
 .att-size{color:var(--muted);font-size:.82rem;flex-shrink:0}
 .att-actions{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.att-copy{background:none;border:1px solid var(--line);width:26px;height:26px;border-radius:6px;color:var(--accent);display:grid;place-items:center;flex-shrink:0}
+.att-copy:hover{background:rgba(31,111,139,.1);border-color:var(--accent)}
+.att-copy svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .att-dl{background:none;border:1px solid var(--line);width:26px;height:26px;border-radius:6px;color:var(--accent);font-size:.9rem;display:grid;place-items:center;flex-shrink:0}
 .att-dl:hover{background:rgba(31,111,139,.1);border-color:var(--accent)}
 .att-del{background:none;border:1px solid var(--line);width:26px;height:26px;border-radius:6px;color:var(--danger);font-size:.85rem;display:grid;place-items:center;flex-shrink:0}
@@ -2077,19 +2080,37 @@ function legacyAttachmentRepoPath(att){
   return attachmentsDir() + att.id + '_' + safe + (att.unencrypted ? '' : '.enc');
 }
 function attNumFromPath(p){
-  const m = /(?:^|\/)anhang(\d+)\.[a-z0-9]+$/i.exec(String(p || ''));
+  const m = /(?:^|\/)(?:anhang)(\d+)\.[a-z0-9]+$/i.exec(String(p || ''));
   return m ? parseInt(m[1], 10) : 0;
 }
-async function nextAttachmentRepoPath(unencrypted){
+function randomAlphaFolder(len = 16){
+  const letters = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
+  const bytes = crypto.getRandomValues(new Uint8Array(len));
+  let out = '';
+  for (let i = 0; i < len; i++) out += letters[bytes[i] % letters.length];
+  return out;
+}
+function sanitizeOriginalFileName(name){
+  const base = String(name || 'datei').split(/[/\\]/).pop().trim();
+  const clean = base.replace(/[^\p{L}\p{N}._-]+/gu, '_').replace(/^[._]+/, '');
+  return clean || 'datei';
+}
+async function nextAttachmentRepoPath(unencrypted, originalName = ''){
+  if (unencrypted) {
+    return attachmentsDir() + randomAlphaFolder(16) + '/' + sanitizeOriginalFileName(originalName);
+  }
   let max = 0;
   getAttachmentsMeta().forEach(a => { max = Math.max(max, attNumFromPath(a.repoPath)); });
   if (githubReady() && ghCfg.token) {
     try { (await githubListDir(attachmentsDir())).forEach(f => { max = Math.max(max, attNumFromPath(f.path)); }); } catch(e){}
   }
-  return attachmentsDir() + 'anhang' + String(max + 1).padStart(3, '0') + (unencrypted ? '.bin' : '.enc');
+  return attachmentsDir() + 'anhang' + String(max + 1).padStart(3, '0') + '.enc';
 }
 function encodeRepoPath(p){
   return String(p || '').split('/').filter(Boolean).map(encodeURIComponent).join('/');
+}
+function githubRawUrl(repoPath){
+  return 'https://raw.githubusercontent.com/' + ghCfg.repo + '/' + encodeURIComponent(ghCfg.branch) + '/' + encodeRepoPath(repoPath);
 }
 async function githubPutFile(repoPath, contentB64, commitMsg){
   const url = 'https://api.github.com/repos/' + ghCfg.repo + '/contents/' + encodeRepoPath(repoPath);
@@ -2129,6 +2150,24 @@ async function githubListDir(dirPath){
   if (!res.ok) throw new Error('GitHub HTTP ' + res.status);
   const data = await res.json();
   return Array.isArray(data) ? data.filter(f => f.type === 'file').map(f => ({name: f.name, path: f.path, size: f.size})) : [];
+}
+async function githubListAttachmentsRecursive(dirPath){
+  const url = 'https://api.github.com/repos/' + ghCfg.repo + '/contents/' + encodeRepoPath(dirPath) + '?ref=' + encodeURIComponent(ghCfg.branch);
+  const res = await fetch(url, {headers: githubHeaders(), cache: 'no-store'});
+  if (res.status === 404) return [];
+  if (!res.ok) throw new Error('GitHub HTTP ' + res.status);
+  const data = await res.json();
+  if (!Array.isArray(data)) return [];
+  const out = [];
+  for (const item of data) {
+    if (!item) continue;
+    if (item.type === 'file') out.push({name: item.name, path: item.path, size: item.size});
+    else if (item.type === 'dir') {
+      const sub = await githubListAttachmentsRecursive(item.path);
+      out.push(...sub);
+    }
+  }
+  return out;
 }
 async function githubDeleteFile(repoPath, commitMsg){
   const url = 'https://api.github.com/repos/' + ghCfg.repo + '/contents/' + encodeRepoPath(repoPath);
@@ -2175,7 +2214,7 @@ async function syncAttachmentsIndexToGithub(list, opts = {}){
   await githubPutFile(attachmentsIndexRepoPath(), b64Encode(encIndex), 'Update attachments index (encrypted)');
 }
 async function reconcileAttachmentPaths(list){
-  const files = (await githubListDir(attachmentsDir())).filter(f => !/(^|\/)index\.json$/i.test(f.path));
+  const files = (await githubListAttachmentsRecursive(attachmentsDir())).filter(f => !/(?:^|\/)(?:index\.json)$/i.test(f.path));
   const byPath = new Map(files.map(f => [f.path, f]));
   const claimed = new Set();
   list.forEach(a => { if (a.synced && a.repoPath && byPath.has(a.repoPath)) claimed.add(a.repoPath); });
@@ -2309,6 +2348,41 @@ function renderAttachments(){
     const actions = document.createElement('div');
     actions.className = 'att-actions';
 
+    if (isOpen) {
+      const copyBtn = document.createElement('button');
+      copyBtn.type = 'button';
+      copyBtn.className = 'att-copy';
+      copyBtn.title = 'Link zum Teilen kopieren';
+      copyBtn.setAttribute('aria-label', 'Link zum Teilen von ' + att.name + ' kopieren');
+      copyBtn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>';
+      copyBtn.onclick = async () => {
+        if (!att.synced || !att.repoPath || !ghCfg.repo) {
+          setNotesStatus('Kein geteilter GitHub-Link vorhanden (Datei nur lokal gespeichert).', true);
+          return;
+        }
+        const shareUrl = githubRawUrl(att.repoPath);
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(shareUrl);
+          } else {
+            const ta = document.createElement('textarea');
+            ta.value = shareUrl;
+            ta.setAttribute('readonly', '');
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            ta.remove();
+          }
+          setNotesStatus('Link in die Zwischenablage kopiert: ' + shareUrl);
+        } catch(err) {
+          setNotesStatus('Link konnte nicht kopiert werden: ' + shareUrl, true);
+        }
+      };
+      actions.appendChild(copyBtn);
+    }
+
     const dlBtn = document.createElement('button');
     dlBtn.type = 'button';
     dlBtn.className = 'att-dl';
@@ -2356,7 +2430,7 @@ async function handleAttachmentUpload(file, unencrypted = false){
       synced: false,
       localCached: true
     };
-    meta.repoPath = await nextAttachmentRepoPath(!!unencrypted);
+    meta.repoPath = await nextAttachmentRepoPath(!!unencrypted, file.name);
 
     if (unencrypted) {
       await attPutBlob(id, plain);
@@ -2575,7 +2649,7 @@ async function encryptPayload(plainStr, password){
   if (!password) throw new Error('Verschlüsselungs-Passwort erforderlich');
   const salt = crypto.getRandomValues(new Uint8Array(16));
   const iv = crypto.getRandomValues(new Uint8Array(12));
-  const key = await deriveKey(password, salt, 'encrypt');
+  const key = await deriveKey(password, salt, ['encrypt']);
   const ct = new Uint8Array(await crypto.subtle.encrypt({name: 'AES-GCM', iv}, key, new TextEncoder().encode(plainStr)));
   return JSON.stringify({format: ENC_MAGIC, salt: b64FromBytes(salt), iv: b64FromBytes(iv), ct: b64FromBytes(ct)}, null, 2);
 }
