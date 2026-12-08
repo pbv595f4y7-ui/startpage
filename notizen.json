@@ -1,0 +1,9 @@
+{
+  "format": "startseite-encrypted",
+  "version": 1,
+  "kdf": "PBKDF2-SHA256",
+  "iterations": 600000,
+  "salt": "ZuR+lJolmcJPo3yLr3GeGQ==",
+  "iv": "GaOjrGg2255tuZIA",
+  "ciphertext": "25kyld1x6UpzWmD8aSet6aL+exwL/aydFH/qKZWjkwt8so2qPZZV/47X9CnUts/jjE69wfovR+9n6TV+E2Qp538OHYvMCqGFQFhKVXiNSI4DPAebDBxdiOBvbIaFSELz4wibpF4eR56cDtpyWCWw+rV3lymqguFpkquI6Q72oo0/3Wdb0SY+/0Uy7pb9C9UqYeaN+QquFtOgxxIUQi+bIgoQLZk7qPW+Cp01GBrh562maFRgacopB4fp7vgZ15TyWnWgpkMGasI2j17w3uK2TfGLNmibvhX+ekk2QygX+Re2F6Qc/pz4BxrJfSdPghY9irVPgGPA2TCKWOwMHgtaRAvXljI="
+}
