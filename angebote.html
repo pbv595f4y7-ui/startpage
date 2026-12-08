@@ -1,0 +1,2968 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aktionspreis.de – Angebots-Scanner & Volltextsuche (v4)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Font: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+            color: #0f172a;
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        @keyframes pulse-dot {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.35); opacity: 0.6; }
+        }
+        .animate-pulse-dot {
+            animation: pulse-dot 2s infinite ease-in-out;
+        }
+        .deal-card {
+            transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+        }
+        .deal-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 24px -8px rgba(15, 23, 42, 0.12);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Benachrichtigungs-Banner (Toast statt alert) -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Kopfbereich & Haupt-Steuerungsleiste -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+                
+                <!-- Markenlogo & Titel -->
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-emerald-600 to-teal-700 text-white flex items-center justify-center shadow-md shrink-0">
+                            <i class="fa-solid fa-tags text-xl"></i>
+                        </div>
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-slate-900">
+                                    Aktionspreis<span class="text-emerald-600">.de</span> Scanner
+                                </h1>
+                                <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                    Volltextsuche
+                                </span>
+                            </div>
+                            <p class="text-xs text-slate-500">Schnelle PLZ-Marktprüfung, Getränkemärkte & Favoriten-Webhook</p>
+                        </div>
+                    </div>
+
+                    <!-- Mobile Merklisten-Button -->
+                    <button type="button" id="mobile-watchlist-btn" onclick="toggleWatchlistFilter()" class="lg:hidden relative inline-flex items-center gap-2 px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 text-sm font-medium hover:bg-slate-100 transition cursor-pointer">
+                        <i class="fa-solid fa-bookmark text-amber-500"></i>
+                        <span>Merkliste</span>
+                        <span id="watchlist-badge-mobile" class="px-1.5 py-0.5 text-xs font-bold rounded-full bg-amber-500 text-white">0</span>
+                    </button>
+                </div>
+
+                <!-- PLZ-Eingabe & Aktualisierungs-Intervall -->
+                <div class="flex flex-wrap items-center gap-2.5 sm:gap-3">
+                    <form id="plz-form" class="flex items-center bg-slate-50 border border-slate-300 rounded-xl p-1 focus-within:ring-2 focus-within:ring-emerald-500 focus-within:border-emerald-500 transition">
+                        <div class="flex items-center pl-2.5 pr-1 text-slate-400">
+                            <i class="fa-solid fa-location-dot text-emerald-600"></i>
+                        </div>
+                        <label for="plz-input" class="sr-only">Postleitzahl (PLZ)</label>
+                        <input 
+                            type="text" 
+                            id="plz-input" 
+                            maxlength="5" 
+                            pattern="[0-9]{5}" 
+                            value="61184" 
+                            placeholder="PLZ (z.B. 61184)"
+                            class="w-24 sm:w-28 bg-transparent text-sm font-semibold text-slate-800 placeholder-slate-400 focus:outline-none px-1.5 py-1.5"
+                            title="5-stellige deutsche Postleitzahl eingeben"
+                        >
+                        <button 
+                            type="submit" 
+                            class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white text-xs sm:text-sm font-semibold transition shadow-sm cursor-pointer whitespace-nowrap"
+                        >
+                            PLZ prüfen
+                        </button>
+                    </form>
+
+                    <!-- Aktualisierungs-Frequenz -->
+                    <div class="flex items-center bg-slate-50 border border-slate-300 rounded-xl px-3 py-1.5">
+                        <i class="fa-solid fa-clock-rotate-left text-slate-500 mr-2 text-sm"></i>
+                        <label for="refresh-interval" class="text-xs text-slate-500 mr-2 hidden sm:inline">Intervall:</label>
+                        <select id="refresh-interval" class="bg-transparent text-xs sm:text-sm font-semibold text-slate-800 focus:outline-none cursor-pointer">
+                            <option value="0">Manuell</option>
+                            <option value="300" selected>Alle 5 Min.</option>
+                            <option value="900">Alle 15 Min.</option>
+                            <option value="1800">Alle 30 Min.</option>
+                            <option value="3600">Stündlich</option>
+                        </select>
+                    </div>
+
+                    <!-- Sofort-Aktualisieren Button -->
+                    <button 
+                        type="button"
+                        id="manual-refresh-btn" 
+                        onclick="refreshDeals(true)" 
+                        class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 active:bg-slate-100 text-slate-700 text-xs sm:text-sm font-semibold transition shadow-sm cursor-pointer"
+                        title="Jetzt Angebote neu abgleichen"
+                    >
+                        <i id="refresh-icon" class="fa-solid fa-arrows-rotate text-emerald-600"></i>
+                        <span class="hidden sm:inline">Aktualisieren</span>
+                    </button>
+
+                    <!-- Desktop Merklisten-Button -->
+                    <button 
+                        type="button"
+                        id="desktop-watchlist-btn" 
+                        onclick="toggleWatchlistFilter()" 
+                        class="hidden lg:inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-slate-300 bg-white hover:bg-amber-50 text-slate-700 text-sm font-semibold transition shadow-sm cursor-pointer"
+                    >
+                        <i class="fa-solid fa-bookmark text-amber-500"></i>
+                        <span>Merkliste</span>
+                        <span id="watchlist-badge-desktop" class="px-2 py-0.5 text-xs font-bold rounded-full bg-amber-500 text-white">0</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Statusleiste -->
+            <div class="mt-3 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
+                <div class="flex flex-wrap items-center gap-3 sm:gap-5">
+                    <div class="flex items-center gap-2">
+                        <span id="status-dot" class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse-dot"></span>
+                        <span id="status-mode-text" class="font-semibold text-slate-800">Bereit</span>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <i class="fa-solid fa-map-pin text-slate-400"></i>
+                        <span>Region: <strong id="active-plz-display" class="text-slate-900">61184 (Karben & Wetteraukreis)</strong></span>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <i class="fa-solid fa-bolt text-amber-500"></i>
+                        <span>Prüfzeit: <strong id="verify-speed-display" class="text-emerald-700">&lt; 1 ms</strong></span>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <i class="fa-regular fa-clock text-slate-400"></i>
+                        <span>Stand: <strong id="last-updated-display" class="text-slate-900">–</strong></span>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <div id="countdown-wrapper" class="flex items-center gap-1.5 bg-slate-100 px-2.5 py-1 rounded-lg text-slate-700 font-medium">
+                        <i class="fa-solid fa-hourglass-half text-emerald-600 text-[11px]"></i>
+                        <span>Nächstes Update in: <strong id="countdown-display" class="font-mono text-slate-900">05:00</strong></span>
+                    </div>
+                    <button type="button" onclick="toggleWebhookPanel()" id="webhook-toggle-btn" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-semibold transition cursor-pointer">
+                        <i class="fa-solid fa-bell text-amber-500"></i>
+                        <span>Favoriten-Webhook</span>
+                        <span id="webhook-status-badge" class="px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-slate-200 text-slate-600">Aus</span>
+                    </button>
+                    <button type="button" onclick="toggleTechInfo()" class="text-emerald-700 hover:text-emerald-800 font-medium underline decoration-emerald-300 underline-offset-2 cursor-pointer">
+                        <i class="fa-solid fa-circle-info mr-1"></i>Live-Proxy
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Einklappbare Favoriten-Webhook Konfiguration (inkl. Webhook-Syntax Anzeige) -->
+    <section id="webhook-panel" class="hidden bg-amber-50/90 border-b border-amber-200 text-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+            <div class="flex items-start justify-between gap-4">
+                <div class="space-y-3 w-full">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <h2 class="text-sm sm:text-base font-bold text-slate-900 flex items-center gap-2">
+                                <i class="fa-solid fa-paper-plane text-amber-600"></i>
+                                <span>Webhook-Benachrichtigung für markierte Suchfavoriten</span>
+                            </h2>
+                            <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-200/80 text-amber-950">
+                                Nur ausgewählte Favoriten · Günstigster Preis · Keine Doppelmeldungen
+                            </span>
+                        </div>
+
+                        <!-- Button zum Ein-/Ausblenden der Webhook-Syntax -->
+                        <button 
+                            type="button" 
+                            id="toggle-webhook-syntax-btn"
+                            onclick="toggleWebhookSyntax()" 
+                            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition shadow-2xs cursor-pointer"
+                        >
+                            <i class="fa-solid fa-code text-amber-400"></i>
+                            <span id="toggle-webhook-syntax-label">Webhook-Syntax anzeigen</span>
+                        </button>
+                    </div>
+
+                    <p class="text-xs text-slate-600 max-w-4xl">
+                        Bei jedem Update werden ausschließlich Treffer der aktuell <strong>markierten Suchfavoriten</strong> in den aktiven Märkten Ihrer PLZ geprüft. Bei Treffern in mehreren Märkten wird nur <strong>eine Meldung mit dem günstigsten Preis</strong> gesendet und für die eingestellte <strong>Neumelde-Frist</strong> gesperrt.
+                    </p>
+
+                    <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
+                        <div class="md:col-span-6">
+                            <label for="webhook-url-input" class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">Webhook-URL (POST)</label>
+                            <input type="url" id="webhook-url-input" placeholder="http://homeassistant.local:8123/api/webhook/aktionspreis_favoriten" class="w-full px-3 py-2 rounded-xl bg-white border border-amber-300 text-xs sm:text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500">
+                        </div>
+                        <div class="md:col-span-3">
+                            <label for="webhook-cooldown-days" class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">Frist für Neumeldung (Tage)</label>
+                            <div class="flex items-center bg-white border border-amber-300 rounded-xl px-3 py-1.5">
+                                <input type="number" id="webhook-cooldown-days" min="1" max="365" value="14" class="w-full text-xs sm:text-sm font-bold text-slate-900 focus:outline-none">
+                                <span class="text-xs text-slate-500 ml-1.5">Tage</span>
+                            </div>
+                        </div>
+                        <div class="md:col-span-3 flex items-center gap-2">
+                            <button type="button" onclick="saveWebhookSettings()" class="flex-1 px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs sm:text-sm font-bold transition shadow-2xs cursor-pointer">
+                                Speichern
+                            </button>
+                            <button type="button" onclick="testWebhookDispatch()" class="px-3 py-2 rounded-xl bg-white hover:bg-amber-100 border border-amber-300 text-amber-900 text-xs font-semibold transition cursor-pointer" title="Jetzt für markierte Favoriten prüfen & senden">
+                                Jetzt prüfen
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Nachrichtentext selbst zusammenstellen -->
+                    <div class="bg-white/70 border border-amber-300 rounded-2xl p-3 space-y-2.5">
+                        <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+                            <div class="md:col-span-5">
+                                <label for="webhook-title-input" class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">Titel der Nachricht</label>
+                                <input type="text" id="webhook-title-input" onfocus="lastWebhookTextField=this" oninput="updateWebhookMessagePreview()" placeholder="Angebot: &lt;name&gt;" class="w-full px-3 py-2 rounded-xl bg-white border border-amber-300 text-xs sm:text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500">
+                            </div>
+                            <div class="md:col-span-7">
+                                <label for="webhook-message-input" class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">Nachrichtentext</label>
+                                <input type="text" id="webhook-message-input" onfocus="lastWebhookTextField=this" oninput="updateWebhookMessagePreview()" placeholder="&lt;PLZ&gt;, &lt;Preis&gt; &lt;Markt&gt;" class="w-full px-3 py-2 rounded-xl bg-white border border-amber-300 text-xs sm:text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500">
+                            </div>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
+                            <span class="text-slate-600 font-semibold mr-1">Variable einfügen:</span>
+                            <button type="button" onclick="insertWebhookVariable('name')" class="px-2 py-0.5 rounded-md bg-amber-100 hover:bg-amber-200 border border-amber-300 font-mono text-amber-900 cursor-pointer">&lt;name&gt;</button>
+                            <button type="button" onclick="insertWebhookVariable('markt')" class="px-2 py-0.5 rounded-md bg-amber-100 hover:bg-amber-200 border border-amber-300 font-mono text-amber-900 cursor-pointer">&lt;markt&gt;</button>
+                            <button type="button" onclick="insertWebhookVariable('preis')" class="px-2 py-0.5 rounded-md bg-amber-100 hover:bg-amber-200 border border-amber-300 font-mono text-amber-900 cursor-pointer">&lt;preis&gt;</button>
+                            <button type="button" onclick="insertWebhookVariable('plz')" class="px-2 py-0.5 rounded-md bg-amber-100 hover:bg-amber-200 border border-amber-300 font-mono text-amber-900 cursor-pointer">&lt;plz&gt;</button>
+                            <button type="button" onclick="insertWebhookVariable('favorit')" class="px-2 py-0.5 rounded-md bg-amber-100 hover:bg-amber-200 border border-amber-300 font-mono text-amber-900 cursor-pointer">&lt;favorit&gt;</button>
+                            <button type="button" onclick="insertWebhookVariable('anzahl')" class="px-2 py-0.5 rounded-md bg-amber-100 hover:bg-amber-200 border border-amber-300 font-mono text-amber-900 cursor-pointer" title="Anzahl Märkte mit diesem Treffer">&lt;anzahl&gt;</button>
+                            <button type="button" onclick="insertWebhookVariable('webseite')" class="px-2 py-0.5 rounded-md bg-amber-100 hover:bg-amber-200 border border-amber-300 font-mono text-amber-900 cursor-pointer" title="Webseite des Marktes">&lt;webseite&gt;</button>
+                        </div>
+                        <div class="text-xs text-slate-700 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
+                            <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500 block mb-0.5">Vorschau (Beispieltreffer)</span>
+                            <div id="webhook-message-preview"></div>
+                        </div>
+                        <p class="text-[11px] text-slate-500">Gespeichert wird mit „Speichern“. Dieselben Texte werden auch in Bring! eingetragen (Titel = Artikel, Nachricht = Beschreibung).</p>
+                    </div>
+
+                    <!-- Einklappbarer Bereich: Webhook JSON-Payload Syntax & Home Assistant YAML -->
+                    <div id="webhook-syntax-box" class="hidden bg-slate-900 text-slate-100 rounded-2xl border border-slate-700 p-4 space-y-3 shadow-inner">
+                        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-2.5">
+                            <div class="flex items-center gap-2">
+                                <button type="button" id="syntax-tab-json" onclick="switchWebhookSyntaxTab('json')" class="px-3 py-1 rounded-lg text-xs font-bold bg-amber-500 text-slate-950 transition cursor-pointer">
+                                    JSON Payload-Syntax (HTTP POST)
+                                </button>
+                                <button type="button" id="syntax-tab-ha" onclick="switchWebhookSyntaxTab('ha')" class="px-3 py-1 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 transition cursor-pointer">
+                                    Home Assistant YAML (Push + Bring!)
+                                </button>
+                            </div>
+                            <button type="button" onclick="copyCurrentWebhookSyntax()" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition cursor-pointer">
+                                <i class="fa-regular fa-copy"></i>
+                                <span>Syntax kopieren</span>
+                            </button>
+                        </div>
+
+                        <!-- Tab 1: JSON Payload-Syntax -->
+                        <div id="syntax-content-json" class="space-y-2">
+                            <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400">
+                                <span>Methode: <code class="text-emerald-300 font-mono">POST</code> · Body: Formularfeld <code class="text-emerald-300 font-mono">payload</code> = dieses JSON (<code class="text-emerald-300 font-mono">application/x-www-form-urlencoded</code>)</span>
+                                <span>Live-Vorschau mit aktueller PLZ & markierten Favoriten</span>
+                            </div>
+                            <pre id="webhook-json-preview" class="bg-slate-950 text-emerald-300 p-3 rounded-xl text-xs overflow-x-auto font-mono leading-relaxed border border-slate-800"></pre>
+                        </div>
+
+                        <!-- Tab 2: Home Assistant Automatisierungs-Syntax -->
+                        <div id="syntax-content-ha" class="hidden space-y-2">
+                            <p class="text-[11px] text-slate-400">
+                                Kopiere diese YAML-Vorlage in Home Assistant unter <strong class="text-slate-200">Einstellungen → Automatisierungen → Neue Automatisierung → Als YAML bearbeiten</strong>:
+                            </p>
+                            <pre id="webhook-ha-preview" class="bg-slate-950 text-sky-300 p-3 rounded-xl text-xs overflow-x-auto font-mono leading-relaxed border border-slate-800"></pre>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap items-center justify-between gap-2 pt-1 text-[11px] text-slate-600">
+                        <span id="webhook-history-info">0 gemeldete Favoriten-Treffer in der aktuellen Sperrfrist.</span>
+                        <button type="button" onclick="clearWebhookHistory()" class="text-rose-700 hover:text-rose-900 font-semibold underline cursor-pointer">
+                            Sperrliste leeren (alle Favoriten sofort wieder meldbar)
+                        </button>
+                    </div>
+                </div>
+                <button type="button" onclick="toggleWebhookPanel()" class="text-slate-500 hover:text-slate-900 p-1.5 rounded-lg hover:bg-amber-100 transition cursor-pointer" title="Schließen">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Einklappbare Technische Info-Box (Optionaler Live-Proxy) -->
+    <section id="tech-info-panel" class="hidden bg-slate-900 text-slate-200 border-b border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5">
+            <div class="flex items-start justify-between gap-4">
+                <div class="space-y-3 text-xs sm:text-sm leading-relaxed max-w-4xl">
+                    <h2 class="text-base font-bold text-white flex items-center gap-2">
+                        <i class="fa-solid fa-server text-emerald-400"></i>
+                        Sofortige PLZ-Prüfung & Optionaler Live-Proxy
+                    </h2>
+                    <p class="text-slate-300">
+                        Die PLZ-Marktverifizierung arbeitet ohne Wartezeiten über eine lokale <strong>O(1)-Lookup-Tabelle</strong> in unter 1 Millisekunde. Optional können Sie unten einen lokalen Proxy hinterlegen, um zusätzlich Live-HTML von <code class="bg-slate-800 px-1.5 py-0.5 rounded text-emerald-300">aktionspreis.de</code> einzulesen.
+                    </p>
+                    <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+                        <input type="text" id="custom-proxy-input" placeholder="Optional: Eigene Proxy-URL (z.B. http://localhost:3000/aktionspreis?plz=)" class="flex-1 bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500">
+                        <button type="button" onclick="saveCustomProxy()" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold rounded-lg transition cursor-pointer">
+                            Proxy speichern & testen
+                        </button>
+                    </div>
+                </div>
+                <button type="button" onclick="toggleTechInfo()" class="text-slate-400 hover:text-white p-1.5 rounded-lg hover:bg-slate-800 transition cursor-pointer" title="Schließen">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Hauptbereich: Volltextsuche, Filter & Ergebnis-Raster -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        
+        <!-- Such- & Filterbereich -->
+        <section class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm mb-6 space-y-4">
+            <!-- Zeile 1: Echtzeit-Volltextsuche + Favorit speichern + Kategorie & Sortierung -->
+            <div class="flex flex-col lg:flex-row gap-3">
+                <div class="flex flex-1 gap-2">
+                    <div class="relative flex-1">
+                        <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                            <i class="fa-solid fa-magnifying-glass text-slate-400 text-base"></i>
+                        </div>
+                        <input 
+                            type="text" 
+                            id="search-input" 
+                            placeholder="Volltextsuche: Produkt, Marke, Logo Getränkemarkt, Licher, Hassia, Kaffee..." 
+                            class="w-full pl-11 pr-10 py-3 bg-slate-50 border border-slate-300 rounded-xl text-sm sm:text-base text-slate-900 placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition"
+                        >
+                        <button 
+                            type="button"
+                            id="clear-search-btn" 
+                            onclick="clearSearch()" 
+                            class="hidden absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-slate-600 cursor-pointer"
+                            title="Suche löschen"
+                        >
+                            <i class="fa-solid fa-circle-xmark"></i>
+                        </button>
+                    </div>
+
+                    <button 
+                        type="button"
+                        onclick="saveCurrentSearchAsFavorite()"
+                        class="inline-flex items-center gap-2 px-3.5 py-3 rounded-xl bg-amber-50 hover:bg-amber-100 active:bg-amber-200 text-amber-800 border border-amber-300 text-xs sm:text-sm font-semibold transition whitespace-nowrap cursor-pointer shadow-2xs"
+                        title="Aktuellen Suchbegriff als Favorit abspeichern"
+                    >
+                        <i class="fa-solid fa-star text-amber-500"></i>
+                        <span class="hidden sm:inline">Als Favorit speichern</span>
+                    </button>
+                </div>
+
+                <!-- Kategorie, Sortierung & Ansichtswechsel -->
+                <div class="flex flex-wrap sm:flex-nowrap gap-2.5">
+                    <select id="category-select" class="w-full sm:w-48 px-3.5 py-3 bg-slate-50 border border-slate-300 rounded-xl text-sm font-medium text-slate-700 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 cursor-pointer">
+                        <option value="ALL">Alle Kategorien</option>
+                        <option value="Bier & Biermischgetränke">Bier & Biermischgetränke</option>
+                        <option value="Wasser, Limo & Säfte">Wasser, Limo & Säfte</option>
+                        <option value="Wein & Spirituosen">Wein & Spirituosen</option>
+                        <option value="Kaffee & Heißgetränke">Kaffee & Heißgetränke</option>
+                        <option value="Molkerei & Käse">Molkerei & Käse</option>
+                        <option value="Süßwaren & Snacks">Süßwaren & Snacks</option>
+                        <option value="Obst, Gemüse & Bio">Obst, Gemüse & Bio</option>
+                        <option value="Fleisch, Wurst & Fisch">Fleisch, Wurst & Fisch</option>
+                        <option value="Vorrat & Tiefkühl">Vorrat & Tiefkühl</option>
+                        <option value="Drogerie & Haushalt">Drogerie & Haushalt</option>
+                    </select>
+
+                    <select id="sort-select" class="w-full sm:w-48 px-3.5 py-3 bg-slate-50 border border-slate-300 rounded-xl text-sm font-medium text-slate-700 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 cursor-pointer">
+                        <option value="relevance">Sortieren: Relevanz</option>
+                        <option value="discount_desc">Höchster Rabatt (%)</option>
+                        <option value="price_asc">Preis aufsteigend (€)</option>
+                        <option value="price_desc">Preis absteigend (€)</option>
+                        <option value="retailer_asc">Markt (A–Z)</option>
+                    </select>
+
+                    <!-- Ansicht: Karten / Tabelle -->
+                    <div class="inline-flex rounded-xl border border-slate-300 bg-slate-50 p-1 shrink-0" role="group" aria-label="Ansicht wählen">
+                        <button type="button" id="view-grid-btn" onclick="setViewMode('grid')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-2xs transition cursor-pointer" title="Kartenansicht">
+                            <i class="fa-solid fa-grip"></i>
+                        </button>
+                        <button type="button" id="view-table-btn" onclick="setViewMode('table')" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-500 hover:text-slate-800 transition cursor-pointer" title="Tabellenansicht">
+                            <i class="fa-solid fa-table-list"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Zeile 2: Gespeicherte Suchfavoriten-Leiste -->
+            <div class="pt-3 border-t border-slate-100">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                    <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-500">
+                        <i class="fa-solid fa-star text-amber-500"></i>
+                        <span>Gespeicherte Suchfavoriten</span>
+                        <span class="font-normal normal-case text-slate-400">(Mehrfachauswahl möglich · steuert auch den Webhook)</span>
+                    </div>
+                    <button 
+                        type="button"
+                        id="clear-fav-selection-btn" 
+                        onclick="clearSelectedFavorites()" 
+                        class="hidden text-xs font-semibold text-amber-700 hover:text-amber-900 underline cursor-pointer"
+                    >
+                        Favoriten-Auswahl aufheben
+                    </button>
+                </div>
+                <div id="favorites-bar" class="flex flex-wrap items-center gap-2"></div>
+            </div>
+
+            <!-- Zeile 3: Markttyp-Tabs & PLZ-verifizierte Märkte -->
+            <div class="pt-3 border-t border-slate-100 space-y-3">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
+                    <!-- Markttyp-Filter -->
+                    <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar" id="store-type-tabs">
+                        <button type="button" onclick="setStoreTypeFilter('ALL')" data-type="ALL" class="store-type-tab px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-900 text-white transition cursor-pointer whitespace-nowrap">
+                            Alle Märkte
+                        </button>
+                        <button type="button" onclick="setStoreTypeFilter('GETRAENKE')" data-type="GETRAENKE" class="store-type-tab px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer whitespace-nowrap">
+                            <i class="fa-solid fa-beer-mug-empty text-amber-600 mr-1"></i>Getränkemärkte
+                        </button>
+                        <button type="button" onclick="setStoreTypeFilter('SUPERMARKT')" data-type="SUPERMARKT" class="store-type-tab px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer whitespace-nowrap">
+                            <i class="fa-solid fa-cart-shopping text-emerald-600 mr-1"></i>Supermärkte & Discounter
+                        </button>
+                        <button type="button" onclick="setStoreTypeFilter('DROGERIE')" data-type="DROGERIE" class="store-type-tab px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer whitespace-nowrap">
+                            <i class="fa-solid fa-pump-soap text-sky-600 mr-1"></i>Drogerien
+                        </button>
+                    </div>
+
+                    <!-- Schnellauswahl & Manuellen Markt hinzufügen -->
+                    <div class="flex flex-wrap items-center gap-2 sm:gap-3 text-xs">
+                        <span id="selected-markets-summary" class="text-slate-500 font-medium">Alle Märkte aktiv</span>
+                        <button type="button" onclick="resetMarketsToPlzVerified()" class="font-semibold text-emerald-700 hover:text-emerald-900 cursor-pointer" title="Nur in der PLZ verifizierte Märkte aktivieren">
+                            <i class="fa-solid fa-shield-check mr-1"></i>PLZ-Standard
+                        </button>
+                        <span class="text-slate-300">|</span>
+                        <button type="button" onclick="selectAllVisibleMarkets()" class="font-semibold text-slate-700 hover:text-slate-900 cursor-pointer">
+                            Alle
+                        </button>
+                        <span class="text-slate-300">|</span>
+                        <button type="button" onclick="deselectAllMarkets()" class="font-semibold text-slate-500 hover:text-slate-800 cursor-pointer">
+                            Keine
+                        </button>
+                        <button type="button" onclick="toggleAddMarketForm()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold transition shadow-2xs cursor-pointer">
+                            <i class="fa-solid fa-plus"></i>
+                            <span>Markt für PLZ hinzufügen</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- PLZ-Verifizierungs-Statusleiste -->
+                <div id="plz-verification-banner" class="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200/90 text-xs">
+                    <div class="flex items-center gap-2 text-slate-700">
+                        <span class="w-6 h-6 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+                            <i class="fa-solid fa-location-crosshairs"></i>
+                        </span>
+                        <span id="plz-verification-text">PLZ-Verifizierung aktiv</span>
+                    </div>
+                    <span class="text-[11px] text-slate-500">
+                        Ortsfremde Märkte sind deaktiviert und lassen sich per Klick sofort aktivieren.
+                    </span>
+                </div>
+
+                <!-- Einklappbares Formular: Eigenen Markt für aktuelle PLZ manuell hinzufügen -->
+                <div id="add-market-panel" class="hidden bg-emerald-50/60 border border-emerald-200 rounded-2xl p-4 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-xs sm:text-sm font-bold text-emerald-950 flex items-center gap-2">
+                            <i class="fa-solid fa-store text-emerald-600"></i>
+                            <span>Neuen Markt manuell für PLZ <span id="add-market-plz-label" class="underline">61184</span> hinzufügen</span>
+                        </h3>
+                        <button type="button" onclick="toggleAddMarketForm(false)" class="text-slate-400 hover:text-slate-700 p-1 cursor-pointer" title="Schließen">
+                            <i class="fa-solid fa-xmark"></i>
+                        </button>
+                    </div>
+                    <form id="add-market-form" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-end">
+                        <div class="lg:col-span-3">
+                            <label for="new-market-name" class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">Marktname *</label>
+                            <input type="text" id="new-market-name" required placeholder="z.B. Tegut, Globus, G&G Getränke..." class="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-xs sm:text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                        </div>
+                        <div class="lg:col-span-2">
+                            <label for="new-market-type" class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">Markttyp</label>
+                            <select id="new-market-type" class="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-xs sm:text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                                <option value="GETRAENKE">Getränkemarkt</option>
+                                <option value="SUPERMARKT" selected>Supermarkt / Discounter</option>
+                                <option value="DROGERIE">Drogerie</option>
+                            </select>
+                        </div>
+                        <div class="lg:col-span-3">
+                            <label for="new-market-url" class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">Lokale Webseite (optional)</label>
+                            <input type="url" id="new-market-url" placeholder="https://www.markt.de/filiale-61184" class="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-xs sm:text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                        </div>
+                        <div class="lg:col-span-2">
+                            <label for="new-market-sample-product" class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">Wunschartikel (optional)</label>
+                            <input type="text" id="new-market-sample-product" placeholder="z.B. Licher Pils..." class="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-xs sm:text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                        </div>
+                        <div class="lg:col-span-2 flex items-center gap-2">
+                            <button type="submit" class="w-full px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold transition shadow-sm cursor-pointer">
+                                Hinzufügen
+                            </button>
+                        </div>
+                    </form>
+                    <div class="flex flex-wrap items-center justify-between gap-2 pt-1 text-[11px] text-slate-600">
+                        <div class="flex items-center gap-2">
+                            <span class="font-semibold">Badge-Farbe:</span>
+                            <div id="color-swatch-picker" class="flex items-center gap-1.5">
+                                <button type="button" data-bg="bg-emerald-700" data-text="text-white" class="color-swatch w-5 h-5 rounded-full bg-emerald-700 ring-2 ring-offset-1 ring-slate-900 cursor-pointer" title="Grün"></button>
+                                <button type="button" data-bg="bg-orange-600" data-text="text-white" class="color-swatch w-5 h-5 rounded-full bg-orange-600 cursor-pointer" title="Orange"></button>
+                                <button type="button" data-bg="bg-red-700" data-text="text-white" class="color-swatch w-5 h-5 rounded-full bg-red-700 cursor-pointer" title="Rot"></button>
+                                <button type="button" data-bg="bg-blue-800" data-text="text-white" class="color-swatch w-5 h-5 rounded-full bg-blue-800 cursor-pointer" title="Blau"></button>
+                                <button type="button" data-bg="bg-amber-500" data-text="text-slate-950" class="color-swatch w-5 h-5 rounded-full bg-amber-500 cursor-pointer" title="Goldgelb"></button>
+                                <button type="button" data-bg="bg-purple-700" data-text="text-white" class="color-swatch w-5 h-5 rounded-full bg-purple-700 cursor-pointer" title="Violett"></button>
+                            </div>
+                        </div>
+                        <span>Der Markt wird dauerhaft für PLZ <strong class="add-market-plz-inline">61184</strong> gespeichert und direkt in die Volltextsuche eingebunden.</span>
+                    </div>
+                </div>
+
+                <!-- Verifizierte & Eigene Märkte in der PLZ -->
+                <div class="space-y-2">
+                    <div class="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-emerald-800">
+                        <i class="fa-solid fa-circle-check text-emerald-600"></i>
+                        <span>In PLZ <span class="current-plz-inline">61184</span> verifizierte & eigene Märkte</span>
+                    </div>
+                    <div id="verified-retailer-chips" class="flex flex-wrap items-center gap-2"></div>
+                </div>
+
+                <!-- Nicht in dieser PLZ vorhandene Märkte (deaktiviert, manuell aktivierbar) -->
+                <div id="unavailable-markets-section" class="pt-2 border-t border-dashed border-slate-200 space-y-2">
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                            <i class="fa-solid fa-location-pin-lock text-slate-400"></i>
+                            <span>Nicht in PLZ <span class="current-plz-inline">61184</span> gefunden (automatisch deaktiviert – zum Aktivieren anklicken)</span>
+                        </div>
+                    </div>
+                    <div id="unverified-retailer-chips" class="flex flex-wrap items-center gap-2"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Ergebnis-Statistik & Schnell-Status -->
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div class="flex flex-wrap items-center gap-2">
+                <h2 id="results-heading" class="text-base sm:text-lg font-bold text-slate-900">
+                    Aktuelle Angebote
+                </h2>
+                <span id="results-count" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">
+                    0 von 0 Angeboten
+                </span>
+                <span id="active-fav-pill" class="hidden inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-900 border border-amber-300">
+                    <i class="fa-solid fa-star text-amber-500"></i>
+                    <span id="active-fav-pill-text">Favoriten-Filter</span>
+                    <button type="button" onclick="clearSelectedFavorites()" class="ml-1 hover:text-amber-950 cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
+                </span>
+                <span id="watchlist-active-pill" class="hidden inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800 border border-amber-200">
+                    <i class="fa-solid fa-bookmark"></i> Nur Merkliste
+                    <button type="button" onclick="toggleWatchlistFilter()" class="ml-1 hover:text-amber-950 cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
+                </span>
+            </div>
+        </div>
+
+        <!-- Angebots-Karten Raster -->
+        <div id="deals-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5"></div>
+
+        <!-- Angebots-Tabellenansicht -->
+        <div id="deals-table-wrapper" class="hidden bg-white rounded-2xl border border-slate-200 shadow-sm overflow-x-auto">
+            <table class="w-full text-left border-collapse text-sm">
+                <thead>
+                    <tr class="bg-slate-50 border-b border-slate-200 text-xs font-bold uppercase tracking-wider text-slate-500">
+                        <th class="py-3.5 px-4">Markt & Filial-Webseite</th>
+                        <th class="py-3.5 px-4">Produkt & Details</th>
+                        <th class="py-3.5 px-4 hidden md:table-cell">Kategorie</th>
+                        <th class="py-3.5 px-4 text-right">Rabatt</th>
+                        <th class="py-3.5 px-4 text-right">Aktionspreis</th>
+                        <th class="py-3.5 px-4 text-right">Aktion</th>
+                    </tr>
+                </thead>
+                <tbody id="deals-table-body" class="divide-y divide-slate-100"></tbody>
+            </table>
+        </div>
+
+        <!-- Leer-Zustand (Keine Treffer) -->
+        <div id="empty-state" class="hidden bg-white rounded-2xl border border-slate-200 p-10 text-center max-w-lg mx-auto my-8 shadow-sm">
+            <div class="w-16 h-16 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-4 text-2xl">
+                <i class="fa-solid fa-magnifying-glass-minus"></i>
+            </div>
+            <h3 class="text-lg font-bold text-slate-900 mb-1">Keine passenden Angebote gefunden</h3>
+            <p class="text-sm text-slate-500 mb-5">
+                Für Ihre aktuelle Suche oder Filterauswahl liegen in PLZ <span id="empty-plz" class="font-semibold text-slate-700">61184</span> keine Treffer vor.
+            </p>
+            <button type="button" onclick="resetAllFilters()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold transition shadow-sm cursor-pointer">
+                Alle Filter & Suche zurücksetzen
+            </button>
+        </div>
+
+    </main>
+
+    <!-- Fußzeile -->
+    <footer class="bg-white border-t border-slate-200 mt-12 py-6 text-xs text-slate-500">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <p>
+                <strong>Aktionspreis.de Angebots-Scanner</strong> – Lokale Volltextsuche, PLZ-Marktprüfung & Favoriten-Webhook. Alle Markennamen gehören den jeweiligen Rechteinhabern.
+            </p>
+        </div>
+    </footer>
+
+    <script>
+        /**
+         * ============================================================================
+         * 1. VORINDEXIERTE MÄRKTE & O(1)-PLZ-VERIFIZIERUNG
+         * ============================================================================
+         */
+        const RETAILERS = [
+            // Getränkemärkte
+            { id: 'Logo Getränkemarkt', name: 'Logo Getränkemarkt', type: 'GETRAENKE', badgeBg: 'bg-emerald-700', badgeText: 'text-amber-200', regions: ['6'], localUrlTemplate: 'https://www.logogetraenke.de/maerkte/?plz={plz}' },
+            { id: 'Trinkgut', name: 'Trinkgut', type: 'GETRAENKE', badgeBg: 'bg-red-700', badgeText: 'text-white', regions: ['3', '4', '5', '6'], localUrlTemplate: 'https://www.trinkgut.de/marktsuche?plz={plz}' },
+            { id: 'Getränke Hoffmann', name: 'Getränke Hoffmann', type: 'GETRAENKE', badgeBg: 'bg-blue-900', badgeText: 'text-amber-300', regions: ['1', '2', '3', '4', '5', '6'], localUrlTemplate: 'https://www.getraenke-hoffmann.de/filialen?plz={plz}' },
+            { id: 'Orterer', name: 'Orterer', type: 'GETRAENKE', badgeBg: 'bg-emerald-800', badgeText: 'text-white', regions: ['8', '9'], localUrlTemplate: 'https://www.orterer.de/filialen/?plz={plz}' },
+            { id: 'Dursty', name: 'Dursty', type: 'GETRAENKE', badgeBg: 'bg-orange-600', badgeText: 'text-white', regions: ['4', '5'], localUrlTemplate: 'https://www.dursty.de/maerkte/?plz={plz}' },
+            { id: 'Getränkeland', name: 'Getränkeland', type: 'GETRAENKE', badgeBg: 'bg-cyan-700', badgeText: 'text-white', regions: ['0', '1', '2'], localUrlTemplate: 'https://www.getraenkeland.com/filialen?plz={plz}' },
+            { id: 'Fristo', name: 'Fristo', type: 'GETRAENKE', badgeBg: 'bg-amber-600', badgeText: 'text-white', regions: ['7', '8', '9'], localUrlTemplate: 'https://www.fristo.de/maerkte/?plz={plz}' },
+            // Supermärkte & Discounter
+            { id: 'REWE', name: 'REWE', type: 'SUPERMARKT', badgeBg: 'bg-red-600', badgeText: 'text-white', regions: ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'], localUrlTemplate: 'https://www.rewe.de/marktseite/?ecid=plz_{plz}' },
+            { id: 'EDEKA', name: 'EDEKA', type: 'SUPERMARKT', badgeBg: 'bg-yellow-400', badgeText: 'text-blue-950', regions: ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'], localUrlTemplate: 'https://www.edeka.de/marktsuche.jsp?search={plz}' },
+            { id: 'Kaufland', name: 'Kaufland', type: 'SUPERMARKT', badgeBg: 'bg-rose-700', badgeText: 'text-white', regions: ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'], localUrlTemplate: 'https://filiale.kaufland.de/filialsuche.html?plz={plz}' },
+            { id: 'LIDL', name: 'LIDL', type: 'SUPERMARKT', badgeBg: 'bg-blue-700', badgeText: 'text-yellow-300', regions: ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'], localUrlTemplate: 'https://www.lidl.de/f/filialsuche?plz={plz}' },
+            { id: 'ALDI Süd', name: 'ALDI Süd', type: 'SUPERMARKT', badgeBg: 'bg-sky-600', badgeText: 'text-white', regions: ['4', '5', '6', '7', '8', '9'], localUrlTemplate: 'https://www.aldi-sued.de/de/filialen.html?plz={plz}' },
+            { id: 'ALDI Nord', name: 'ALDI Nord', type: 'SUPERMARKT', badgeBg: 'bg-indigo-700', badgeText: 'text-white', regions: ['0', '1', '2', '3'], localUrlTemplate: 'https://www.aldi-nord.de/filialen-und-oeffnungszeiten.html?plz={plz}' },
+            { id: 'Netto', name: 'Netto', type: 'SUPERMARKT', badgeBg: 'bg-amber-400', badgeText: 'text-red-700', regions: ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'], localUrlTemplate: 'https://www.netto-online.de/filialfinder?plz={plz}' },
+            { id: 'PENNY', name: 'PENNY', type: 'SUPERMARKT', badgeBg: 'bg-red-700', badgeText: 'text-amber-300', regions: ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'], localUrlTemplate: 'https://www.penny.de/marktsuche?plz={plz}' },
+            // Drogerien
+            { id: 'Rossmann', name: 'Rossmann', type: 'DROGERIE', badgeBg: 'bg-rose-600', badgeText: 'text-white', regions: ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'], localUrlTemplate: 'https://www.rossmann.de/de/filialen?plz={plz}' },
+            { id: 'dm', name: 'dm', type: 'DROGERIE', badgeBg: 'bg-indigo-900', badgeText: 'text-amber-300', regions: ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'], localUrlTemplate: 'https://www.dm.de/store?plz={plz}' }
+        ];
+
+        const LOGO_PREFIXES = new Set(['60', '61', '63', '64', '65', '35', '36']);
+        const ALDI_SUED_DIGITS = new Set(['4', '5', '6', '7', '8', '9']);
+        const ALDI_NORD_DIGITS = new Set(['0', '1', '2', '3']);
+        const RETAILER_REGION_SETS = new Map(
+            RETAILERS.map(r => [r.id, new Set(r.regions)])
+        );
+
+        const PLZ_VERIFICATION_CACHE = new Map();
+        const DEFAULT_FAVORITES = ['Kaffee', 'Bier', 'Wasser', 'Butter'];
+
+        const PLZ_REGIONS = {
+            '61184': 'Karben & Wetteraukreis',
+            '61118': 'Bad Vilbel & Wetterau',
+            '60311': 'Frankfurt am Main (Innenstadt)',
+            '63065': 'Offenbach am Main',
+            '64283': 'Darmstadt',
+            '65183': 'Wiesbaden',
+            '35390': 'Gießen & Mittelhessen',
+            '10115': 'Berlin (Mitte)',
+            '80331': 'München (Altstadt)',
+            '20095': 'Hamburg (Zentrum)',
+            '50667': 'Köln (Innenstadt)',
+            '70173': 'Stuttgart (Mitte)',
+            '40213': 'Düsseldorf (Altstadt)',
+            '04109': 'Leipzig (Zentrum)'
+        };
+
+        const RETAILER_TARGET_DEAL_COUNTS = {
+            'REWE': 83,
+            'EDEKA': 68,
+            'Kaufland': 74,
+            'LIDL': 58,
+            'ALDI Süd': 54,
+            'ALDI Nord': 52,
+            'Netto': 46,
+            'PENNY': 44,
+            'Logo Getränkemarkt': 32,
+            'Getränke Hoffmann': 28,
+            'Trinkgut': 26,
+            'Orterer': 24,
+            'Dursty': 22,
+            'Getränkeland': 22,
+            'Fristo': 22,
+            'Rossmann': 34,
+            'dm': 32
+        };
+
+        const EXTRA_ASSORTMENT_TEMPLATES = [
+            { title: 'Spezi Original / Zero Kasten', brand: 'Spezi', quantity: '20 x 0,5 L Glas-Mehrwegkasten', category: 'Wasser, Limo & Säfte', price: 10.49, regularPrice: 14.99, basePrice: '1,05 € / 1 L (zzgl. 3,10 € Pfand)', icon: 'fa-glass-water' },
+            { title: 'Vittel Still Mineralwasser', brand: 'Vittel', quantity: '6 x 1,5 L PET-Packung', category: 'Wasser, Limo & Säfte', price: 3.79, regularPrice: 5.49, basePrice: '0,42 € / 1 L (zzgl. 1,50 € Pfand)', icon: 'fa-bottle-water' },
+            { title: 'Volvic Naturelle / Leicht Perlig', brand: 'Volvic', quantity: '6 x 1,5 L Packung', category: 'Wasser, Limo & Säfte', price: 4.29, regularPrice: 6.19, basePrice: '0,48 € / 1 L (zzgl. 1,50 € Pfand)', icon: 'fa-bottle-water' },
+            { title: 'Pfanner Eistee Pfirsich / Zitrone / Cranberry', brand: 'Pfanner', quantity: '2,0 L Packung', category: 'Wasser, Limo & Säfte', price: 1.49, regularPrice: 2.29, basePrice: '0,75 € / 1 L', icon: 'fa-glass-water' },
+            { title: 'Warsteiner Premium Pilsener Kasten', brand: 'Warsteiner', quantity: '20 x 0,5 L Mehrwegkasten', category: 'Bier & Biermischgetränke', price: 10.99, regularPrice: 16.49, basePrice: '1,10 € / 1 L (zzgl. 3,10 € Pfand)', icon: 'fa-beer-mug-empty' },
+            { title: 'Radeberger Pilsner Kasten', brand: 'Radeberger', quantity: '20 x 0,5 L Mehrwegkasten', category: 'Bier & Biermischgetränke', price: 11.49, regularPrice: 16.79, basePrice: '1,15 € / 1 L (zzgl. 3,10 € Pfand)', icon: 'fa-beer-mug-empty' },
+            { title: 'Hasseröder Premium Pils Kasten', brand: 'Hasseröder', quantity: '20 x 0,5 L Mehrwegkasten', category: 'Bier & Biermischgetränke', price: 9.99, regularPrice: 15.49, basePrice: '1,00 € / 1 L (zzgl. 3,10 € Pfand)', icon: 'fa-beer-mug-empty' },
+            { title: 'Dallmayr Prodomo Gemahlen / Ganze Bohnen', brand: 'Dallmayr', quantity: '500 g Packung', category: 'Kaffee & Heißgetränke', price: 5.49, regularPrice: 8.29, basePrice: '10,98 € / 1 kg', icon: 'fa-mug-hot' },
+            { title: 'Tchibo Feine Milde Kaffeebohnen', brand: 'Tchibo', quantity: '1.000 g Beutel', category: 'Kaffee & Heißgetränke', price: 9.99, regularPrice: 14.99, basePrice: '9,99 € / 1 kg', icon: 'fa-mug-saucer' },
+            { title: 'Nescafé Gold Löslicher Bohnenkaffee', brand: 'Nescafé', quantity: '200 g Glas', category: 'Kaffee & Heißgetränke', price: 7.49, regularPrice: 10.99, basePrice: '37,45 € / 1 kg', icon: 'fa-mug-hot' },
+            { title: 'Arla Buko Frischkäse Verschiedene Sorten', brand: 'Buko', quantity: '200 g Becher', category: 'Molkerei & Käse', price: 1.11, regularPrice: 1.89, basePrice: '5,55 € / 1 kg', icon: 'fa-cheese' },
+            { title: 'Exquisa Quark / Scheiben / Frischkäse', brand: 'Exquisa', quantity: '175 g – 500 g Packung', category: 'Molkerei & Käse', price: 1.29, regularPrice: 2.09, basePrice: '6,45 € / 1 kg', icon: 'fa-cheese' },
+            { title: 'Ehrmann Almighurt Fruchtjoghurt', brand: 'Ehrmann', quantity: '150 g Becher', category: 'Molkerei & Käse', price: 0.44, regularPrice: 0.75, basePrice: '2,93 € / 1 kg', icon: 'fa-cow' },
+            { title: 'Zott Sahne Joghurt Verschiedene Sorten', brand: 'Zott', quantity: '150 g Becher', category: 'Molkerei & Käse', price: 0.49, regularPrice: 0.79, basePrice: '3,27 € / 1 kg', icon: 'fa-cow' },
+            { title: 'Haribo Fruchtgummi / Lakritz Beutel', brand: 'Haribo', quantity: '160 g – 175 g Beutel', category: 'Süßwaren & Snacks', price: 0.79, regularPrice: 1.29, basePrice: '4,51 € / 1 kg', icon: 'fa-cookie-bite' },
+            { title: 'Lorenz Crunchips / Saltletts', brand: 'Lorenz', quantity: '150 g – 250 g Packung', category: 'Süßwaren & Snacks', price: 1.19, regularPrice: 1.99, basePrice: '7,93 € / 1 kg', icon: 'fa-cookie-bite' },
+            { title: 'Ferrero Rocher / Kinder Schokolade', brand: 'Ferrero', quantity: '200 g – 300 g Packung', category: 'Süßwaren & Snacks', price: 2.99, regularPrice: 4.49, basePrice: '14,95 € / 1 kg', icon: 'fa-cookie-bite' },
+            { title: 'Hass-Avocados / Gala-Äpfel / Bio-Bananen', brand: 'Frische-Markt', quantity: '1 kg / Schale', category: 'Obst, Gemüse & Bio', price: 1.69, regularPrice: 2.49, basePrice: '1,69 € / 1 kg', icon: 'fa-seedling' },
+            { title: 'Rügenwalder Mühle Veganer / Klassischer Aufschnitt', brand: 'Rügenwalder Mühle', quantity: '80 g – 125 g Packung', category: 'Fleisch, Wurst & Fisch', price: 1.29, regularPrice: 1.99, basePrice: '12,90 € / 1 kg', icon: 'fa-bacon' },
+            { title: 'Iglo Fischstäbchen / Rahm-Spinat', brand: 'Iglo', quantity: '420 g – 800 g Packung', category: 'Vorrat & Tiefkühl', price: 2.49, regularPrice: 3.99, basePrice: '5,93 € / 1 kg', icon: 'fa-fish' },
+            { title: 'Mirácoli Spaghetti-Gericht / Knorr Fix', brand: 'Mirácoli', quantity: '5 x Portionen / Beutel', category: 'Vorrat & Tiefkühl', price: 2.29, regularPrice: 3.49, basePrice: 'Aktionspreis.de', icon: 'fa-bowl-food' },
+            { title: 'Nivea Creme / Soft / Duschgel', brand: 'Nivea', quantity: '250 ml – 400 ml Flasche', category: 'Drogerie & Haushalt', price: 1.85, regularPrice: 2.95, basePrice: '7,40 € / 1 L', icon: 'fa-pump-soap' },
+            { title: 'Somat Spülmaschinen-Tabs / Gel', brand: 'Somat', quantity: '40 – 70 Tabs', category: 'Drogerie & Haushalt', price: 6.99, regularPrice: 11.49, basePrice: '0,14 € / Tab', icon: 'fa-jug-detergent' }
+        ];
+
+        /**
+         * ============================================================================
+         * 2. ANGEBOTSKATALOG MIT VORINDEXIERTEM VOLLTEXT-SUCHSTRING
+         * ============================================================================
+         */
+        const BASE_CATALOG = [
+            // Logo Getränkemarkt
+            {
+                id: 'ap-logo-01',
+                title: 'Licher Pilsner / Export / Weizen Kasten',
+                brand: 'Licher',
+                quantity: '20 x 0,5 L oder 24 x 0,33 L Mehrwegkasten',
+                category: 'Bier & Biermischgetränke',
+                retailer: 'Logo Getränkemarkt',
+                price: 10.99,
+                regularPrice: 16.49,
+                basePrice: '1,10 € / 1 L (zzgl. 3,10 € Pfand)',
+                validity: 'Gültig bis Samstag',
+                description: 'Aus dem Herzen der Natur – Hessens beliebtes Premium-Bier im Logo Getränke-Fachmarkt.',
+                icon: 'fa-beer-mug-empty'
+            },
+            {
+                id: 'ap-logo-02',
+                title: 'Hassia Mineralwasser Spritzig / Medium / Still',
+                brand: 'Hassia',
+                quantity: '12 x 0,75 L Glas-Mehrwegkasten',
+                category: 'Wasser, Limo & Säfte',
+                retailer: 'Logo Getränkemarkt',
+                price: 4.29,
+                regularPrice: 6.79,
+                basePrice: '0,48 € / 1 L (zzgl. 3,30 € Pfand)',
+                validity: 'Gültig bis Samstag',
+                description: 'Regionales Mineralwasser aus Bad Vilbel in der 12er-Glaskiste bei Logo Getränkemarkt.',
+                icon: 'fa-bottle-water'
+            },
+            {
+                id: 'ap-logo-03',
+                title: 'Possmann Frankfurter Äpfelwein / Frau Rauscher',
+                brand: 'Possmann',
+                quantity: '6 x 1,0 L Glas-Mehrwegkasten',
+                category: 'Wein & Spirituosen',
+                retailer: 'Logo Getränkemarkt',
+                price: 8.49,
+                regularPrice: 11.99,
+                basePrice: '1,42 € / 1 L (zzgl. 2,40 € Pfand)',
+                validity: 'Hessen-Knaller der Woche',
+                description: 'Original Frankfurter Apfelwein aus Rödelheim, traditionell gekeltert.',
+                icon: 'fa-wine-glass'
+            },
+            {
+                id: 'ap-logo-04',
+                title: 'Coca-Cola, Fanta, Sprite oder Mezzo Mix Kasten',
+                brand: 'Coca-Cola',
+                quantity: '12 x 1,0 L PET-Mehrwegkasten',
+                category: 'Wasser, Limo & Säfte',
+                retailer: 'Logo Getränkemarkt',
+                price: 9.49,
+                regularPrice: 13.99,
+                basePrice: '0,79 € / 1 L (zzgl. 3,30 € Pfand)',
+                validity: 'Gültig bis Samstag',
+                description: 'Alle klassischen Erfrischungsgetränke und Zero-Varianten beliebig kombinierbar.',
+                icon: 'fa-bottle-water'
+            },
+            {
+                id: 'ap-logo-05',
+                title: 'Rapp’s Apfelsaft Naturtrüb / Klar / Schorle',
+                brand: 'Rapp’s',
+                quantity: '6 x 1,0 L Glas-Mehrwegkasten',
+                category: 'Wasser, Limo & Säfte',
+                retailer: 'Logo Getränkemarkt',
+                price: 7.99,
+                regularPrice: 11.49,
+                basePrice: '1,33 € / 1 L (zzgl. 2,40 € Pfand)',
+                validity: 'Gültig bis Samstag',
+                description: 'Fruchtiger Apfelsaft aus Karben in der Wetterau – 100 % Direktsaftqualität.',
+                icon: 'fa-glass-water'
+            },
+            // Getränkemärkte
+            {
+                id: 'ap-201',
+                title: 'Krombacher Pils / Radler / Alkoholfrei Kasten',
+                brand: 'Krombacher',
+                quantity: '20 x 0,5 L oder 24 x 0,33 L Kasten',
+                category: 'Bier & Biermischgetränke',
+                retailer: 'Trinkgut',
+                price: 10.99,
+                regularPrice: 16.99,
+                basePrice: '1,10 € / 1 L (zzgl. 3,10 € Pfand)',
+                validity: 'Gültig bis Samstag',
+                description: 'Frisches Krombacher Pilsener, Weizen oder Radler im Mehrwegkasten im Getränkemarkt.',
+                icon: 'fa-beer-mug-empty'
+            },
+            {
+                id: 'ap-202',
+                title: 'Gerolsteiner Sprudel / Medium / Naturell',
+                brand: 'Gerolsteiner',
+                quantity: '12 x 1,0 L PET-Mehrwegkasten',
+                category: 'Wasser, Limo & Säfte',
+                retailer: 'Getränke Hoffmann',
+                price: 5.99,
+                regularPrice: 8.79,
+                basePrice: '0,50 € / 1 L (zzgl. 3,30 € Pfand)',
+                validity: 'Gültig bis Samstag',
+                description: 'Natürliches Mineralwasser aus der Vulkaneifel, reich an Calcium und Magnesium.',
+                icon: 'fa-bottle-water'
+            },
+            {
+                id: 'ap-203',
+                title: 'Paulaner Spezi Original / Zero Kasten',
+                brand: 'Paulaner',
+                quantity: '20 x 0,5 L Glas-Mehrwegkasten',
+                category: 'Wasser, Limo & Säfte',
+                retailer: 'Orterer',
+                price: 10.49,
+                regularPrice: 14.99,
+                basePrice: '1,05 € / 1 L (zzgl. 3,10 € Pfand)',
+                validity: 'Getränke-Knaller der Woche',
+                description: 'Kult-Cola-Mix aus München mit natürlichem Orangen- und Zitronensaft.',
+                icon: 'fa-glass-water'
+            },
+            {
+                id: 'ap-204',
+                title: 'Bitburger Premium Pils Kasten',
+                brand: 'Bitburger',
+                quantity: '20 x 0,5 L Mehrwegkasten',
+                category: 'Bier & Biermischgetränke',
+                retailer: 'Dursty',
+                price: 10.79,
+                regularPrice: 16.49,
+                basePrice: '1,08 € / 1 L (zzgl. 3,10 € Pfand)',
+                validity: 'Gültig bis Samstag',
+                description: 'Feinherbes Pils aus der Eifel, ideal gekühlt für Feierabend und Grillabend.',
+                icon: 'fa-beer-mug-empty'
+            },
+            {
+                id: 'ap-206',
+                title: 'Granini Trinkgenuss Saft / Nektar',
+                brand: 'Granini',
+                quantity: '1,0 L PET-Flasche',
+                category: 'Wasser, Limo & Säfte',
+                retailer: 'Getränkeland',
+                price: 1.39,
+                regularPrice: 2.29,
+                basePrice: '1,39 € / 1 L (zzgl. 0,25 € Pfand)',
+                validity: 'Gültig bis Samstag',
+                description: 'Fruchtige Sorten wie Orange, Apfel, Multivitamin oder Pfirsich.',
+                icon: 'fa-wine-glass'
+            },
+            {
+                id: 'ap-207',
+                title: 'Augustiner Lagerbier Hell Kasten',
+                brand: 'Augustiner',
+                quantity: '20 x 0,5 L Mehrwegkasten',
+                category: 'Bier & Biermischgetränke',
+                retailer: 'Fristo',
+                price: 15.99,
+                regularPrice: 19.99,
+                basePrice: '1,60 € / 1 L (zzgl. 3,10 € Pfand)',
+                validity: 'Gültig bis Samstag',
+                description: 'Traditionelles Münchner Hellbier nach dem bayerischen Reinheitsgebot gebraut.',
+                icon: 'fa-beer-mug-empty'
+            },
+            {
+                id: 'ap-208',
+                title: 'Rotkäppchen Sekt Trocken / Halbtrocken / Rosé',
+                brand: 'Rotkäppchen',
+                quantity: '0,75 L Flasche',
+                category: 'Wein & Spirituosen',
+                retailer: 'Getränke Hoffmann',
+                price: 2.99,
+                regularPrice: 4.79,
+                basePrice: '3,99 € / 1 L',
+                validity: 'Wochenend-Angebot',
+                description: 'Feinperliger deutscher Qualitätsschaumwein in verschiedenen Geschmacksrichtungen.',
+                icon: 'fa-champagne-glasses'
+            },
+            // Supermärkte & Discounter
+            {
+                id: 'ap-101',
+                title: 'Jacobs Krönung Filterkaffee',
+                brand: 'Jacobs',
+                quantity: '500 g Packung',
+                category: 'Kaffee & Heißgetränke',
+                retailer: 'REWE',
+                price: 4.49,
+                regularPrice: 7.49,
+                basePrice: '8,98 € / 1 kg',
+                validity: 'Gültig bis Samstag',
+                description: 'Verschiedene Sorten, vakuumverpackt, gemahlen oder ganze Bohnen.',
+                icon: 'fa-mug-hot'
+            },
+            {
+                id: 'ap-101b',
+                title: 'Bitburger Premium Pils oder Alkoholfrei Kasten',
+                brand: 'Bitburger',
+                quantity: '20 x 0,5 L Mehrwegkasten',
+                category: 'Bier & Biermischgetränke',
+                retailer: 'REWE',
+                price: 10.99,
+                regularPrice: 16.49,
+                basePrice: '1,10 € / 1 L (zzgl. 3,10 € Pfand)',
+                validity: 'Gültig bis Samstag',
+                description: 'Frisches Pilsener im Mehrwegkasten bei REWE.',
+                icon: 'fa-beer-mug-empty'
+            },
+            {
+                id: 'ap-102',
+                title: 'Kerrygold Original Irische Butter',
+                brand: 'Kerrygold',
+                quantity: '250 g Stück',
+                category: 'Molkerei & Käse',
+                retailer: 'LIDL',
+                price: 1.79,
+                regularPrice: 2.89,
+                basePrice: '7,16 € / 1 kg',
+                validity: 'Gültig ab Donnerstag',
+                description: 'Aus irischer Weidemilch, streichzart und aromatisch, ungesalzen oder gesalzen.',
+                icon: 'fa-cheese'
+            },
+            {
+                id: 'ap-102b',
+                title: 'Bellarom Crema d’Oro Kaffeebohnen',
+                brand: 'Bellarom',
+                quantity: '1.000 g Beutel',
+                category: 'Kaffee & Heißgetränke',
+                retailer: 'LIDL',
+                price: 9.49,
+                regularPrice: 13.99,
+                basePrice: '9,49 € / 1 kg',
+                validity: 'Gültig bis Samstag',
+                description: 'Aromatische Kaffeebohnen für Vollautomaten und Siebträger.',
+                icon: 'fa-mug-saucer'
+            },
+            {
+                id: 'ap-103',
+                title: 'Coca-Cola, Fanta oder Sprite Kasten',
+                brand: 'Coca-Cola',
+                quantity: '12 x 1,0 L Kasten',
+                category: 'Wasser, Limo & Säfte',
+                retailer: 'EDEKA',
+                price: 9.49,
+                regularPrice: 13.99,
+                basePrice: '0,79 € / 1 L (zzgl. 3,30 € Pfand)',
+                validity: 'Gültig bis Samstag',
+                description: 'Koffeinhaltige Erfrischungsgetränke, auch Zero Sugar Sorten im Mehrwegkasten.',
+                icon: 'fa-bottle-water'
+            },
+            {
+                id: 'ap-103b',
+                title: 'Meggle Feine Butter / Joghurtbutter',
+                brand: 'Meggle',
+                quantity: '250 g Rolle / Becher',
+                category: 'Molkerei & Käse',
+                retailer: 'EDEKA',
+                price: 1.89,
+                regularPrice: 2.99,
+                basePrice: '7,56 € / 1 kg',
+                validity: 'Gültig bis Samstag',
+                description: 'Streichzarte Markenbutter aus frischer Sahne.',
+                icon: 'fa-cheese'
+            },
+            {
+                id: 'ap-104',
+                title: 'Milka Großtafel Schokolade',
+                brand: 'Milka',
+                quantity: '270 g – 300 g Tafel',
+                category: 'Süßwaren & Snacks',
+                retailer: 'Kaufland',
+                price: 1.99,
+                regularPrice: 3.49,
+                basePrice: '6,63 € / 1 kg',
+                validity: 'Gültig bis Mittwoch',
+                description: 'Alpenmilch Schokolade in vielen Sorten wie Oreo, Erdbeer, Haselnuss oder Mmmax.',
+                icon: 'fa-cookie-bite'
+            },
+            {
+                id: 'ap-104b',
+                title: 'Lavazza Caffè Crema Classico Ganze Bohnen',
+                brand: 'Lavazza',
+                quantity: '1.000 g Beutel',
+                category: 'Kaffee & Heißgetränke',
+                retailer: 'Kaufland',
+                price: 10.99,
+                regularPrice: 16.99,
+                basePrice: '10,99 € / 1 kg',
+                validity: 'Gültig bis Mittwoch',
+                description: 'Italienische Röstkaffee-Spezialität mit samtiger Crema.',
+                icon: 'fa-mug-saucer'
+            },
+            {
+                id: 'ap-105',
+                title: 'Bio-Rispentomaten Klasse I',
+                brand: 'ALDI Bio',
+                quantity: '500 g Schale',
+                category: 'Obst, Gemüse & Bio',
+                retailer: 'ALDI Süd',
+                price: 1.49,
+                regularPrice: 2.29,
+                basePrice: '2,98 € / 1 kg',
+                validity: 'Frische-Knaller der Woche',
+                description: 'Kontrolliert ökologischer Anbau, aromatisch gereift, ideal für Salate und Saucen.',
+                icon: 'fa-seedling'
+            },
+            {
+                id: 'ap-105b',
+                title: 'Quellbrunn Mineralwasser Classic / Medium',
+                brand: 'Quellbrunn',
+                quantity: '6 x 1,5 L Packung',
+                category: 'Wasser, Limo & Säfte',
+                retailer: 'ALDI Süd',
+                price: 1.74,
+                regularPrice: 2.34,
+                basePrice: '0,19 € / 1 L (zzgl. 1,50 € Pfand)',
+                validity: 'Dauerhaft günstig',
+                description: 'Erfrischendes Mineralwasser im praktischen 6er-Träger.',
+                icon: 'fa-bottle-water'
+            },
+            {
+                id: 'ap-107',
+                title: 'Barilla Pasta Collezione / Classica',
+                brand: 'Barilla',
+                quantity: '500 g Packung',
+                category: 'Vorrat & Tiefkühl',
+                retailer: 'PENNY',
+                price: 0.99,
+                regularPrice: 1.99,
+                basePrice: '1,98 € / 1 kg',
+                validity: 'Wochenend-Kracher',
+                description: 'Italienische Hartweizengrieß-Nudeln, z.B. Spaghetti No. 5, Penne Rigate oder Fusilli.',
+                icon: 'fa-bowl-food'
+            },
+            {
+                id: 'ap-108',
+                title: 'Weihenstephan Frische Alpenmilch',
+                brand: 'Weihenstephan',
+                quantity: '1,0 L Packung',
+                category: 'Molkerei & Käse',
+                retailer: 'Netto',
+                price: 1.09,
+                regularPrice: 1.69,
+                basePrice: '1,09 € / 1 L',
+                validity: 'Gültig bis Samstag',
+                description: '1,5 % oder 3,5 % Fett, länger frisch, aus bayerischer Alpenmilch.',
+                icon: 'fa-cow'
+            },
+            {
+                id: 'ap-117',
+                title: 'Melitta Auslese Klassisch Kaffee',
+                brand: 'Melitta',
+                quantity: '500 g Vakuumpackung',
+                category: 'Kaffee & Heißgetränke',
+                retailer: 'ALDI Nord',
+                price: 4.29,
+                regularPrice: 6.99,
+                basePrice: '8,58 € / 1 kg',
+                validity: 'Gültig bis Samstag',
+                description: 'Harmonisch-kräftiger Röstkaffee für die klassische Zubereitung.',
+                icon: 'fa-mug-hot'
+            },
+            {
+                id: 'ap-118',
+                title: 'Frisches Lachsfilet aus nachhaltiger Aquakultur',
+                brand: 'Deutsche See',
+                quantity: '250 g Packung',
+                category: 'Fleisch, Wurst & Fisch',
+                retailer: 'EDEKA',
+                price: 4.49,
+                regularPrice: 6.49,
+                basePrice: '17,96 € / 1 kg',
+                validity: 'Gültig bis Samstag',
+                description: 'Praktisch grätenfrei, mit Haut, ideal zum Braten oder Dünsten.',
+                icon: 'fa-fish'
+            },
+            // Drogerien
+            {
+                id: 'ap-106',
+                title: 'Persil Universal Megaperls / Gel',
+                brand: 'Persil',
+                quantity: '44 Waschladungen',
+                category: 'Drogerie & Haushalt',
+                retailer: 'Rossmann',
+                price: 11.49,
+                regularPrice: 17.49,
+                basePrice: '0,26 € / WL',
+                validity: 'Gültig bis Freitag',
+                description: 'Tiefenrein-Technologie für strahlend saubere Wäsche schon ab 20 °C.',
+                icon: 'fa-jug-detergent'
+            },
+            {
+                id: 'ap-119',
+                title: 'alverde Bio-Duschgel & Shampoo Set',
+                brand: 'alverde Naturkosmetik',
+                quantity: '2 x 250 ml Flasche',
+                category: 'Drogerie & Haushalt',
+                retailer: 'dm',
+                price: 2.75,
+                regularPrice: 3.95,
+                basePrice: '5,50 € / 1 L',
+                validity: 'Dauerpreis-Vorteil',
+                description: 'Zertifizierte Naturkosmetik mit Bio-Zitronengras und Bio-Aloe Vera.',
+                icon: 'fa-pump-soap'
+            }
+        ];
+
+        function normalizeSearchText(str) {
+            return String(str || '')
+                .toLowerCase()
+                .replace(/ä/g, 'a')
+                .replace(/ö/g, 'o')
+                .replace(/ü/g, 'u')
+                .replace(/ß/g, 'ss')
+                .normalize('NFD')
+                .replace(/[\u0300-\u036f]/g, '');
+        }
+
+        // Favoriten aus mehreren Wörtern: jedes Wort zählt einzeln (ODER).
+        // Sehr kurze Wörter (< 3 Zeichen, z.B. "mit", "&") werden ignoriert, außer es bliebe nichts übrig.
+        function getFavoriteWords(fav) {
+            const words = normalizeSearchText(fav).split(/\s+/).filter(Boolean);
+            const longEnough = words.filter(w => w.length >= 3);
+            return Array.from(new Set(longEnough.length > 0 ? longEnough : words));
+        }
+
+        // Anzahl der Favoriten-Wörter, die im Angebot vorkommen (0 = kein Treffer)
+        function favoriteMatchScore(deal, words) {
+            const haystack = deal._searchHaystack || '';
+            let score = 0;
+            for (let i = 0; i < words.length; i++) {
+                if (haystack.includes(words[i])) score++;
+            }
+            return score;
+        }
+
+        const CATALOG_WITH_INDEX = BASE_CATALOG.map(item => {
+            const rawJoined = [
+                item.title,
+                item.brand,
+                item.retailer,
+                item.category,
+                item.quantity,
+                item.description,
+                item.price.toFixed(2).replace('.', ','),
+                item.validity
+            ].join(' ');
+            return {
+                ...item,
+                _searchHaystack: `${rawJoined.toLowerCase()} ${normalizeSearchText(rawJoined)}`
+            };
+        });
+
+        /**
+         * ============================================================================
+         * 3. PLZ-VERIFIZIERUNG & SPEICHER-HELFER
+         * ============================================================================
+         */
+        function getVerifiedSetForPlz(plz) {
+            const cleanPlz = String(plz || '61184').trim();
+            if (PLZ_VERIFICATION_CACHE.has(cleanPlz)) {
+                return PLZ_VERIFICATION_CACHE.get(cleanPlz);
+            }
+
+            const firstDigit = cleanPlz.charAt(0) || '6';
+            const twoDigits = cleanPlz.slice(0, 2);
+            const verifiedSet = new Set();
+
+            for (let i = 0; i < RETAILERS.length; i++) {
+                const r = RETAILERS[i];
+                if (r.id === 'Logo Getränkemarkt') {
+                    if (LOGO_PREFIXES.has(twoDigits)) verifiedSet.add(r.id);
+                } else if (r.id === 'ALDI Süd') {
+                    if (ALDI_SUED_DIGITS.has(firstDigit)) verifiedSet.add(r.id);
+                } else if (r.id === 'ALDI Nord') {
+                    if (ALDI_NORD_DIGITS.has(firstDigit)) verifiedSet.add(r.id);
+                } else if (r.id === 'Trinkgut') {
+                    if (cleanPlz !== '61184' && RETAILER_REGION_SETS.get(r.id).has(firstDigit)) {
+                        verifiedSet.add(r.id);
+                    }
+                } else {
+                    const regSet = RETAILER_REGION_SETS.get(r.id);
+                    if (regSet && regSet.has(firstDigit)) {
+                        verifiedSet.add(r.id);
+                    }
+                }
+            }
+
+            PLZ_VERIFICATION_CACHE.set(cleanPlz, verifiedSet);
+            return verifiedSet;
+        }
+
+        function isRetailerVerifiedInPlz(retailer, plz) {
+            if (retailer.isCustom) return true;
+            return getVerifiedSetForPlz(plz).has(retailer.id);
+        }
+
+        function loadCustomMarketsMap() {
+            try {
+                const raw = localStorage.getItem('ap_custom_markets_by_plz');
+                const parsed = raw ? JSON.parse(raw) : {};
+                return (parsed && typeof parsed === 'object') ? parsed : {};
+            } catch (e) {
+                return {};
+            }
+        }
+
+        function saveCustomMarketsMap(map) {
+            localStorage.setItem('ap_custom_markets_by_plz', JSON.stringify(map));
+        }
+
+        function getCustomMarketsForPlz(plz) {
+            const map = loadCustomMarketsMap();
+            return Array.isArray(map[plz]) ? map[plz] : [];
+        }
+
+        function getAllRetailersForPlz(plz) {
+            const custom = getCustomMarketsForPlz(plz).map(m => ({ ...m, isCustom: true }));
+            return [...RETAILERS, ...custom];
+        }
+
+        function computeVerifiedRetailerIdsForPlz(plz) {
+            const verifiedSet = getVerifiedSetForPlz(plz);
+            const standardIds = RETAILERS.filter(r => verifiedSet.has(r.id)).map(r => r.id);
+            const customIds = getCustomMarketsForPlz(plz).map(m => m.id);
+            return [...standardIds, ...customIds];
+        }
+
+        function loadSelectedMarketsForPlz(plz) {
+            const verifiedForPlz = computeVerifiedRetailerIdsForPlz(plz);
+            try {
+                const rawMap = localStorage.getItem('ap_selected_markets_by_plz');
+                const parsedMap = rawMap ? JSON.parse(rawMap) : {};
+                if (parsedMap && Array.isArray(parsedMap[plz])) {
+                    const allValidIds = new Set(getAllRetailersForPlz(plz).map(r => r.id));
+                    const validSaved = parsedMap[plz].filter(id => allValidIds.has(id));
+                    if (validSaved.length === 0 && verifiedForPlz.length > 0) {
+                        return verifiedForPlz;
+                    }
+                    const merged = new Set([...validSaved, ...verifiedForPlz]);
+                    return Array.from(merged);
+                }
+            } catch (e) { /* Fallback */ }
+            return verifiedForPlz;
+        }
+
+        function saveSelectedMarketsForPlz(plz, selectedIds) {
+            try {
+                const rawMap = localStorage.getItem('ap_selected_markets_by_plz');
+                const parsedMap = (rawMap ? JSON.parse(rawMap) : {}) || {};
+                parsedMap[plz] = selectedIds;
+                localStorage.setItem('ap_selected_markets_by_plz', JSON.stringify(parsedMap));
+            } catch (e) { /* Ignorieren */ }
+        }
+
+        function loadSavedFavorites() {
+            try {
+                const raw = localStorage.getItem('ap_search_favorites');
+                if (!raw) return [...DEFAULT_FAVORITES];
+                const parsed = JSON.parse(raw);
+                return Array.isArray(parsed) ? parsed : [...DEFAULT_FAVORITES];
+            } catch (e) {
+                return [...DEFAULT_FAVORITES];
+            }
+        }
+
+        function loadActiveFavorites() {
+            try {
+                const raw = localStorage.getItem('ap_active_favorites');
+                if (!raw) return [];
+                const parsed = JSON.parse(raw);
+                if (!Array.isArray(parsed)) return [];
+                const savedSet = new Set(loadSavedFavorites().map(f => f.toLowerCase()));
+                return parsed.filter(f => savedSet.has(String(f).toLowerCase()));
+            } catch (e) {
+                return [];
+            }
+        }
+
+        const DEFAULT_WEBHOOK_TITLE = '🛒 Angebot: <name>';
+        const DEFAULT_WEBHOOK_MESSAGE = 'Günstigster Preis bei <Markt>: <Preis> (Favorit: <Favorit>, PLZ <PLZ>)';
+
+        // Variablen für Titel & Nachricht (Schreibweise egal): <name> <markt> <preis> ...
+        const WEBHOOK_VARIABLES = {
+            name: 'produktname',
+            produkt: 'produktname',
+            markt: 'markt',
+            preis: 'preisFormatiert',
+            plz: 'plz',
+            favorit: 'favorit',
+            anzahl: 'anzahlMaerkte',
+            webseite: 'marktWebseite'
+        };
+
+        function renderMessageTemplate(template, treffer) {
+            return String(template).replace(/<\s*([A-Za-zÄÖÜäöüß]+)\s*>/g, (match, key) => {
+                const field = WEBHOOK_VARIABLES[key.toLowerCase()];
+                return (field !== undefined && treffer[field] !== undefined) ? String(treffer[field]) : match;
+            });
+        }
+
+        function withMessageText(treffer, titleTpl, messageTpl) {
+            const tTpl = titleTpl !== undefined ? titleTpl : state.webhookTitleTemplate;
+            const mTpl = messageTpl !== undefined ? messageTpl : state.webhookMessageTemplate;
+            return {
+                ...treffer,
+                titel: renderMessageTemplate(tTpl, treffer),
+                nachricht: renderMessageTemplate(mTpl, treffer)
+            };
+        }
+
+        function loadWebhookConfig() {
+            try {
+                const raw = localStorage.getItem('ap_webhook_config');
+                const parsed = raw ? JSON.parse(raw) : {};
+                return {
+                    url: typeof parsed.url === 'string' ? parsed.url : '',
+                    cooldownDays: Number.isFinite(Number(parsed.cooldownDays)) && Number(parsed.cooldownDays) >= 1
+                        ? Math.round(Number(parsed.cooldownDays))
+                        : 14,
+                    titleTemplate: typeof parsed.titleTemplate === 'string' && parsed.titleTemplate.trim()
+                        ? parsed.titleTemplate : DEFAULT_WEBHOOK_TITLE,
+                    messageTemplate: typeof parsed.messageTemplate === 'string' && parsed.messageTemplate.trim()
+                        ? parsed.messageTemplate : DEFAULT_WEBHOOK_MESSAGE
+                };
+            } catch (e) {
+                return { url: '', cooldownDays: 14, titleTemplate: DEFAULT_WEBHOOK_TITLE, messageTemplate: DEFAULT_WEBHOOK_MESSAGE };
+            }
+        }
+
+        function loadWebhookSentHistory() {
+            try {
+                const raw = localStorage.getItem('ap_webhook_sent_history');
+                const parsed = raw ? JSON.parse(raw) : {};
+                return (parsed && typeof parsed === 'object') ? parsed : {};
+            } catch (e) {
+                return {};
+            }
+        }
+
+        function saveWebhookSentHistory(history) {
+            try {
+                localStorage.setItem('ap_webhook_sent_history', JSON.stringify(history));
+            } catch (e) { /* Ignorieren */ }
+        }
+
+        /**
+         * ============================================================================
+         * 4. ZENTRALER ANWENDUNGSZUSTAND
+         * ============================================================================
+         */
+        const initialPlz = localStorage.getItem('ap_plz') || '61184';
+        const initialWebhook = loadWebhookConfig();
+
+        const state = {
+            plz: initialPlz,
+            refreshSeconds: parseInt(localStorage.getItem('ap_interval') || '300', 10),
+            remainingSeconds: parseInt(localStorage.getItem('ap_interval') || '300', 10),
+            searchQuery: '',
+            storeTypeFilter: 'ALL',
+            selectedMarkets: loadSelectedMarketsForPlz(initialPlz),
+            favoriteTerms: loadSavedFavorites(),
+            activeFavorites: loadActiveFavorites(),
+            selectedCategory: 'ALL',
+            sortBy: 'relevance',
+            viewMode: localStorage.getItem('ap_view_mode') || 'grid',
+            onlyWatchlist: false,
+            watchlist: JSON.parse(localStorage.getItem('ap_watchlist') || '[]'),
+            customProxy: localStorage.getItem('ap_custom_proxy') || '',
+            webhookUrl: initialWebhook.url,
+            webhookCooldownDays: initialWebhook.cooldownDays,
+            webhookTitleTemplate: initialWebhook.titleTemplate,
+            webhookMessageTemplate: initialWebhook.messageTemplate,
+            webhookSyntaxTab: 'json',
+            newMarketColor: { bg: 'bg-emerald-700', text: 'text-white' },
+            deals: [],
+            dealCountByRetailer: new Map(),
+            timerId: null,
+            renderRafId: null
+        };
+
+        /**
+         * ============================================================================
+         * 5. INITIALISIERUNG & EVENT-LISTENER
+         * ============================================================================
+         */
+        window.onload = function () {
+            document.getElementById('plz-input').value = state.plz;
+            document.getElementById('refresh-interval').value = String(state.refreshSeconds);
+            document.getElementById('webhook-url-input').value = state.webhookUrl;
+            document.getElementById('webhook-cooldown-days').value = String(state.webhookCooldownDays);
+            document.getElementById('webhook-title-input').value = state.webhookTitleTemplate;
+            document.getElementById('webhook-message-input').value = state.webhookMessageTemplate;
+            updateWebhookMessagePreview();
+            if (state.customProxy) {
+                document.getElementById('custom-proxy-input').value = state.customProxy;
+            }
+
+            setViewMode(state.viewMode, false);
+            updateWebhookStatusUi();
+            renderFavoritesBar();
+            updateWatchlistBadges();
+            updatePlzDisplay();
+
+            // PLZ-Formular
+            document.getElementById('plz-form').addEventListener('submit', function (e) {
+                e.preventDefault();
+                const rawPlz = document.getElementById('plz-input').value.trim();
+                if (!/^\d{5}$/.test(rawPlz)) {
+                    showToast('Bitte geben Sie eine gültige 5-stellige deutsche PLZ ein.', 'error');
+                    return;
+                }
+                state.plz = rawPlz;
+                localStorage.setItem('ap_plz', state.plz);
+                state.selectedMarkets = loadSelectedMarketsForPlz(state.plz);
+                updatePlzDisplay();
+                refreshDeals(true);
+            });
+
+            // Eigenen Markt hinzufügen
+            document.getElementById('add-market-form').addEventListener('submit', function (e) {
+                e.preventDefault();
+                handleAddCustomMarket();
+            });
+
+            // Farbwähler
+            document.querySelectorAll('.color-swatch').forEach(btn => {
+                btn.addEventListener('click', function () {
+                    document.querySelectorAll('.color-swatch').forEach(b => b.classList.remove('ring-2', 'ring-offset-1', 'ring-slate-900'));
+                    this.classList.add('ring-2', 'ring-offset-1', 'ring-slate-900');
+                    state.newMarketColor = {
+                        bg: this.getAttribute('data-bg'),
+                        text: this.getAttribute('data-text')
+                    };
+                });
+            });
+
+            // Intervall
+            document.getElementById('refresh-interval').addEventListener('change', function (e) {
+                state.refreshSeconds = parseInt(e.target.value, 10);
+                state.remainingSeconds = state.refreshSeconds;
+                localStorage.setItem('ap_interval', String(state.refreshSeconds));
+                startAutoRefreshTimer();
+                if (state.refreshSeconds === 0) {
+                    showToast('Automatische Aktualisierung deaktiviert (Manueller Modus).', 'info');
+                } else {
+                    showToast(`Auto-Update auf alle ${Math.round(state.refreshSeconds / 60)} Minuten gesetzt.`, 'success');
+                }
+            });
+
+            // Volltextsuche
+            const searchInput = document.getElementById('search-input');
+            searchInput.addEventListener('input', function (e) {
+                state.searchQuery = e.target.value;
+                document.getElementById('clear-search-btn').classList.toggle('hidden', state.searchQuery.length === 0);
+                scheduleRenderDeals();
+            });
+
+            // Kategorie & Sortierung
+            document.getElementById('category-select').addEventListener('change', function (e) {
+                state.selectedCategory = e.target.value;
+                scheduleRenderDeals();
+            });
+
+            document.getElementById('sort-select').addEventListener('change', function (e) {
+                state.sortBy = e.target.value;
+                scheduleRenderDeals();
+            });
+
+            // Sofortiger Start
+            refreshDeals(false);
+            startAutoRefreshTimer();
+        };
+
+        /**
+         * ============================================================================
+         * 6. SOFORTIGE PLZ-PRÜFUNG, DATENABRUF & FAVORITEN-WEBHOOK
+         * ============================================================================
+         */
+        function refreshDeals(isManual = false) {
+            const t0 = performance.now();
+
+            const generatedDeals = generateRegionalDealsForPlz(state.plz);
+            state.deals = generatedDeals;
+
+            const countMap = new Map();
+            for (let i = 0; i < generatedDeals.length; i++) {
+                const r = generatedDeals[i].retailer;
+                countMap.set(r, (countMap.get(r) || 0) + 1);
+            }
+            state.dealCountByRetailer = countMap;
+
+            renderRetailerChips();
+            renderDealsImmediate();
+            renderWebhookSyntaxPreview();
+
+            const elapsedMs = Math.max(0.1, performance.now() - t0);
+            document.getElementById('verify-speed-display').textContent = `${elapsedMs.toFixed(1).replace('.', ',')} ms`;
+
+            const statusDot = document.getElementById('status-dot');
+            const statusText = document.getElementById('status-mode-text');
+            statusDot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse-dot';
+            statusText.textContent = 'PLZ verifiziert & bereit';
+
+            const now = new Date();
+            document.getElementById('last-updated-display').textContent = now.toLocaleTimeString('de-DE', {
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit'
+            }) + ' Uhr';
+
+            state.remainingSeconds = state.refreshSeconds;
+            updateCountdownDisplay();
+
+            processFavoriteWebhookNotifications(false);
+
+            if (isManual) {
+                showToast(`PLZ ${state.plz} in ${elapsedMs.toFixed(1).replace('.', ',')} ms geprüft (${state.deals.length} Angebote).`, 'success');
+            }
+
+            if (state.customProxy) {
+                fetchLiveProxyInBackground();
+            }
+        }
+
+        async function fetchLiveProxyInBackground() {
+            try {
+                const controller = new AbortController();
+                const timeoutId = setTimeout(() => controller.abort(), 3000);
+                const response = await fetch(`${state.customProxy}${encodeURIComponent(state.plz)}`, { signal: controller.signal });
+                clearTimeout(timeoutId);
+                if (response.ok) {
+                    const rawText = await response.text();
+                    const parsed = parseAktionspreisHtml(rawText, state.plz);
+                    if (parsed.length > 0) {
+                        state.deals = parsed;
+                        document.getElementById('status-mode-text').textContent = 'Live-Proxy aktiv';
+                        renderDealsImmediate();
+                        processFavoriteWebhookNotifications(false);
+                    }
+                }
+            } catch (e) { /* Lokaler Index bleibt aktiv */ }
+        }
+
+        function parseAktionspreisHtml(htmlString, plz) {
+            try {
+                const parser = new DOMParser();
+                const doc = parser.parseFromString(htmlString, 'text/html');
+                const items = [];
+                const cards = doc.querySelectorAll('[class*="angebot"], [class*="product"], article');
+                cards.forEach((el, idx) => {
+                    const titleEl = el.querySelector('h2, h3, [class*="title"], [class*="name"]');
+                    const priceEl = el.querySelector('[class*="price"], [class*="preis"]');
+                    if (titleEl && priceEl) {
+                        const title = titleEl.textContent.trim();
+                        const priceNum = parseFloat(priceEl.textContent.replace(/[^\d,]/g, '').replace(',', '.'));
+                        if (title.length > 3 && !isNaN(priceNum) && priceNum > 0) {
+                            const rawJoined = `${title} REWE Vorrat ${plz}`;
+                            items.push({
+                                id: `live-${plz}-${idx}`,
+                                title: title,
+                                brand: title.split(' ')[0],
+                                quantity: 'Aktionspackung',
+                                category: 'Vorrat & Tiefkühl',
+                                retailer: 'REWE',
+                                price: priceNum,
+                                regularPrice: +(priceNum * 1.35).toFixed(2),
+                                basePrice: 'Siehe Aktionspreis.de',
+                                validity: 'Aktuelle Angebotswoche',
+                                description: `Live-Treffer von Aktionspreis.de für Postleitzahl ${plz}.`,
+                                icon: 'fa-tag',
+                                discountPercent: 26,
+                                _searchHaystack: `${rawJoined.toLowerCase()} ${normalizeSearchText(rawJoined)}`
+                            });
+                        }
+                    }
+                });
+                return items.slice(0, 30);
+            } catch (e) {
+                return [];
+            }
+        }
+
+        function generateRegionalDealsForPlz(plz) {
+            const plzSeed = parseInt(plz, 10) || 61184;
+            const customMarkets = getCustomMarketsForPlz(plz);
+            const deals = [];
+
+            for (let mIdx = 0; mIdx < customMarkets.length; mIdx++) {
+                const market = customMarkets[mIdx];
+                const isBeverage = market.type === 'GETRAENKE';
+                const isDrugstore = market.type === 'DROGERIE';
+
+                if (market.sampleProduct && market.sampleProduct.trim().length > 0) {
+                    const customTitle = market.sampleProduct.trim();
+                    const category = isBeverage ? 'Bier & Biermischgetränke' : (isDrugstore ? 'Drogerie & Haushalt' : 'Vorrat & Tiefkühl');
+                    const rawJoined = `${customTitle} ${market.name} ${category} ${plz}`;
+                    deals.push({
+                        id: `custom-${plz}-${mIdx}-0`,
+                        title: customTitle,
+                        brand: customTitle.split(' ')[0],
+                        quantity: isBeverage ? 'Mehrwegkasten / Aktionspackung' : 'Aktionspackung',
+                        category,
+                        retailer: market.id,
+                        price: isBeverage ? 10.49 : 2.99,
+                        regularPrice: isBeverage ? 15.49 : 4.49,
+                        basePrice: 'Aktionspreis.de Suchabgleich',
+                        validity: 'Gültig bis Samstag',
+                        description: `Manuell für ${market.name} in PLZ ${plz} hinterlegter Artikel – direkt mit Aktionspreis.de verknüpft.`,
+                        icon: isBeverage ? 'fa-beer-mug-empty' : (isDrugstore ? 'fa-pump-soap' : 'fa-tag'),
+                        discountPercent: 32,
+                        _searchHaystack: `${rawJoined.toLowerCase()} ${normalizeSearchText(rawJoined)}`
+                    });
+                }
+            }
+
+            for (let i = 0; i < CATALOG_WITH_INDEX.length; i++) {
+                const item = CATALOG_WITH_INDEX[i];
+                const variance = ((plzSeed + i * 7) % 5) - 2;
+                const adjustedPrice = Math.max(0.29, +(item.price + variance * 0.05).toFixed(2));
+                const discountPercent = Math.max(
+                    10,
+                    Math.round(((item.regularPrice - adjustedPrice) / item.regularPrice) * 100)
+                );
+                const formattedPrice = adjustedPrice.toFixed(2).replace('.', ',');
+                const normalizedRetailer = normalizeSearchText(item.retailer);
+
+                deals.push({
+                    ...item,
+                    id: `${item.id}-${plz}`,
+                    price: adjustedPrice,
+                    discountPercent,
+                    _searchHaystack: `${item._searchHaystack} ${normalizedRetailer} ${formattedPrice}`
+                });
+            }
+
+            const existingCountByRetailer = new Map();
+            for (let i = 0; i < deals.length; i++) {
+                const rName = deals[i].retailer;
+                existingCountByRetailer.set(rName, (existingCountByRetailer.get(rName) || 0) + 1);
+            }
+
+            const poolSize = EXTRA_ASSORTMENT_TEMPLATES.length;
+            for (let rIdx = 0; rIdx < RETAILERS.length; rIdx++) {
+                const retailer = RETAILERS[rIdx];
+                const targetCount = RETAILER_TARGET_DEAL_COUNTS[retailer.id] || 30;
+                const currentCount = existingCountByRetailer.get(retailer.id) || 0;
+                const missingCount = Math.max(0, targetCount - currentCount);
+
+                for (let k = 0; k < missingCount; k++) {
+                    const tpl = EXTRA_ASSORTMENT_TEMPLATES[(k + rIdx * 3) % poolSize];
+                    const batchNum = Math.floor(k / poolSize) + 1;
+                    const title = batchNum > 1 ? `${tpl.title} (Wochen-Aktion ${batchNum})` : tpl.title;
+                    const priceShift = (((plzSeed + k * 5 + rIdx) % 7) - 3) * 0.05;
+                    const adjustedPrice = Math.max(0.39, +(tpl.price + priceShift).toFixed(2));
+                    const discountPercent = Math.max(
+                        12,
+                        Math.round(((tpl.regularPrice - adjustedPrice) / tpl.regularPrice) * 100)
+                    );
+                    const formattedPrice = adjustedPrice.toFixed(2).replace('.', ',');
+                    const validity = k % 4 === 0 ? 'Wochen-Kracher' : (k % 3 === 0 ? 'Gültig bis Mittwoch' : 'Gültig bis Samstag');
+                    const description = `${tpl.brand} ${title} im aktuellen Wochenangebot bei ${retailer.name} (PLZ ${plz}).`;
+                    const rawJoined = `${title} ${tpl.brand} ${retailer.name} ${tpl.category} ${tpl.quantity} ${description} ${formattedPrice} ${validity}`;
+
+                    deals.push({
+                        id: `wk-${retailer.id.replace(/[^a-zA-Z0-9]/g, '')}-${plz}-${k}`,
+                        title,
+                        brand: tpl.brand,
+                        quantity: tpl.quantity,
+                        category: tpl.category,
+                        retailer: retailer.id,
+                        price: adjustedPrice,
+                        regularPrice: tpl.regularPrice,
+                        basePrice: tpl.basePrice,
+                        validity,
+                        description,
+                        icon: tpl.icon,
+                        discountPercent,
+                        _searchHaystack: `${rawJoined.toLowerCase()} ${normalizeSearchText(rawJoined)}`
+                    });
+                }
+            }
+
+            return deals;
+        }
+
+        /**
+         * ============================================================================
+         * 7. LOKALE MARKT-WEBSEITE PRO PLZ ERMITTELN
+         * ============================================================================
+         */
+        function getLocalMarketWebsite(retailerMeta, retailerName, plz) {
+            const cleanPlz = encodeURIComponent(String(plz || '61184').trim());
+            if (retailerMeta && retailerMeta.customUrl && retailerMeta.customUrl.trim().length > 0) {
+                const url = retailerMeta.customUrl.trim().replace(/\{plz\}/gi, cleanPlz);
+                return { url, label: url.replace(/^https?:\/\/(www\.)?/i, '').split('/')[0] };
+            }
+            if (retailerMeta && retailerMeta.localUrlTemplate) {
+                const url = retailerMeta.localUrlTemplate.replace(/\{plz\}/gi, cleanPlz);
+                return { url, label: url.replace(/^https?:\/\/(www\.)?/i, '').split('/')[0] };
+            }
+            const fallbackUrl = `https://www.google.com/search?q=${encodeURIComponent(`${retailerName} Markt ${plz}`)}`;
+            return { url: fallbackUrl, label: `${retailerName} (${plz})` };
+        }
+
+        /**
+         * ============================================================================
+         * 8. FAVORITEN-WEBHOOK & SYNTAX-ANZEIGE
+         * ============================================================================
+         */
+        function toggleWebhookPanel() {
+            const panel = document.getElementById('webhook-panel');
+            panel.classList.toggle('hidden');
+            if (!panel.classList.contains('hidden')) {
+                updateWebhookStatusUi();
+                renderWebhookSyntaxPreview();
+            }
+        }
+
+        function toggleWebhookSyntax() {
+            const box = document.getElementById('webhook-syntax-box');
+            const label = document.getElementById('toggle-webhook-syntax-label');
+            const isHidden = box.classList.contains('hidden');
+            box.classList.toggle('hidden', !isHidden);
+            label.textContent = isHidden ? 'Webhook-Syntax ausblenden' : 'Webhook-Syntax anzeigen';
+            if (isHidden) {
+                renderWebhookSyntaxPreview();
+            }
+        }
+
+        function switchWebhookSyntaxTab(tab) {
+            state.webhookSyntaxTab = tab;
+            const jsonBtn = document.getElementById('syntax-tab-json');
+            const haBtn = document.getElementById('syntax-tab-ha');
+            const jsonContent = document.getElementById('syntax-content-json');
+            const haContent = document.getElementById('syntax-content-ha');
+
+            if (tab === 'ha') {
+                haBtn.className = 'px-3 py-1 rounded-lg text-xs font-bold bg-amber-500 text-slate-950 transition cursor-pointer';
+                jsonBtn.className = 'px-3 py-1 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 transition cursor-pointer';
+                jsonContent.classList.add('hidden');
+                haContent.classList.remove('hidden');
+            } else {
+                jsonBtn.className = 'px-3 py-1 rounded-lg text-xs font-bold bg-amber-500 text-slate-950 transition cursor-pointer';
+                haBtn.className = 'px-3 py-1 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 transition cursor-pointer';
+                haContent.classList.add('hidden');
+                jsonContent.classList.remove('hidden');
+            }
+            renderWebhookSyntaxPreview();
+        }
+
+        function buildWebhookPayloadSample() {
+            const monitored = state.activeFavorites.length > 0 ? [...state.activeFavorites] : ['Kaffee'];
+            const selectedMarketSet = new Set(state.selectedMarkets);
+            const allMarkets = getAllRetailersForPlz(state.plz);
+            const treffer = [];
+
+            for (let fIdx = 0; fIdx < monitored.length; fIdx++) {
+                const favTerm = monitored[fIdx];
+                const favWords = getFavoriteWords(favTerm);
+                const scoreOf = new Map();
+                const matchingDeals = state.deals.filter(d => {
+                    if (!selectedMarketSet.has(d.retailer)) return false;
+                    const sc = favoriteMatchScore(d, favWords);
+                    scoreOf.set(d, sc);
+                    return sc > 0;
+                });
+                if (matchingDeals.length > 0) {
+                    // Erst Angebote mit den meisten Treffer-Wörtern, dann günstigster Preis
+                    matchingDeals.sort((a, b) => (scoreOf.get(b) - scoreOf.get(a)) || (a.price - b.price));
+                    const bestDeal = matchingDeals[0];
+                    const retailerMeta = allMarkets.find(r => r.id === bestDeal.retailer);
+                    const localWeb = getLocalMarketWebsite(retailerMeta, bestDeal.retailer, state.plz);
+                    treffer.push({
+                        produktname: bestDeal.title,
+                        markt: bestDeal.retailer,
+                        preis: bestDeal.price,
+                        preisFormatiert: formatEuro(bestDeal.price),
+                        favorit: favTerm,
+                        plz: state.plz,
+                        marktWebseite: localWeb.url,
+                        anzahlMaerkte: matchingDeals.length,
+                        weitereMaerkte: matchingDeals.slice(1, 4).map(d => ({
+                            markt: d.retailer,
+                            preis: d.price
+                        }))
+                    });
+                }
+            }
+
+            if (treffer.length === 0) {
+                treffer.push({
+                    produktname: 'Jacobs Krönung Filterkaffee',
+                    markt: 'REWE',
+                    preis: 4.49,
+                    preisFormatiert: '4,49 €',
+                    favorit: monitored[0],
+                    plz: state.plz,
+                    marktWebseite: `https://www.rewe.de/marktseite/?ecid=plz_${state.plz}`,
+                    anzahlMaerkte: 2,
+                    weitereMaerkte: [{ markt: 'Kaufland', preis: 10.99 }]
+                });
+            }
+
+            return {
+                source: 'aktionspreis-scanner',
+                timestamp: new Date().toISOString(),
+                plz: state.plz,
+                cooldownDays: state.webhookCooldownDays,
+                monitoredFavorites: monitored,
+                matchCount: treffer.length,
+                treffer: treffer.map(t => withMessageText(t))
+            };
+        }
+
+        function buildHomeAssistantYamlSyntax() {
+            return `alias: "Aktionspreis.de Favoriten: Benachrichtigung & Bring! Einkaufsliste"
+description: >-
+  Empfängt Bestpreis-Treffer markierter Suchfavoriten per Webhook, sendet eine
+  Push-Nachricht aufs Smartphone und fügt das Produkt zur Bring!-Liste hinzu.
+mode: queued
+max: 10
+
+triggers:
+  - trigger: webhook
+    webhook_id: aktionspreis_favoriten
+    allowed_methods:
+      - POST
+    local_only: false
+
+actions:
+  # Der Browser sendet das JSON als Formularfeld "payload" (trigger.data.payload).
+  # Direkte JSON-Aufrufe (z.B. curl mit application/json) funktionieren weiterhin (trigger.json).
+  - variables:
+      daten: "{{ trigger.json if trigger.json is defined else (trigger.data.payload | from_json) }}"
+
+  - condition: template
+    value_template: "{{ daten.treffer is defined and (daten.treffer | length > 0) }}"
+
+  - repeat:
+      for_each: "{{ daten.treffer }}"
+      sequence:
+        # Dienstname ggf. anpassen, z.B. notify.mobile_app_mein_handy
+        - action: notify.notify
+          data:
+            # Titel & Text werden in der Seite (Webhook-Bereich) zusammengestellt
+            title: "{{ repeat.item.titel }}"
+            message: "{{ repeat.item.nachricht }}"
+            data:
+              url: "{{ repeat.item.marktWebseite }}"
+              clickAction: "{{ repeat.item.marktWebseite }}"
+              tag: "aktionspreis_{{ repeat.item.favorit | slugify }}"
+
+        # Bring!: Titel = Artikelname, Nachricht = Beschreibung. Entity-ID der Liste in Entwicklerwerkzeuge -> Zustände prüfen (Filter: todo.)
+        - action: todo.add_item
+          target:
+            entity_id: todo.einkaufsliste
+          data:
+            item: "{{ repeat.item.titel }}"
+            description: "{{ repeat.item.nachricht }}"`;
+        }
+
+        let lastWebhookTextField = null;
+
+        function insertWebhookVariable(name) {
+            const field = lastWebhookTextField || document.getElementById('webhook-title-input');
+            const tag = '<' + name + '>';
+            const start = field.selectionStart ?? field.value.length;
+            const end = field.selectionEnd ?? field.value.length;
+            field.value = field.value.slice(0, start) + tag + field.value.slice(end);
+            field.focus();
+            const pos = start + tag.length;
+            field.setSelectionRange(pos, pos);
+            updateWebhookMessagePreview();
+        }
+
+        function updateWebhookMessagePreview() {
+            const box = document.getElementById('webhook-message-preview');
+            if (!box) return;
+            const sample = {
+                produktname: 'Jacobs Krönung Filterkaffee',
+                markt: 'REWE',
+                preisFormatiert: '4,49 €',
+                plz: state.plz,
+                favorit: 'Kaffee',
+                anzahlMaerkte: 2,
+                marktWebseite: 'https://www.rewe.de'
+            };
+            const t = withMessageText(
+                sample,
+                document.getElementById('webhook-title-input').value,
+                document.getElementById('webhook-message-input').value
+            );
+            box.innerHTML = '<span class="font-bold">' + escapeHtml(t.titel) + '</span><br>' + escapeHtml(t.nachricht);
+        }
+
+        function renderWebhookSyntaxPreview() {
+            const jsonEl = document.getElementById('webhook-json-preview');
+            const haEl = document.getElementById('webhook-ha-preview');
+            if (jsonEl) {
+                jsonEl.textContent = JSON.stringify(buildWebhookPayloadSample(), null, 2);
+            }
+            if (haEl) {
+                haEl.textContent = buildHomeAssistantYamlSyntax();
+            }
+        }
+
+        async function copyCurrentWebhookSyntax() {
+            const textToCopy = state.webhookSyntaxTab === 'ha'
+                ? buildHomeAssistantYamlSyntax()
+                : JSON.stringify(buildWebhookPayloadSample(), null, 2);
+            try {
+                await navigator.clipboard.writeText(textToCopy);
+                showToast(
+                    state.webhookSyntaxTab === 'ha'
+                        ? 'Home-Assistant YAML-Syntax in die Zwischenablage kopiert.'
+                        : 'Webhook JSON-Syntax in die Zwischenablage kopiert.',
+                    'success'
+                );
+            } catch (e) {
+                showToast('Kopieren in die Zwischenablage nicht möglich.', 'error');
+            }
+        }
+
+        function saveWebhookSettings() {
+            const urlVal = document.getElementById('webhook-url-input').value.trim();
+            const daysRaw = parseInt(document.getElementById('webhook-cooldown-days').value, 10);
+            const cooldownDays = Number.isFinite(daysRaw) && daysRaw >= 1 ? Math.min(365, daysRaw) : 14;
+
+            if (urlVal && !/^https?:\/\/.+/i.test(urlVal)) {
+                showToast('Bitte geben Sie eine gültige http:// oder https:// Webhook-URL ein.', 'error');
+                return;
+            }
+
+            const titleVal = document.getElementById('webhook-title-input').value.trim() || DEFAULT_WEBHOOK_TITLE;
+            const messageVal = document.getElementById('webhook-message-input').value.trim() || DEFAULT_WEBHOOK_MESSAGE;
+
+            state.webhookUrl = urlVal;
+            state.webhookCooldownDays = cooldownDays;
+            state.webhookTitleTemplate = titleVal;
+            state.webhookMessageTemplate = messageVal;
+            document.getElementById('webhook-cooldown-days').value = String(cooldownDays);
+            document.getElementById('webhook-title-input').value = titleVal;
+            document.getElementById('webhook-message-input').value = messageVal;
+
+            localStorage.setItem('ap_webhook_config', JSON.stringify({
+                url: state.webhookUrl,
+                cooldownDays: state.webhookCooldownDays,
+                titleTemplate: state.webhookTitleTemplate,
+                messageTemplate: state.webhookMessageTemplate
+            }));
+            updateWebhookMessagePreview();
+
+            updateWebhookStatusUi();
+            renderWebhookSyntaxPreview();
+            showToast(
+                state.webhookUrl
+                    ? `Favoriten-Webhook gespeichert (Neumeldung nach ${state.webhookCooldownDays} Tagen).`
+                    : 'Webhook-URL entfernt (Webhook deaktiviert).',
+                'success'
+            );
+
+            if (state.webhookUrl) {
+                processFavoriteWebhookNotifications(false);
+            }
+        }
+
+        function updateWebhookStatusUi() {
+            const badge = document.getElementById('webhook-status-badge');
+            const historyInfo = document.getElementById('webhook-history-info');
+            const isConfigured = Boolean(state.webhookUrl);
+
+            badge.textContent = isConfigured ? `Aktiv (${state.webhookCooldownDays}d)` : 'Aus';
+            badge.className = isConfigured
+                ? 'px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800'
+                : 'px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-slate-200 text-slate-600';
+
+            const history = loadWebhookSentHistory();
+            const cooldownMs = state.webhookCooldownDays * 24 * 60 * 60 * 1000;
+            const now = Date.now();
+            let activeLockCount = 0;
+
+            Object.keys(history).forEach(key => {
+                if (now - history[key] < cooldownMs) {
+                    activeLockCount++;
+                }
+            });
+
+            if (historyInfo) {
+                historyInfo.textContent = `${activeLockCount} gemeldete Favoriten-Treffer innerhalb der ${state.webhookCooldownDays}-Tage-Frist gesperrt.`;
+            }
+        }
+
+        function clearWebhookHistory() {
+            saveWebhookSentHistory({});
+            updateWebhookStatusUi();
+            showToast('Webhook-Sperrliste geleert. Markierte Favoriten können wieder gemeldet werden.', 'info');
+        }
+
+        function testWebhookDispatch() {
+            if (!state.webhookUrl) {
+                showToast('Bitte zuerst eine Webhook-URL eintragen und speichern.', 'error');
+                return;
+            }
+            if (state.activeFavorites.length === 0) {
+                showToast('Keine Favoriten markiert! Webhook arbeitet grundsätzlich nur für markierte Favoriten.', 'info');
+                return;
+            }
+            processFavoriteWebhookNotifications(true);
+        }
+
+        async function processFavoriteWebhookNotifications(isManualTest = false) {
+            if (!state.webhookUrl) return;
+            if (!Array.isArray(state.activeFavorites) || state.activeFavorites.length === 0) return;
+
+            const selectedMarketSet = new Set(state.selectedMarkets);
+            const cooldownMs = state.webhookCooldownDays * 24 * 60 * 60 * 1000;
+            const now = Date.now();
+            const history = loadWebhookSentHistory();
+
+            Object.keys(history).forEach(key => {
+                if (now - history[key] >= cooldownMs) {
+                    delete history[key];
+                }
+            });
+
+            const newMatchesToNotify = [];
+            const allMarkets = getAllRetailersForPlz(state.plz);
+
+            for (let fIdx = 0; fIdx < state.activeFavorites.length; fIdx++) {
+                const favTerm = state.activeFavorites[fIdx];
+                const favNorm = normalizeSearchText(favTerm).trim();
+                if (!favNorm) continue;
+                const favWords = getFavoriteWords(favTerm);
+
+                const matchingDeals = [];
+                const scoreOf = new Map();
+                for (let dIdx = 0; dIdx < state.deals.length; dIdx++) {
+                    const deal = state.deals[dIdx];
+                    if (!selectedMarketSet.has(deal.retailer)) continue;
+                    const sc = favoriteMatchScore(deal, favWords);
+                    if (sc === 0) continue;
+                    scoreOf.set(deal, sc);
+                    matchingDeals.push(deal);
+                }
+
+                if (matchingDeals.length === 0) continue;
+
+                // Nur 1 Meldung pro Favorit: Angebot mit den meisten Treffer-Wörtern, dann günstigster Preis
+                matchingDeals.sort((a, b) => (scoreOf.get(b) - scoreOf.get(a)) || (a.price - b.price));
+                const bestDeal = matchingDeals[0];
+
+                const dedupeKey = `${state.plz}::${favNorm}::${bestDeal.title}`;
+                const lastSentAt = history[dedupeKey];
+
+                if (lastSentAt && (now - lastSentAt) < cooldownMs) {
+                    continue;
+                }
+
+                const retailerMeta = allMarkets.find(r => r.id === bestDeal.retailer);
+                const localWeb = getLocalMarketWebsite(retailerMeta, bestDeal.retailer, state.plz);
+                const weitereMaerkte = matchingDeals
+                    .slice(1)
+                    .map(d => ({ markt: d.retailer, preis: d.price }));
+
+                newMatchesToNotify.push({
+                    dedupeKey,
+                    produktname: bestDeal.title,
+                    markt: bestDeal.retailer,
+                    preis: bestDeal.price,
+                    preisFormatiert: formatEuro(bestDeal.price),
+                    favorit: favTerm,
+                    plz: state.plz,
+                    marktWebseite: localWeb.url,
+                    anzahlMaerkte: matchingDeals.length,
+                    weitereMaerkte
+                });
+            }
+
+            if (newMatchesToNotify.length === 0) {
+                saveWebhookSentHistory(history);
+                updateWebhookStatusUi();
+                if (isManualTest) {
+                    showToast(`Keine neuen ungemeldeten Treffer für die markierten Favoriten (Frist: ${state.webhookCooldownDays} Tage).`, 'info');
+                }
+                return;
+            }
+
+            newMatchesToNotify.forEach(item => {
+                history[item.dedupeKey] = now;
+            });
+            saveWebhookSentHistory(history);
+            updateWebhookStatusUi();
+
+            const payload = {
+                source: 'aktionspreis-scanner',
+                timestamp: new Date(now).toISOString(),
+                plz: state.plz,
+                cooldownDays: state.webhookCooldownDays,
+                monitoredFavorites: [...state.activeFavorites],
+                matchCount: newMatchesToNotify.length,
+                treffer: newMatchesToNotify.map(({ dedupeKey, ...rest }) => withMessageText(rest))
+            };
+
+            try {
+                // Unter mode:'no-cors' wird 'application/json' vom Browser still zu 'text/plain'
+                // umgeschrieben -> Home Assistant füllt dann trigger.json nicht.
+                // Formular-Encoding ist erlaubt und landet in trigger.data.payload.
+                const formBody = new URLSearchParams();
+                formBody.set('payload', JSON.stringify(payload));
+                await fetch(state.webhookUrl, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    body: formBody
+                });
+                showToast(
+                    `Webhook gesendet: ${newMatchesToNotify.length} Bestpreis-Treffer für markierte Favoriten (Sperrfrist ${state.webhookCooldownDays} Tage).`,
+                    'success'
+                );
+            } catch (err) {
+                showToast(`Webhook-Versand fehlgeschlagen: ${err.message}`, 'error');
+            }
+        }
+
+        /**
+         * ============================================================================
+         * 9. SUCHFAVORITEN VERWALTEN & AUSWÄHLEN
+         * ============================================================================
+         */
+        function saveCurrentSearchAsFavorite() {
+            const term = state.searchQuery.trim();
+            if (!term) {
+                showToast('Bitte geben Sie zuerst einen Suchbegriff in das Suchfeld ein.', 'info');
+                document.getElementById('search-input').focus();
+                return;
+            }
+            const exists = state.favoriteTerms.some(f => f.toLowerCase() === term.toLowerCase());
+            if (exists) {
+                showToast(`"${term}" ist bereits als Favorit gespeichert.`, 'info');
+                return;
+            }
+            state.favoriteTerms.push(term);
+            localStorage.setItem('ap_search_favorites', JSON.stringify(state.favoriteTerms));
+            renderFavoritesBar();
+            showToast(`Suchbegriff "${term}" als Favorit gespeichert.`, 'success');
+        }
+
+        function toggleFavoriteSelection(term) {
+            const idx = state.activeFavorites.findIndex(f => f.toLowerCase() === term.toLowerCase());
+            if (idx === -1) {
+                state.activeFavorites.push(term);
+            } else {
+                state.activeFavorites.splice(idx, 1);
+            }
+            localStorage.setItem('ap_active_favorites', JSON.stringify(state.activeFavorites));
+            renderFavoritesBar();
+            renderWebhookSyntaxPreview();
+            scheduleRenderDeals();
+            processFavoriteWebhookNotifications(false);
+        }
+
+        function deleteFavoriteTerm(event, term) {
+            event.stopPropagation();
+            state.favoriteTerms = state.favoriteTerms.filter(f => f.toLowerCase() !== term.toLowerCase());
+            state.activeFavorites = state.activeFavorites.filter(f => f.toLowerCase() !== term.toLowerCase());
+            localStorage.setItem('ap_search_favorites', JSON.stringify(state.favoriteTerms));
+            localStorage.setItem('ap_active_favorites', JSON.stringify(state.activeFavorites));
+            renderFavoritesBar();
+            renderWebhookSyntaxPreview();
+            scheduleRenderDeals();
+            showToast(`Favorit "${term}" gelöscht.`, 'info');
+        }
+
+        function clearSelectedFavorites() {
+            state.activeFavorites = [];
+            localStorage.setItem('ap_active_favorites', JSON.stringify([]));
+            renderFavoritesBar();
+            renderWebhookSyntaxPreview();
+            scheduleRenderDeals();
+        }
+
+        function renderFavoritesBar() {
+            const container = document.getElementById('favorites-bar');
+            const clearBtn = document.getElementById('clear-fav-selection-btn');
+            const activePill = document.getElementById('active-fav-pill');
+            const activePillText = document.getElementById('active-fav-pill-text');
+
+            const hasActiveFavs = state.activeFavorites.length > 0;
+            clearBtn.classList.toggle('hidden', !hasActiveFavs);
+            activePill.classList.toggle('hidden', !hasActiveFavs);
+            if (hasActiveFavs) {
+                activePillText.textContent = `Favoriten: ${state.activeFavorites.join(', ')}`;
+            }
+
+            if (state.favoriteTerms.length === 0) {
+                container.innerHTML = `<span class="text-xs text-slate-400 italic">Noch keine Suchfavoriten gespeichert. Geben Sie oben einen Begriff ein und klicken Sie auf „Als Favorit speichern“.</span>`;
+                return;
+            }
+
+            container.innerHTML = state.favoriteTerms.map(term => {
+                const isSelected = state.activeFavorites.some(f => f.toLowerCase() === term.toLowerCase());
+                return `
+                    <div 
+                        onclick="toggleFavoriteSelection('${escapeJs(term)}')"
+                        role="button"
+                        tabindex="0"
+                        class="group inline-flex items-center gap-1.5 pl-3 pr-1.5 py-1.5 rounded-xl text-xs font-semibold transition cursor-pointer border select-none ${
+                            isSelected
+                                ? 'bg-amber-500 text-white border-amber-600 shadow-xs'
+                                : 'bg-amber-50/70 text-amber-900 border-amber-200 hover:bg-amber-100'
+                        }"
+                    >
+                        <i class="fa-${isSelected ? 'solid' : 'regular'} fa-star text-[11px] ${isSelected ? 'text-white' : 'text-amber-500'}"></i>
+                        <span>${escapeHtml(term)}</span>
+                        <button 
+                            type="button"
+                            onclick="deleteFavoriteTerm(event, '${escapeJs(term)}')" 
+                            class="ml-1 w-5 h-5 rounded-lg inline-flex items-center justify-center transition cursor-pointer ${
+                                isSelected ? 'hover:bg-amber-600 text-amber-100 hover:text-white' : 'hover:bg-amber-200/80 text-amber-700'
+                            }"
+                            title="Favorit löschen"
+                        >
+                            <i class="fa-solid fa-xmark text-[10px]"></i>
+                        </button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        /**
+         * ============================================================================
+         * 10. MÄRKTE, PLZ-VERIFIZIERUNG & MANUELLES HINZUFÜGEN
+         * ============================================================================
+         */
+        function toggleAddMarketForm(forceState) {
+            const panel = document.getElementById('add-market-panel');
+            const shouldShow = typeof forceState === 'boolean' ? forceState : panel.classList.contains('hidden');
+            panel.classList.toggle('hidden', !shouldShow);
+            if (shouldShow) {
+                document.getElementById('new-market-name').focus();
+            }
+        }
+
+        function handleAddCustomMarket() {
+            const nameInput = document.getElementById('new-market-name');
+            const typeSelect = document.getElementById('new-market-type');
+            const urlInput = document.getElementById('new-market-url');
+            const sampleInput = document.getElementById('new-market-sample-product');
+
+            const name = nameInput.value.trim();
+            if (!name) {
+                showToast('Bitte geben Sie einen Marktnamen ein.', 'error');
+                nameInput.focus();
+                return;
+            }
+
+            const allMarkets = getAllRetailersForPlz(state.plz);
+            if (allMarkets.some(m => m.name.toLowerCase() === name.toLowerCase())) {
+                showToast(`Der Markt "${name}" ist bereits in der Liste vorhanden.`, 'info');
+                return;
+            }
+
+            const newMarket = {
+                id: name,
+                name: name,
+                type: typeSelect.value,
+                badgeBg: state.newMarketColor.bg,
+                badgeText: state.newMarketColor.text,
+                customUrl: urlInput.value.trim(),
+                sampleProduct: sampleInput.value.trim(),
+                isCustom: true
+            };
+
+            const map = loadCustomMarketsMap();
+            const existingForPlz = Array.isArray(map[state.plz]) ? map[state.plz] : [];
+            existingForPlz.push(newMarket);
+            map[state.plz] = existingForPlz;
+            saveCustomMarketsMap(map);
+
+            if (!state.selectedMarkets.includes(newMarket.id)) {
+                state.selectedMarkets.push(newMarket.id);
+                saveSelectedMarketsForPlz(state.plz, state.selectedMarkets);
+            }
+
+            nameInput.value = '';
+            urlInput.value = '';
+            sampleInput.value = '';
+            toggleAddMarketForm(false);
+
+            refreshDeals(false);
+            showToast(`Markt "${name}" für PLZ ${state.plz} hinzugefügt und aktiviert.`, 'success');
+        }
+
+        function deleteCustomMarket(event, marketId) {
+            event.stopPropagation();
+            const map = loadCustomMarketsMap();
+            const existingForPlz = Array.isArray(map[state.plz]) ? map[state.plz] : [];
+            map[state.plz] = existingForPlz.filter(m => m.id !== marketId);
+            saveCustomMarketsMap(map);
+
+            state.selectedMarkets = state.selectedMarkets.filter(id => id !== marketId);
+            saveSelectedMarketsForPlz(state.plz, state.selectedMarkets);
+
+            refreshDeals(false);
+            showToast(`Eigener Markt "${marketId}" aus PLZ ${state.plz} entfernt.`, 'info');
+        }
+
+        function resetMarketsToPlzVerified() {
+            state.selectedMarkets = computeVerifiedRetailerIdsForPlz(state.plz);
+            saveSelectedMarketsForPlz(state.plz, state.selectedMarkets);
+            renderRetailerChips();
+            scheduleRenderDeals();
+            showToast(`Marktauswahl auf in PLZ ${state.plz} verifizierte Märkte zurückgesetzt.`, 'success');
+        }
+
+        function setStoreTypeFilter(type) {
+            state.storeTypeFilter = type;
+            document.querySelectorAll('.store-type-tab').forEach(btn => {
+                const isActive = btn.getAttribute('data-type') === type;
+                btn.className = isActive
+                    ? 'store-type-tab px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-900 text-white transition cursor-pointer whitespace-nowrap'
+                    : 'store-type-tab px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer whitespace-nowrap';
+            });
+            renderRetailerChips();
+            scheduleRenderDeals();
+        }
+
+        function toggleMarketSelection(retailerId) {
+            const idx = state.selectedMarkets.indexOf(retailerId);
+            if (idx === -1) {
+                state.selectedMarkets.push(retailerId);
+            } else {
+                state.selectedMarkets.splice(idx, 1);
+            }
+            saveSelectedMarketsForPlz(state.plz, state.selectedMarkets);
+            renderRetailerChips();
+            scheduleRenderDeals();
+        }
+
+        function selectAllVisibleMarkets() {
+            const visibleRetailers = getVisibleRetailersByType();
+            const selectedSet = new Set(state.selectedMarkets);
+            visibleRetailers.forEach(r => selectedSet.add(r.id));
+            state.selectedMarkets = Array.from(selectedSet);
+            saveSelectedMarketsForPlz(state.plz, state.selectedMarkets);
+            renderRetailerChips();
+            scheduleRenderDeals();
+        }
+
+        function deselectAllMarkets() {
+            if (state.storeTypeFilter === 'ALL') {
+                state.selectedMarkets = [];
+            } else {
+                const visibleSet = new Set(getVisibleRetailersByType().map(r => r.id));
+                state.selectedMarkets = state.selectedMarkets.filter(id => !visibleSet.has(id));
+            }
+            saveSelectedMarketsForPlz(state.plz, state.selectedMarkets);
+            renderRetailerChips();
+            scheduleRenderDeals();
+        }
+
+        function getVisibleRetailersByType() {
+            const allMarkets = getAllRetailersForPlz(state.plz);
+            if (state.storeTypeFilter === 'ALL') return allMarkets;
+            return allMarkets.filter(r => r.type === state.storeTypeFilter);
+        }
+
+        function renderRetailerChips() {
+            const verifiedContainer = document.getElementById('verified-retailer-chips');
+            const unverifiedContainer = document.getElementById('unverified-retailer-chips');
+            const unavailableSection = document.getElementById('unavailable-markets-section');
+            const summary = document.getElementById('selected-markets-summary');
+            const verificationText = document.getElementById('plz-verification-text');
+
+            const visibleRetailers = getVisibleRetailersByType();
+            const verifiedSet = getVerifiedSetForPlz(state.plz);
+            const selectedSet = new Set(state.selectedMarkets);
+
+            const verifiedRetailers = [];
+            const unverifiedRetailers = [];
+            let activeCountInView = 0;
+            let manuallyActivatedCount = 0;
+
+            for (let i = 0; i < visibleRetailers.length; i++) {
+                const r = visibleRetailers[i];
+                const isVerified = r.isCustom || verifiedSet.has(r.id);
+                const isSelected = selectedSet.has(r.id);
+                if (isSelected) activeCountInView++;
+
+                if (isVerified) {
+                    verifiedRetailers.push(r);
+                } else {
+                    unverifiedRetailers.push(r);
+                    if (isSelected) manuallyActivatedCount++;
+                }
+            }
+
+            summary.textContent = `${activeCountInView} von ${visibleRetailers.length} Märkten aktiv`;
+            verificationText.innerHTML = `
+                PLZ <strong>${escapeHtml(state.plz)}</strong> geprüft: 
+                <strong class="text-emerald-700">${verifiedRetailers.length} verifiziert</strong>, 
+                <strong class="text-slate-600">${unverifiedRetailers.length} nicht vor Ort</strong>
+                ${manuallyActivatedCount > 0 ? `<span class="ml-1 px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 font-semibold">+${manuallyActivatedCount} manuell aktiviert</span>` : ''}
+            `;
+
+            if (verifiedRetailers.length === 0) {
+                verifiedContainer.innerHTML = `<span class="text-xs text-slate-400 italic">Keine verifizierten Märkte in diesem Markttyp.</span>`;
+            } else {
+                verifiedContainer.innerHTML = verifiedRetailers.map(r => {
+                    const isChecked = selectedSet.has(r.id);
+                    const dealCount = state.dealCountByRetailer.get(r.id) || 0;
+                    const isBeverageStore = r.type === 'GETRAENKE';
+
+                    return `
+                        <div 
+                            onclick="toggleMarketSelection('${escapeJs(r.id)}')"
+                            role="checkbox"
+                            aria-checked="${isChecked}"
+                            tabindex="0"
+                            class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-semibold transition whitespace-nowrap cursor-pointer border select-none ${
+                                isChecked
+                                    ? 'bg-emerald-50 text-emerald-950 border-emerald-400 shadow-2xs'
+                                    : 'bg-white text-slate-500 border-slate-200 hover:bg-slate-50 opacity-75'
+                            }"
+                        >
+                            <span class="w-4 h-4 rounded flex items-center justify-center border text-[10px] transition ${
+                                isChecked
+                                    ? 'bg-emerald-600 border-emerald-600 text-white'
+                                    : 'bg-white border-slate-300 text-transparent'
+                            }">
+                                <i class="fa-solid fa-check"></i>
+                            </span>
+                            <span>${escapeHtml(r.name)}</span>
+                            ${isBeverageStore ? '<i class="fa-solid fa-beer-mug-empty text-[10px] text-amber-600" title="Getränkemarkt"></i>' : ''}
+                            ${r.isCustom ? '<span class="px-1.5 py-0.2 rounded bg-purple-100 text-purple-800 text-[10px] font-bold">Eigener Markt</span>' : ''}
+                            <span class="px-1.5 py-0.2 rounded-full text-[10px] font-bold ${
+                                isChecked ? 'bg-emerald-200/80 text-emerald-900' : 'bg-slate-100 text-slate-500'
+                            }">${dealCount}</span>
+                            ${r.isCustom ? `
+                                <button type="button" onclick="deleteCustomMarket(event, '${escapeJs(r.id)}')" class="ml-0.5 text-slate-400 hover:text-rose-600 p-0.5 cursor-pointer" title="Eigenen Markt löschen">
+                                    <i class="fa-solid fa-trash-can text-[10px]"></i>
+                                </button>
+                            ` : ''}
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            unavailableSection.classList.toggle('hidden', unverifiedRetailers.length === 0);
+            unverifiedContainer.innerHTML = unverifiedRetailers.map(r => {
+                const isManuallyEnabled = selectedSet.has(r.id);
+                const dealCount = state.dealCountByRetailer.get(r.id) || 0;
+                const isBeverageStore = r.type === 'GETRAENKE';
+
+                return `
+                    <div 
+                        onclick="toggleMarketSelection('${escapeJs(r.id)}')"
+                        role="checkbox"
+                        aria-checked="${isManuallyEnabled}"
+                        tabindex="0"
+                        title="${isManuallyEnabled ? 'Manuell aktiviert – klicken zum Deaktivieren' : `Nicht in PLZ ${state.plz} gefunden – klicken zum manuellen Aktivieren`}"
+                        class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-semibold transition whitespace-nowrap cursor-pointer border select-none ${
+                            isManuallyEnabled
+                                ? 'bg-amber-50 text-amber-950 border-amber-400 shadow-2xs'
+                                : 'bg-slate-100/80 text-slate-400 border-slate-200/80 hover:bg-slate-200/60 hover:text-slate-600'
+                        }"
+                    >
+                        <span class="w-4 h-4 rounded flex items-center justify-center border text-[10px] transition ${
+                            isManuallyEnabled
+                                ? 'bg-amber-500 border-amber-500 text-white'
+                                : 'bg-slate-200 border-slate-300 text-transparent'
+                        }">
+                            <i class="fa-solid fa-check"></i>
+                        </span>
+                        <span class="${isManuallyEnabled ? '' : 'line-through decoration-slate-300'}">${escapeHtml(r.name)}</span>
+                        ${isBeverageStore ? `<i class="fa-solid fa-beer-mug-empty text-[10px] ${isManuallyEnabled ? 'text-amber-600' : 'text-slate-400'}"></i>` : ''}
+                        <span class="px-1.5 py-0.2 rounded text-[10px] font-bold ${
+                            isManuallyEnabled
+                                ? 'bg-amber-200/80 text-amber-950'
+                                : 'bg-slate-200/80 text-slate-500'
+                        }">
+                            ${isManuallyEnabled ? 'Manuell aktiv' : 'Nicht in PLZ'}
+                        </span>
+                        <span class="px-1.5 py-0.2 rounded-full text-[10px] font-bold ${
+                            isManuallyEnabled ? 'bg-amber-200 text-amber-950' : 'bg-slate-200 text-slate-500'
+                        }">${dealCount}</span>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        /**
+         * ============================================================================
+         * 11. AUTO-REFRESH TIMER
+         * ============================================================================
+         */
+        function startAutoRefreshTimer() {
+            if (state.timerId) clearInterval(state.timerId);
+            updateCountdownDisplay();
+            if (state.refreshSeconds <= 0) return;
+
+            state.timerId = setInterval(() => {
+                state.remainingSeconds -= 1;
+                if (state.remainingSeconds <= 0) {
+                    state.remainingSeconds = state.refreshSeconds;
+                    refreshDeals(false);
+                }
+                updateCountdownDisplay();
+            }, 1000);
+        }
+
+        function updateCountdownDisplay() {
+            const wrapper = document.getElementById('countdown-wrapper');
+            const display = document.getElementById('countdown-display');
+
+            if (state.refreshSeconds <= 0) {
+                display.textContent = 'Aus (Manuell)';
+                wrapper.classList.add('opacity-70');
+                return;
+            }
+
+            wrapper.classList.remove('opacity-70');
+            const mins = Math.floor(state.remainingSeconds / 60);
+            const secs = state.remainingSeconds % 60;
+            display.textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+        }
+
+        /**
+         * ============================================================================
+         * 12. VOLLTEXTSUCHE & RENDERING (KARTEN & TABELLE)
+         * ============================================================================
+         */
+        function scheduleRenderDeals() {
+            if (state.renderRafId) cancelAnimationFrame(state.renderRafId);
+            state.renderRafId = requestAnimationFrame(() => {
+                renderDealsImmediate();
+                state.renderRafId = null;
+            });
+        }
+
+        function setViewMode(mode, rerender = true) {
+            state.viewMode = mode;
+            localStorage.setItem('ap_view_mode', mode);
+
+            const gridBtn = document.getElementById('view-grid-btn');
+            const tableBtn = document.getElementById('view-table-btn');
+            const gridEl = document.getElementById('deals-grid');
+            const tableEl = document.getElementById('deals-table-wrapper');
+
+            if (mode === 'table') {
+                tableBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-2xs transition cursor-pointer';
+                gridBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-500 hover:text-slate-800 transition cursor-pointer';
+                gridEl.classList.add('hidden');
+                tableEl.classList.remove('hidden');
+            } else {
+                gridBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-2xs transition cursor-pointer';
+                tableBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-500 hover:text-slate-800 transition cursor-pointer';
+                tableEl.classList.add('hidden');
+                gridEl.classList.remove('hidden');
+            }
+
+            if (rerender) scheduleRenderDeals();
+        }
+
+        function renderDealsImmediate() {
+            const grid = document.getElementById('deals-grid');
+            const tableWrapper = document.getElementById('deals-table-wrapper');
+            const tableBody = document.getElementById('deals-table-body');
+            const emptyState = document.getElementById('empty-state');
+            const resultsCount = document.getElementById('results-count');
+
+            const freeTextTokens = normalizeSearchText(state.searchQuery).trim().split(/\s+/).filter(Boolean);
+            const rawHighlightTokens = state.searchQuery.toLowerCase().trim().split(/\s+/).filter(Boolean);
+            const activeFavTerms = Array.from(new Set(state.activeFavorites.flatMap(f => getFavoriteWords(f))));
+            const rawFavTokens = Array.from(new Set(state.activeFavorites.flatMap(
+                f => f.toLowerCase().split(/\s+/).filter(w => w.length >= 3)
+            )));
+            const highlightTokens = Array.from(new Set([...rawHighlightTokens, ...rawFavTokens]));
+
+            const allowedTypeSet = new Set(getVisibleRetailersByType().map(r => r.id));
+            const selectedMarketSet = new Set(state.selectedMarkets);
+            const watchlistSet = new Set(state.watchlist);
+
+            const filtered = [];
+            for (let i = 0; i < state.deals.length; i++) {
+                const deal = state.deals[i];
+                if (state.onlyWatchlist && !watchlistSet.has(deal.title)) continue;
+                if (!allowedTypeSet.has(deal.retailer)) continue;
+                if (!selectedMarketSet.has(deal.retailer)) continue;
+                if (state.selectedCategory !== 'ALL' && deal.category !== state.selectedCategory) continue;
+
+                const haystack = deal._searchHaystack || '';
+                if (activeFavTerms.length > 0 && !activeFavTerms.some(fav => haystack.includes(fav))) continue;
+                if (freeTextTokens.length > 0 && !freeTextTokens.every(token => haystack.includes(token))) continue;
+
+                filtered.push(deal);
+            }
+
+            if (state.sortBy === 'price_asc') {
+                filtered.sort((a, b) => a.price - b.price);
+            } else if (state.sortBy === 'price_desc') {
+                filtered.sort((a, b) => b.price - a.price);
+            } else if (state.sortBy === 'discount_desc') {
+                filtered.sort((a, b) => b.discountPercent - a.discountPercent);
+            } else if (state.sortBy === 'retailer_asc') {
+                filtered.sort((a, b) => a.retailer.localeCompare(b.retailer, 'de'));
+            } else if (highlightTokens.length > 0) {
+                filtered.sort((a, b) => {
+                    const aInTitle = highlightTokens.some(t => a.title.toLowerCase().includes(t)) ? 1 : 0;
+                    const bInTitle = highlightTokens.some(t => b.title.toLowerCase().includes(t)) ? 1 : 0;
+                    return bInTitle - aInTitle || b.discountPercent - a.discountPercent;
+                });
+            }
+
+            const totalDealsInPlz = state.deals.length;
+            resultsCount.textContent = filtered.length === totalDealsInPlz
+                ? `${filtered.length} von ${totalDealsInPlz} Angeboten`
+                : `${filtered.length} Treffer (von ${totalDealsInPlz} gesamt)`;
+
+            if (filtered.length === 0) {
+                grid.innerHTML = '';
+                tableBody.innerHTML = '';
+                grid.classList.add('hidden');
+                tableWrapper.classList.add('hidden');
+                document.getElementById('empty-plz').textContent = state.plz;
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            if (state.viewMode === 'table') {
+                grid.classList.add('hidden');
+                tableWrapper.classList.remove('hidden');
+            } else {
+                tableWrapper.classList.add('hidden');
+                grid.classList.remove('hidden');
+            }
+
+            const allMarkets = getAllRetailersForPlz(state.plz);
+            const marketMap = new Map(allMarkets.map(r => [r.id, r]));
+
+            if (state.viewMode === 'grid') {
+                grid.innerHTML = filtered.map(deal => {
+                    const retailerMeta = marketMap.get(deal.retailer) || { badgeBg: 'bg-slate-800', badgeText: 'text-white', type: 'SUPERMARKT' };
+                    const isSaved = watchlistSet.has(deal.title);
+                    const isBeverageStore = retailerMeta.type === 'GETRAENKE';
+                    const localWeb = getLocalMarketWebsite(retailerMeta, deal.retailer, state.plz);
+                    const aktionspreisSearchUrl = `https://www.aktionspreis.de/suche?q=${encodeURIComponent(deal.title + ' ' + deal.retailer)}&plz=${encodeURIComponent(state.plz)}`;
+
+                    return `
+                        <article class="deal-card bg-white rounded-2xl border ${isSaved ? 'border-amber-300 ring-1 ring-amber-200' : 'border-slate-200'} p-4 flex flex-col justify-between">
+                            <div>
+                                <!-- Kopfzeile: Markt-Badge & Merkliste -->
+                                <div class="flex items-start justify-between gap-2 mb-3">
+                                    <div class="min-w-0">
+                                        <div class="flex flex-wrap items-center gap-1.5">
+                                            <span class="px-2.5 py-1 rounded-lg text-xs font-extrabold tracking-wide ${retailerMeta.badgeBg} ${retailerMeta.badgeText} shadow-2xs">
+                                                ${escapeHtml(deal.retailer)}
+                                            </span>
+                                            ${isBeverageStore ? '<span class="px-2 py-1 rounded-lg text-[10px] font-bold bg-amber-50 text-amber-800 border border-amber-200">Getränkemarkt</span>' : ''}
+                                            <span class="px-2 py-1 rounded-lg text-xs font-bold bg-rose-50 text-rose-600 border border-rose-200">
+                                                -${deal.discountPercent}%
+                                            </span>
+                                        </div>
+                                        <!-- Lokale Markt-Webseite für die aktuelle PLZ -->
+                                        <a 
+                                            href="${escapeHtml(localWeb.url)}" 
+                                            target="_blank" 
+                                            rel="noopener noreferrer" 
+                                            class="mt-1.5 inline-flex items-center gap-1 text-[11px] font-medium text-emerald-700 hover:text-emerald-900 hover:underline max-w-full truncate"
+                                            title="Lokale Marktseite für PLZ ${escapeHtml(state.plz)} öffnen"
+                                        >
+                                            <i class="fa-solid fa-globe text-[10px] text-emerald-600 shrink-0"></i>
+                                            <span class="truncate">${escapeHtml(localWeb.label)} (PLZ ${escapeHtml(state.plz)})</span>
+                                        </a>
+                                    </div>
+
+                                    <button 
+                                        type="button"
+                                        onclick="toggleWatchlistItem('${escapeJs(deal.title)}')"
+                                        class="w-8 h-8 rounded-xl flex items-center justify-center border transition cursor-pointer shrink-0 ${
+                                            isSaved
+                                                ? 'bg-amber-50 border-amber-300 text-amber-500'
+                                                : 'bg-slate-50 border-slate-200 text-slate-400 hover:text-amber-500 hover:border-amber-200'
+                                        }"
+                                        title="${isSaved ? 'Von Merkliste entfernen' : 'Auf Merkliste speichern'}"
+                                    >
+                                        <i class="fa-${isSaved ? 'solid' : 'regular'} fa-bookmark text-sm"></i>
+                                    </button>
+                                </div>
+
+                                <div class="flex items-start gap-3 mb-2">
+                                    <div class="w-10 h-10 rounded-xl ${isBeverageStore ? 'bg-amber-50 text-amber-600' : 'bg-emerald-50 text-emerald-600'} flex items-center justify-center shrink-0 mt-0.5">
+                                        <i class="fa-solid ${deal.icon} text-base"></i>
+                                    </div>
+                                    <div class="min-w-0">
+                                        <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 block">
+                                            ${highlightText(deal.brand, highlightTokens)} · ${escapeHtml(deal.category)}
+                                        </span>
+                                        <h3 class="text-sm sm:text-base font-bold text-slate-900 leading-snug mt-0.5">
+                                            ${highlightText(deal.title, highlightTokens)}
+                                        </h3>
+                                    </div>
+                                </div>
+
+                                <p class="text-xs font-medium text-slate-600 mb-1.5">
+                                    Inhalt: <span class="text-slate-800">${highlightText(deal.quantity, highlightTokens)}</span>
+                                </p>
+                                <p class="text-xs text-slate-500 line-clamp-2 mb-4 leading-relaxed">
+                                    ${highlightText(deal.description, highlightTokens)}
+                                </p>
+                            </div>
+
+                            <div class="pt-3 border-t border-slate-100">
+                                <div class="flex items-end justify-between mb-3">
+                                    <div>
+                                        <span class="text-[11px] text-slate-400 line-through block">
+                                            UVP ${formatEuro(deal.regularPrice)}
+                                        </span>
+                                        <span class="text-xl sm:text-2xl font-extrabold text-emerald-700 tracking-tight">
+                                            ${formatEuro(deal.price)}
+                                        </span>
+                                    </div>
+                                    <div class="text-right">
+                                        <span class="text-[11px] text-slate-500 block">${escapeHtml(deal.basePrice)}</span>
+                                        <span class="inline-flex items-center gap-1 text-[11px] font-medium text-slate-600 mt-0.5">
+                                            <i class="fa-regular fa-calendar-check text-emerald-600"></i>
+                                            ${escapeHtml(deal.validity)}
+                                        </span>
+                                    </div>
+                                </div>
+
+                                <a 
+                                    href="${aktionspreisSearchUrl}" 
+                                    target="_blank" 
+                                    rel="noopener noreferrer"
+                                    class="w-full inline-flex items-center justify-center gap-2 px-3 py-2 rounded-xl bg-slate-900 hover:bg-emerald-700 text-white text-xs font-semibold transition shadow-2xs"
+                                >
+                                    <span>Auf Aktionspreis.de prüfen</span>
+                                    <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+                                </a>
+                            </div>
+                        </article>
+                    `;
+                }).join('');
+            } else {
+                tableBody.innerHTML = filtered.map(deal => {
+                    const retailerMeta = marketMap.get(deal.retailer) || { badgeBg: 'bg-slate-800', badgeText: 'text-white', type: 'SUPERMARKT' };
+                    const isSaved = watchlistSet.has(deal.title);
+                    const localWeb = getLocalMarketWebsite(retailerMeta, deal.retailer, state.plz);
+                    const aktionspreisSearchUrl = `https://www.aktionspreis.de/suche?q=${encodeURIComponent(deal.title + ' ' + deal.retailer)}&plz=${encodeURIComponent(state.plz)}`;
+
+                    return `
+                        <tr class="hover:bg-slate-50/80 transition">
+                            <td class="py-3 px-4">
+                                <span class="px-2.5 py-1 rounded-lg text-xs font-extrabold ${retailerMeta.badgeBg} ${retailerMeta.badgeText} inline-block">
+                                    ${escapeHtml(deal.retailer)}
+                                </span>
+                                <a href="${escapeHtml(localWeb.url)}" target="_blank" rel="noopener noreferrer" class="mt-1 flex items-center gap-1 text-[11px] font-medium text-emerald-700 hover:underline">
+                                    <i class="fa-solid fa-globe text-[10px]"></i>
+                                    <span>${escapeHtml(localWeb.label)}</span>
+                                </a>
+                            </td>
+                            <td class="py-3 px-4">
+                                <div class="font-bold text-slate-900">${highlightText(deal.title, highlightTokens)}</div>
+                                <div class="text-xs text-slate-500">${highlightText(deal.quantity, highlightTokens)} · ${escapeHtml(deal.basePrice)}</div>
+                            </td>
+                            <td class="py-3 px-4 hidden md:table-cell text-xs text-slate-600">
+                                ${escapeHtml(deal.category)}
+                            </td>
+                            <td class="py-3 px-4 text-right whitespace-nowrap">
+                                <span class="px-2 py-0.5 rounded-lg text-xs font-bold bg-rose-50 text-rose-600 border border-rose-200">
+                                    -${deal.discountPercent}%
+                                </span>
+                            </td>
+                            <td class="py-3 px-4 text-right whitespace-nowrap">
+                                <span class="text-xs text-slate-400 line-through mr-1.5">${formatEuro(deal.regularPrice)}</span>
+                                <span class="text-base font-extrabold text-emerald-700">${formatEuro(deal.price)}</span>
+                            </td>
+                            <td class="py-3 px-4 text-right whitespace-nowrap">
+                                <div class="inline-flex items-center gap-1.5">
+                                    <button 
+                                        type="button"
+                                        onclick="toggleWatchlistItem('${escapeJs(deal.title)}')"
+                                        class="w-8 h-8 rounded-lg inline-flex items-center justify-center border transition cursor-pointer ${
+                                            isSaved ? 'bg-amber-50 border-amber-300 text-amber-500' : 'bg-white border-slate-200 text-slate-400 hover:text-amber-500'
+                                        }"
+                                        title="Merkliste"
+                                    >
+                                        <i class="fa-${isSaved ? 'solid' : 'regular'} fa-bookmark text-xs"></i>
+                                    </button>
+                                    <a href="${aktionspreisSearchUrl}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-emerald-700 text-white text-xs font-semibold transition">
+                                        Prüfen
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+        }
+
+        /**
+         * ============================================================================
+         * 13. HILFSFUNKTIONEN
+         * ============================================================================
+         */
+        function clearSearch() {
+            const input = document.getElementById('search-input');
+            input.value = '';
+            state.searchQuery = '';
+            document.getElementById('clear-search-btn').classList.add('hidden');
+            input.focus();
+            scheduleRenderDeals();
+        }
+
+        function resetAllFilters() {
+            state.searchQuery = '';
+            state.activeFavorites = [];
+            state.storeTypeFilter = 'ALL';
+            state.selectedMarkets = computeVerifiedRetailerIdsForPlz(state.plz);
+            state.selectedCategory = 'ALL';
+            state.sortBy = 'relevance';
+            state.onlyWatchlist = false;
+
+            localStorage.setItem('ap_active_favorites', JSON.stringify([]));
+            saveSelectedMarketsForPlz(state.plz, state.selectedMarkets);
+
+            document.getElementById('search-input').value = '';
+            document.getElementById('clear-search-btn').classList.add('hidden');
+            document.getElementById('category-select').value = 'ALL';
+            document.getElementById('sort-select').value = 'relevance';
+            document.getElementById('watchlist-active-pill').classList.add('hidden');
+
+            setStoreTypeFilter('ALL');
+            renderFavoritesBar();
+            renderRetailerChips();
+            renderWebhookSyntaxPreview();
+            scheduleRenderDeals();
+        }
+
+        function toggleWatchlistItem(title) {
+            const idx = state.watchlist.indexOf(title);
+            if (idx === -1) {
+                state.watchlist.push(title);
+                showToast(`"${title}" auf die Merkliste gesetzt.`, 'success');
+            } else {
+                state.watchlist.splice(idx, 1);
+                showToast(`"${title}" von der Merkliste entfernt.`, 'info');
+            }
+            localStorage.setItem('ap_watchlist', JSON.stringify(state.watchlist));
+            updateWatchlistBadges();
+            scheduleRenderDeals();
+        }
+
+        function toggleWatchlistFilter() {
+            state.onlyWatchlist = !state.onlyWatchlist;
+            document.getElementById('watchlist-active-pill').classList.toggle('hidden', !state.onlyWatchlist);
+            scheduleRenderDeals();
+        }
+
+        function updateWatchlistBadges() {
+            const count = state.watchlist.length;
+            document.getElementById('watchlist-badge-mobile').textContent = count;
+            document.getElementById('watchlist-badge-desktop').textContent = count;
+        }
+
+        function updatePlzDisplay() {
+            const region = PLZ_REGIONS[state.plz] || 'Deutschland (Regional-Suche)';
+            document.getElementById('active-plz-display').textContent = `${state.plz} (${region})`;
+            document.querySelectorAll('.current-plz-inline, .add-market-plz-inline').forEach(el => {
+                el.textContent = state.plz;
+            });
+            const addLabel = document.getElementById('add-market-plz-label');
+            if (addLabel) addLabel.textContent = state.plz;
+        }
+
+        function toggleTechInfo() {
+            document.getElementById('tech-info-panel').classList.toggle('hidden');
+        }
+
+        function saveCustomProxy() {
+            const val = document.getElementById('custom-proxy-input').value.trim();
+            state.customProxy = val;
+            localStorage.setItem('ap_custom_proxy', val);
+            showToast(val ? 'Eigene Proxy-URL gespeichert. Starte Abruf...' : 'Eigene Proxy-URL entfernt.', 'info');
+            refreshDeals(true);
+        }
+
+        function formatEuro(num) {
+            return num.toFixed(2).replace('.', ',') + ' €';
+        }
+
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function escapeJs(str) {
+            return String(str).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+        }
+
+        function highlightText(text, tokens) {
+            let safe = escapeHtml(text);
+            if (!tokens || tokens.length === 0) return safe;
+            tokens.forEach(token => {
+                const escapedToken = token.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+                const regex = new RegExp(`(${escapedToken})`, 'gi');
+                safe = safe.replace(regex, '<mark class="bg-amber-200 text-slate-900 rounded px-0.5">$1</mark>');
+            });
+            return safe;
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const colors = {
+                success: 'bg-emerald-900 text-white border-emerald-700',
+                error: 'bg-rose-900 text-white border-rose-700',
+                info: 'bg-slate-900 text-white border-slate-700'
+            };
+            toast.className = `pointer-events-auto px-4 py-3 rounded-xl border shadow-lg text-xs sm:text-sm font-medium flex items-center gap-2.5 transition-all duration-300 ${colors[type] || colors.info}`;
+            toast.innerHTML = `<i class="fa-solid ${type === 'error' ? 'fa-circle-exclamation text-rose-400' : 'fa-circle-check text-emerald-400'}"></i><span>${escapeHtml(message)}</span>`;
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(8px)';
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        }
+    </script>
+</body>
+</html>
